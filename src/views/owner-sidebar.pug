@@ -1,0 +1,355 @@
+aside(
+  class="w-64 bg-white border-r border-gray-200 flex flex-col h-screen flex-shrink-0"
+)
+  div(
+    class="h-16 flex items-center px-6 border-b border-gray-200"
+  )
+    a(
+      href="/owner"
+      class="flex items-center gap-3"
+    )
+      div(
+        class="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center shadow-sm"
+      )
+        i(
+          class="fa-solid fa-futbol text-white text-lg"
+        )
+
+      div
+        h1(
+          class="text-lg font-bold text-gray-900 leading-tight"
+        )
+          | SportHub
+
+        p(
+          class="text-xs text-gray-400"
+        )
+          | Owner Dashboard
+
+  nav(
+    class="flex-1 overflow-y-auto px-3 py-4"
+  )
+
+    p(
+      class="px-3 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider"
+    )
+      | Quản lý
+
+    a(
+      href="/owner"
+      class=`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${activePage === 'dashboard' ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`
+    )
+      i(
+        class="fa-solid fa-chart-pie w-5 text-center"
+      )
+
+      span
+        | Dashboard
+
+
+    a(
+      href="/bao-cao"
+      class=`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${activePage === 'bao-cao' ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`
+    )
+      i(class="fa-solid fa-chart-column w-5 text-center")
+      span Xem báo cáo
+
+
+    // ======================================
+    // QUẢN LÝ SÂN
+    // ======================================
+    a(
+      href="/owner-fields"
+      class=`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${activePage === 'owner-fields' ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`
+    )
+      i(
+        class="fa-solid fa-futbol w-5 text-center"
+      )
+
+      span
+        | Quản lý sân
+
+
+
+    a(
+      href="/owner/blocked-slots"
+      class=`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${activePage === 'field-blocks' ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`
+    )
+      i(class="fa-solid fa-lock w-5 text-center")
+      span Khóa khung giờ
+
+    a(
+      href="/owner/customer"
+      class=`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${activePage === 'khach-hang' ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`
+    )
+      i(
+        class="fa-solid fa-calendar-check w-5 text-center"
+      )
+
+      span
+        | Quản lý khách hàng
+
+    // ======================================
+    // ĐƠN ĐẶT SÂN
+    // ======================================
+    a(
+      href="/owner/orders"
+      class=`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${activePage === 'don-dat' ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`
+    )
+      i(
+        class="fa-solid fa-calendar-check w-5 text-center"
+      )
+
+      span(class="flex-1")
+        | &#272;&#417;n &#273;&#7863;t s&#226;n
+
+      span(
+        id="ownerBookingUnreadCount"
+        class="hidden min-w-[22px] h-[22px] px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold items-center justify-center"
+        aria-label="So don cho xem"
+      )
+
+    a(
+      href="/owner/vouchers"
+      class=`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${activePage === 'khuyen-mai' ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`
+    )
+      i(
+        class="fa-solid fa-ticket w-5 text-center"
+      )
+
+      span
+        | Quản lý voucher
+
+    a(
+      href="/owner/review"
+      class=`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${activePage === 'danh-gia' ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`
+    )
+      i(
+        class="fa-solid fa-newspaper w-5 text-center"
+      )
+
+      span
+        | Xem đánh giá
+
+    a(
+      href="/owner/messages"
+      class=`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${activePage === 'tin-nhan' ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`
+    )
+      i(class="fa-solid fa-comments w-5 text-center")
+      span(class="flex-1") Tin nhắn khách hàng
+      span(id="ownerMessageUnreadCount" class="hidden min-w-[22px] h-[22px] px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold items-center justify-center" aria-label="Tin nhắn chưa đọc")
+        
+    div(
+      class="my-4 border-t border-gray-100"
+    )
+
+    p(
+      class="px-3 mb-2 text-xs font-semibold text-gray-400 uppercase tracking-wider"
+    )
+      | Hệ thống
+
+
+    // ======================================
+    // CÀI ĐẶT
+    // ======================================
+    a(
+      href="/owner/settings"
+      class=`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${activePage === 'cai-dat' ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`
+    )
+      i(
+        class="fa-solid fa-gear w-5 text-center"
+      )
+
+      span
+        | Cài đặt
+
+  div(
+    class="border-t border-gray-200 p-3"
+  )
+
+    // ======================================
+    // VỀ TRANG CHỦ
+    // ======================================
+    a(
+      href="/"
+      class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors"
+    )
+      i(
+        class="fa-solid fa-house w-5 text-center"
+      )
+
+      span
+        | Về trang chủ
+
+
+    // ======================================
+    // ĐĂNG XUẤT
+    // ======================================
+    button(
+      type="button"
+      id="logoutBtn"
+      class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+    )
+      i(
+        class="fa-solid fa-right-from-bracket w-5 text-center"
+      )
+
+      span
+        | Đăng xuất
+
+
+// ========================================
+// LOGOUT JAVASCRIPT
+// ========================================
+script.
+  document.addEventListener('DOMContentLoaded', function () {
+
+    const bookingCountBadge = document.getElementById('ownerBookingUnreadCount');
+
+    async function loadOwnerBookingCount() {
+      if (!bookingCountBadge) return;
+
+      try {
+        const response = await fetch('/api/owner/bookings', {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          credentials: 'same-origin'
+        });
+        if (!response.ok) return;
+
+        const result = await response.json();
+        if (!result.success) return;
+
+        const bookings = Array.isArray(result.data)
+          ? result.data
+          : (Array.isArray(result.bookings) ? result.bookings : []);
+        const pendingCount = bookings.filter(function (booking) {
+          const status = String(booking.statusNormalized || booking.status || '').trim().toLowerCase();
+          const payment = booking.payment && typeof booking.payment === 'object' ? booking.payment : {};
+          const paymentStatus = String(payment.status || booking.paymentStatus || '').trim().toLowerCase();
+          return status === 'pending_payment' && paymentStatus === 'pending_payment';
+        }).length;
+
+        bookingCountBadge.textContent = pendingCount > 99 ? '99+' : String(pendingCount);
+        bookingCountBadge.classList.toggle('hidden', pendingCount === 0);
+        bookingCountBadge.classList.toggle('inline-flex', pendingCount > 0);
+      } catch (error) {
+        console.error('Could not load pending booking count:', error);
+      }
+    }
+
+    loadOwnerBookingCount();
+
+    async function loadOwnerMessageCount() {
+      const badge = document.getElementById('ownerMessageUnreadCount');
+      if (!badge) return;
+      try {
+        const response = await fetch('/api/owner/conversations/unread-count', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+        if (!response.ok) return;
+        const result = await response.json();
+        const count = Number(result.count || 0);
+        badge.textContent = count > 99 ? '99+' : String(count);
+        badge.classList.toggle('hidden', count === 0);
+        badge.classList.toggle('inline-flex', count > 0);
+      } catch (error) { console.error('Could not load unread message count:', error); }
+    }
+    loadOwnerMessageCount();
+    window.setInterval(loadOwnerMessageCount, 10000);
+
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    if (!logoutBtn) {
+      return;
+    }
+
+    logoutBtn.addEventListener('click', async function () {
+
+      const confirmed = window.confirm(
+        'Bạn có chắc chắn muốn đăng xuất không?'
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      try {
+
+        // Khóa nút trong lúc xử lý
+        logoutBtn.disabled = true;
+
+        logoutBtn.innerHTML = `
+          <i class="fa-solid fa-spinner fa-spin w-5 text-center"></i>
+          <span>Đang đăng xuất...</span>
+        `;
+
+
+        // Gọi API logout
+        const response = await fetch(
+          '/api/auth/logout',
+          {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+              'Accept': 'application/json'
+            }
+          }
+        );
+
+
+        // Đọc response
+        let result = {};
+
+        try {
+          result = await response.json();
+        } catch (error) {
+          result = {};
+        }
+
+
+        // Kiểm tra HTTP status
+        if (!response.ok) {
+          throw new Error(
+            result.message || 'Đăng xuất thất bại'
+          );
+        }
+
+
+        // Xóa dữ liệu đăng nhập phía client
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('user');
+
+
+        // Chuyển về trang đăng nhập
+        window.location.href = '/auth?mode=login';
+
+      } catch (error) {
+
+        console.error(
+          'LOGOUT ERROR:',
+          error
+        );
+
+
+        alert(
+          error.message ||
+          'Không thể đăng xuất'
+        );
+
+
+        // Khôi phục nút
+        logoutBtn.disabled = false;
+
+        logoutBtn.innerHTML = `
+          <i class="fa-solid fa-right-from-bracket w-5 text-center"></i>
+          <span>Đăng xuất</span>
+        `;
+      }
+
+    });
+
+  });
+
+script(src="/js/idle-logout.js" defer)

@@ -1,0 +1,915 @@
+doctype html
+
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    meta(name="description", content="Trang quản trị SportHub")
+
+    title= headerTitle || 'Admin Dashboard - SportHub'
+
+    script(src="https://cdn.tailwindcss.com")
+
+    link(
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    )
+
+    style.
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f5f7fb;
+        color: #1f2937;
+      }
+
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 260px;
+        background: #111827;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        z-index: 1000;
+      }
+
+      .sidebar-header {
+        height: 80px;
+        display: flex;
+        align-items: center;
+        padding: 0 24px;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .brand i {
+        color: #22c55e;
+      }
+
+      .sidebar-nav {
+        flex: 1;
+        padding: 20px 12px;
+      }
+
+      .sidebar-link {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 13px 16px;
+        margin-bottom: 6px;
+        color: #d1d5db;
+        text-decoration: none;
+        border-radius: 10px;
+        transition: 0.2s;
+      }
+
+      .sidebar-link:hover {
+        background: rgba(255,255,255,0.08);
+        color: white;
+      }
+
+      .sidebar-link.active {
+        background: #22c55e;
+        color: white;
+      }
+
+      .sidebar-link i {
+        width: 20px;
+        text-align: center;
+      }
+
+      .sidebar-footer {
+        padding: 16px 12px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+      }
+
+      .main-content {
+        margin-left: 260px;
+        min-height: 100vh;
+      }
+
+      .top-navbar {
+        height: 80px;
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 32px;
+      }
+
+      .header-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .header-subtitle {
+        margin: 4px 0 0;
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .admin-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .admin-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: #dcfce7;
+        color: #16a34a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .admin-text {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .admin-name {
+        font-weight: 600;
+      }
+
+      .admin-role {
+        font-size: 12px;
+        color: #6b7280;
+      }
+
+      .logout-btn {
+        border: none;
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 10px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .logout-btn:hover {
+        background: #fecaca;
+      }
+
+      @media (max-width: 1024px) {
+        .sidebar {
+          width: 220px;
+        }
+
+        .main-content {
+          margin-left: 220px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          position: relative;
+          width: 100%;
+          height: auto;
+        }
+
+        .main-content {
+          margin-left: 0;
+        }
+
+        .top-navbar {
+          padding: 0 16px;
+        }
+      }
+
+  body
+
+    //- =====================================================
+    //- SIDEBAR
+    //- =====================================================
+    include admin-sidebar.pug
+
+
+    //- =====================================================
+    //- MAIN CONTENT
+    //- =====================================================
+    main.main-content
+
+      //- Header
+      include admin-header.pug
+
+
+      //- =====================================================
+      //- DASHBOARD CONTENT
+      //- =====================================================
+      section(class="p-8")
+
+        //- Tiêu đề
+        div(class="mb-8")
+          h2(class="text-2xl font-bold text-gray-800")
+            | Tổng quan hệ thống
+
+          p(class="text-gray-500 mt-1")
+            | Theo dõi và quản lý hệ thống SportHub
+
+
+        //- =================================================
+        //- THỐNG KÊ
+        //- =================================================
+        div(class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8")
+
+          //- Tổng chủ sân
+          div(class="bg-white rounded-xl shadow-sm p-6 border border-gray-100")
+            div(class="flex items-center justify-between")
+
+              div
+                p(class="text-gray-500 text-sm")
+                  | Tổng chủ sân
+
+                h3#totalOwners(
+                  class="text-3xl font-bold text-gray-800 mt-1"
+                )
+                  = totalOwners || 0
+
+              div(
+                class="w-12 h-12 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center"
+              )
+                i(class="fas fa-user-tie text-xl")
+
+
+          //- Tổng khu vực
+          div(class="bg-white rounded-xl shadow-sm p-6 border border-gray-100")
+            div(class="flex items-center justify-between")
+
+              div
+                p(class="text-gray-500 text-sm")
+                  | Tổng khu vực
+
+                h3#totalAreas(
+                  class="text-3xl font-bold text-gray-800 mt-1"
+                )
+                  = totalAreas || 0
+
+              div(
+                class="w-12 h-12 rounded-lg bg-green-100 text-green-600 flex items-center justify-center"
+              )
+                i(class="fas fa-map-marker-alt text-xl")
+
+
+          //- Tổng sân
+          div(class="bg-white rounded-xl shadow-sm p-6 border border-gray-100")
+            div(class="flex items-center justify-between")
+
+              div
+                p(class="text-gray-500 text-sm")
+                  | Tổng sân
+
+                h3#totalYards(
+                  class="text-3xl font-bold text-gray-800 mt-1"
+                )
+                  = totalYards || 0
+
+              div(
+                class="w-12 h-12 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center"
+              )
+                i(class="fas fa-futbol text-xl")
+
+
+          //- Tổng admin
+          div(class="bg-white rounded-xl shadow-sm p-6 border border-gray-100")
+            div(class="flex items-center justify-between")
+
+              div
+                p(class="text-gray-500 text-sm")
+                  | Tổng admin
+
+                h3#totalAdmins(
+                  class="text-3xl font-bold text-gray-800 mt-1"
+                )
+                  = totalAdmins || 0
+
+              div(
+                class="w-12 h-12 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center"
+              )
+                i(class="fas fa-user-shield text-xl")
+
+
+        //- =================================================
+        //- CHỦ SÂN MỚI NHẤT
+        //- =================================================
+        div(
+          class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-8"
+        )
+
+          //- Header
+          div(
+            class="px-6 py-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+          )
+
+            div
+              div(class="flex items-center gap-3")
+                div(
+                  class="w-10 h-10 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center"
+                )
+                  i(class="fas fa-user-tie")
+
+                div
+                  h3(class="text-lg font-bold text-gray-800")
+                    | Chủ sân mới nhất
+
+                  p(class="text-sm text-gray-500 mt-1")
+                    | 5 chủ sân được tạo gần đây nhất
+
+
+            //- Đi đến trang quản lý chủ sân
+            a(
+              href="/admin/owners"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition"
+            )
+              i(class="fas fa-users-cog")
+              | Xem chi tiết
+
+
+          //- Nội dung bảng
+          div(class="overflow-x-auto")
+
+            table(class="w-full")
+
+              thead
+                tr(class="bg-gray-50 border-b border-gray-100")
+
+                  th(
+                    class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | STT
+
+                  th(
+                    class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | Chủ sân
+
+                  th(
+                    class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | Email
+
+                  th(
+                    class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | Số điện thoại
+
+                  th(
+                    class="text-left py-4 px-6 text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | Trạng thái
+
+
+              tbody#usersTableBody
+
+                //-
+                //- Lấy 5 chủ sân mới nhất
+                //-
+                - const latestOwners = [...(owners || [])].sort((a, b) => {
+                -   const dateA = new Date(a.createdAt || 0).getTime();
+                -   const dateB = new Date(b.createdAt || 0).getTime();
+                -   return dateB - dateA;
+                - }).slice(0, 5);
+
+
+                if latestOwners.length > 0
+
+                  each owner, index in latestOwners
+
+                    tr(
+                      class="border-b border-gray-100 hover:bg-gray-50 transition"
+                    )
+
+                      //- STT
+                      td(class="py-4 px-6 text-sm text-gray-500")
+                        = index + 1
+
+
+                      //- Chủ sân
+                      td(class="py-4 px-6")
+
+                        div(class="flex items-center gap-3")
+
+                          div(
+                            class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold"
+                          )
+                            = (owner.name || 'C').charAt(0).toUpperCase()
+
+                          div
+                            div(
+                              class="font-semibold text-gray-800"
+                            )
+                              = owner.name || 'Chưa cập nhật'
+
+                            div(
+                              class="text-xs text-gray-400 mt-1"
+                            )
+                              = owner._id || ''
+
+
+                      //- Email
+                      td(
+                        class="py-4 px-6 text-sm text-gray-600"
+                      )
+                        = owner.email || 'Chưa cập nhật'
+
+
+                      //- Điện thoại
+                      td(
+                        class="py-4 px-6 text-sm text-gray-600"
+                      )
+                        = owner.phone || 'Chưa cập nhật'
+
+
+                      //- Trạng thái
+                      td(class="py-4 px-6")
+
+                        if owner.status === 'blocked'
+
+                          span(
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-red-100 text-red-700"
+                          )
+                            i(class="fas fa-lock text-[10px]")
+                            | Đã khóa
+
+                        else if owner.status === 'pending'
+
+                          span(
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-700"
+                          )
+                            i(class="fas fa-clock text-[10px]")
+                            | Chờ duyệt
+
+                        else
+
+                          span(
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-green-100 text-green-700"
+                          )
+                            i(class="fas fa-check-circle text-[10px]")
+                            | Hoạt động
+
+
+                else
+
+                  tr
+
+                    td(
+                      colspan="6"
+                      class="py-12 px-6 text-center"
+                    )
+
+                      div(
+                        class="flex flex-col items-center justify-center text-gray-400"
+                      )
+
+                        div(
+                          class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-4"
+                        )
+                          i(class="fas fa-users text-2xl")
+
+                        p(
+                          class="font-medium text-gray-600"
+                        )
+                          | Chưa có chủ sân nào
+
+                        p(
+                          class="text-sm mt-1"
+                        )
+                          | Danh sách chủ sân sẽ hiển thị tại đây.
+
+
+        //- =================================================
+        //- DANH SÁCH SÂN
+        //- =================================================
+        div(
+          class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden"
+        )
+
+          //- Header
+          div(
+            class="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+          )
+
+            div
+
+              div(class="flex items-center gap-3")
+
+                div(
+                  class="w-10 h-10 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center"
+                )
+                  i(class="fas fa-futbol")
+
+                div
+
+                  h3(class="text-lg font-bold text-gray-800")
+                    | Danh sách sân
+
+                  p(class="text-sm text-gray-500 mt-1")
+                    | Quản lý sân bãi, giá và trạng thái hoạt động
+
+
+            //- Xem toàn bộ sân
+            a(
+              href="/admin/yards"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 transition"
+            )
+              i(class="fas fa-futbol")
+              | Xem tất cả sân
+
+
+          //- Search
+          div(class="p-6 pb-0")
+
+            div(class="relative")
+
+              i(
+                class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+              )
+
+              input#yardSearch(
+                type="text"
+                placeholder="Tìm kiếm sân..."
+                class="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              )
+
+
+          //- Bảng sân
+          div(class="overflow-x-auto p-6")
+
+            table(class="w-full")
+
+              thead
+
+                tr(class="border-b border-gray-100")
+
+                  th(
+                    class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | STT
+
+                  th(
+                    class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | Sân
+
+                  th(
+                    class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | Địa điểm
+
+                  th(
+                    class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | Chủ sân
+
+                  th(
+                    class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | Loại sân
+
+                  th(
+                    class="text-left py-3 px-4 text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | Trạng thái
+
+
+              tbody#yardsTableBody
+
+                if yards && yards.length
+
+                  each yard, index in yards
+
+                    tr(
+                      class="border-b border-gray-100 hover:bg-gray-50 transition"
+                    )
+
+                      //- STT
+                      td(class="py-4 px-4 text-sm text-gray-600")
+                        = index + 1
+
+
+                      //- Sân
+                      td(class="py-4 px-4")
+
+                        div(class="flex items-center gap-3")
+
+                          if yard.image
+
+                            img(
+                              src=yard.image
+                              alt=yard.name || 'Sân thể thao'
+                              class="w-12 h-12 object-cover rounded-lg border border-gray-200"
+                            )
+
+                          else
+
+                            div(
+                              class="w-12 h-12 rounded-lg bg-gray-100 text-gray-500 flex items-center justify-center"
+                            )
+                              i(class="fas fa-futbol")
+
+
+                          div
+
+                            div(
+                              class="font-medium text-gray-800"
+                            )
+                              = yard.name || 'Chưa có tên'
+
+                            div(
+                              class="text-xs text-gray-500 mt-1"
+                            )
+                              = yard.type || 'Chưa xác định'
+
+                      td(
+                        class="py-4 px-4 text-sm text-gray-600"
+                      )
+                        = yard.location || yard.address || '-'
+
+                      td(class="py-4 px-4 text-sm text-gray-600")
+                        if yard.ownerInfo && yard.ownerInfo.name
+                          = yard.ownerInfo.name
+                        else if yard.owner && yard.owner.name
+                          = yard.owner.name
+                        else
+                          | Chủ sân
+
+                      td(
+                        class="py-4 px-4 text-sm text-gray-600"
+                      )
+                        = yard.category || yard.type || 'Tất cả'
+
+                      td(class="py-4 px-4")
+
+                        if yard.status === 'inactive'
+
+                          span(
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-red-100 text-red-700"
+                          )
+                            i(class="fas fa-pause-circle text-[10px]")
+                            | Tạm đóng
+
+                        else if yard.status === 'pending'
+
+                          span(
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-yellow-100 text-yellow-700"
+                          )
+                            i(class="fas fa-clock text-[10px]")
+                            | Chờ duyệt
+
+                        else
+
+                          span(
+                            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-green-100 text-green-700"
+                          )
+                            i(class="fas fa-check-circle text-[10px]")
+                            | Hoạt động
+
+
+                else
+
+                  tr
+
+                    td(
+                      class="text-center py-12 text-gray-500"
+                      colspan="7"
+                    )
+
+                      div(
+                        class="flex flex-col items-center justify-center"
+                      )
+
+                        i(
+                          class="fas fa-futbol text-3xl text-gray-300 mb-3"
+                        )
+
+                        p(class="font-medium")
+                          | Chưa có sân nào trong hệ thống
+
+
+      //- =====================================================
+      //- FOOTER
+      //- =====================================================
+      include admin-footer.pug
+
+
+    //- =====================================================
+    //- JAVASCRIPT
+    //- =====================================================
+    script.
+
+      //- ===================================================
+      //- TÌM KIẾM CHỦ SÂN
+      //- ===================================================
+      function filterUsers() {
+
+        const searchInput =
+          document.getElementById('searchInput');
+
+        if (!searchInput) {
+          return;
+        }
+
+        const keyword =
+          searchInput.value
+            .toLowerCase()
+            .trim();
+
+        const rows =
+          document.querySelectorAll(
+            '#usersTableBody tr'
+          );
+
+        rows.forEach(function(row) {
+
+          const text =
+            row.textContent.toLowerCase();
+
+          row.style.display =
+            text.includes(keyword)
+              ? ''
+              : 'none';
+
+        });
+      }
+
+
+      //- ===================================================
+      //- TÌM KIẾM SÂN
+      //- ===================================================
+      const yardSearchInput =
+        document.getElementById('yardSearch');
+
+      if (yardSearchInput) {
+
+        yardSearchInput.addEventListener(
+          'input',
+          function() {
+
+            const keyword =
+              this.value
+                .toLowerCase()
+                .trim();
+
+            const rows =
+              document.querySelectorAll(
+                '#yardsTableBody tr'
+              );
+
+            rows.forEach(function(row) {
+
+              const text =
+                row.textContent.toLowerCase();
+
+              row.style.display =
+                text.includes(keyword)
+                  ? ''
+                  : 'none';
+
+            });
+
+          }
+        );
+      }
+
+
+      //- ===================================================
+      //- LOGOUT
+      //- ===================================================
+      function logout() {
+
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+
+        window.location.href =
+          '/auth?mode=login';
+      }
+
+
+      //- ===================================================
+      //- LOAD THỐNG KÊ
+      //- ===================================================
+      async function loadStats() {
+
+        try {
+
+          const token =
+            localStorage.getItem('token');
+
+
+          const response =
+            await fetch(
+              '/api/admin/stats',
+              {
+                headers: token
+                  ? {
+                      Authorization:
+                        `Bearer ${token}`
+                    }
+                  : {}
+              }
+            );
+
+
+          if (!response.ok) {
+
+            throw new Error(
+              'Không thể tải thống kê'
+            );
+          }
+
+
+          const data =
+            await response.json();
+
+
+          const totalOwners =
+            document.getElementById(
+              'totalOwners'
+            );
+
+          const totalAreas =
+            document.getElementById(
+              'totalAreas'
+            );
+
+          const totalYards =
+            document.getElementById(
+              'totalYards'
+            );
+
+          const totalAdmins =
+            document.getElementById(
+              'totalAdmins'
+            );
+
+
+          if (totalOwners) {
+            totalOwners.textContent =
+              data.totalOwners ?? 0;
+          }
+
+
+          if (totalAreas) {
+            totalAreas.textContent =
+              data.totalAreas ?? 0;
+          }
+
+
+          if (totalYards) {
+            totalYards.textContent =
+              data.totalYards ?? 0;
+          }
+
+
+          if (totalAdmins) {
+            totalAdmins.textContent =
+              data.totalAdmins ?? 0;
+          }
+
+
+        } catch (error) {
+
+          console.error(
+            'Load stats error:',
+            error
+          );
+
+        }
+
+      }
+
+
+      //- ===================================================
+      //- KHỞI TẠO
+      //- ===================================================
+      document.addEventListener(
+        'DOMContentLoaded',
+        function() {
+
+          loadStats();
+
+        }
+      );

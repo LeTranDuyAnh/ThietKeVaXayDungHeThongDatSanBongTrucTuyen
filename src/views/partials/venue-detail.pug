@@ -1,0 +1,2959 @@
+style.
+  .venue-drawer {
+    transform: translateX(100%);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .venue-drawer.open {
+    transform: translateX(0);
+  }
+
+  .venue-drawer-overlay {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s ease;
+  }
+
+  .venue-drawer-overlay.show {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .drawer-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .drawer-scroll::-webkit-scrollbar-track {
+    background: #f8fafc;
+  }
+
+  .drawer-scroll::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+  }
+
+  .drawer-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+  }
+
+  .venue-detail-tab {
+    position: relative;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 58px;
+    padding: 0 16px;
+    border: 0;
+    background: transparent;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      background 0.2s ease;
+  }
+
+  .venue-detail-tab i {
+    font-size: 13px;
+  }
+
+  .venue-detail-tab:hover {
+    color: #0b6b5e;
+  }
+
+  .venue-detail-tab.active_tab {
+    color: #0b6b5e;
+  }
+
+  .venue-detail-tab.active_tab::after {
+    content: '';
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 999px 999px 0 0;
+    background: #0b6b5e;
+  }
+
+  .venue-detail-tab.tab_item {
+    color: #64748b;
+  }
+
+  .voucher-card {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .voucher-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+  }
+
+  .voucher-claim-button {
+    transition:
+      background 0.2s ease,
+      color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .voucher-claim-button:disabled {
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 640px) {
+    .venue-detail-tab {
+      height: 54px;
+      padding: 0 13px;
+      font-size: 12px;
+    }
+
+    .venue-detail-tab.active_tab::after {
+      left: 10px;
+      right: 10px;
+    }
+  }
+
+
+//- ==========================================================
+//- OVERLAY
+//- ==========================================================
+
+div(
+  id="venueDrawerOverlay"
+  class="venue-drawer-overlay fixed inset-0 z-[80] bg-black/50 backdrop-blur-[2px] hidden"
+  aria-hidden="true"
+)
+
+
+//- ==========================================================
+//- DRAWER
+//- ==========================================================
+
+aside(
+  id="venueDrawer"
+  class="venue-drawer fixed inset-y-0 right-0 z-[90] w-full sm:w-[640px] lg:w-[720px] xl:w-[780px] bg-white shadow-2xl flex flex-col"
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-labelledby="venueDrawerTitle"
+)
+
+  //- ========================================================
+  //- HEADER
+  //- ========================================================
+
+  header(
+    class="shrink-0 h-[72px] border-b border-slate-200 bg-white flex items-center justify-between px-5"
+  )
+    div(class="min-w-0 flex-1")
+      p(
+        class="text-xs font-bold uppercase tracking-wider text-teal2"
+      )
+        | Chi tiết sân
+
+      h2(
+        id="venueDrawerTitle"
+        class="mt-0.5 text-lg font-extrabold text-slate-900 truncate"
+      )
+        | Thông tin sân
+
+    button(
+      id="closeVenueDrawer"
+      type="button"
+      aria-label="Đóng chi tiết sân"
+      class="w-10 h-10 shrink-0 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition"
+    )
+      i(class="fa-solid fa-xmark text-lg")
+
+
+  //- ========================================================
+  //- CONTENT
+  //- ========================================================
+
+  div(
+    id="venueDrawerContent"
+    class="drawer-scroll flex-1 overflow-y-auto"
+  )
+    div(
+      class="h-full flex items-center justify-center p-8 text-center"
+    )
+      div
+        div(
+          class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto"
+        )
+          i(
+            class="fa-solid fa-hand-pointer text-2xl text-slate-400"
+          )
+
+        h3(
+          class="mt-5 font-bold text-slate-800"
+        )
+          | Chưa chọn sân
+
+        p(
+          class="mt-2 text-sm text-slate-500 leading-6"
+        )
+          | Chọn một sân trong danh sách để xem thông tin chi tiết.
+
+
+  //- ========================================================
+  //- FOOTER
+  //- ========================================================
+
+  div(
+    id="venueDrawerFooter"
+    class="hidden shrink-0 border-t border-slate-200 bg-white p-4"
+  )
+    a(
+      id="venueBookingButton"
+      href="#"
+      class="w-full h-12 rounded-xl bg-teal2 hover:bg-teal-800 text-white font-bold flex items-center justify-center gap-2 transition shadow-lg shadow-teal-900/10"
+    )
+      i(class="fa-solid fa-calendar-check")
+      span Đặt sân
+
+
+//- ==========================================================
+//- VENUE DETAIL JAVASCRIPT
+//- ==========================================================
+
+script.
+  (() => {
+    let currentVenueImages = [];
+    let currentImageIndex = 0;
+    let currentVenueId = '';
+    let yardChatRefreshTimer = null;
+
+    // ========================================================
+    // HELPERS
+    // ========================================================
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatPrice(value) {
+      const number = Number(value);
+
+      if (!Number.isFinite(number) || number <= 0) {
+        return 'Liên hệ';
+      }
+
+      return new Intl.NumberFormat('vi-VN').format(number) + 'đ';
+    }
+
+    function getVenueId(venue) {
+      return String(
+        venue?._id ||
+        venue?.id ||
+        ''
+      );
+    }
+
+    function getName(venue) {
+      return (
+        venue?.name ||
+        venue?.title ||
+        'Sân thể thao'
+      );
+    }
+
+    function getLocation(venue) {
+      const area =
+        venue?.area &&
+        typeof venue.area === 'object'
+          ? venue.area
+          : null;
+
+      return (
+        area?.city ||
+        venue?.location ||
+        venue?.city ||
+        venue?.address ||
+        'Chưa cập nhật khu vực'
+      );
+    }
+
+    function getAddress(venue) {
+      const area =
+        venue?.area &&
+        typeof venue.area === 'object'
+          ? venue.area
+          : null;
+
+      return (
+        venue?.address ||
+        venue?.fullAddress ||
+        area?.address ||
+        area?.city ||
+        venue?.location ||
+        'Chưa cập nhật địa chỉ'
+      );
+    }
+
+    function getType(venue) {
+      const category =
+        venue?.category &&
+        typeof venue.category === 'object'
+          ? venue.category
+          : null;
+
+      return (
+        category?.name ||
+        venue?.sportCategory ||
+        venue?.type ||
+        (
+          typeof venue?.category === 'string'
+            ? venue.category
+            : ''
+        ) ||
+        'Thể thao'
+      );
+    }
+
+    function getMorningPrice(venue) {
+      return (
+        venue?.priceMorning ??
+        venue?.morningPrice ??
+        0
+      );
+    }
+
+    function getEveningPrice(venue) {
+      return (
+        venue?.priceEvening ??
+        venue?.eveningPrice ??
+        0
+      );
+    }
+
+    function getRating(venue) {
+      const rating = Number(
+        venue?.rating ??
+        venue?.averageRating ??
+        0
+      );
+
+      return Number.isFinite(rating)
+        ? rating
+        : 0;
+    }
+
+    function getReviewCount(venue) {
+      const count = Number(
+        venue?.reviewCount ??
+        venue?.reviewsCount ??
+        0
+      );
+
+      return Number.isFinite(count)
+        ? count
+        : 0;
+    }
+
+    function getOwner(venue) {
+      if (
+        venue?.owner &&
+        typeof venue.owner === 'object'
+      ) {
+        return venue.owner;
+      }
+
+      return null;
+    }
+
+    function getOwnerName(venue) {
+      const owner = getOwner(venue);
+
+      return (
+        owner?.name ||
+        venue?.ownerName ||
+        'Chưa cập nhật'
+      );
+    }
+
+    function getOwnerPhone(venue) {
+      const owner = getOwner(venue);
+
+      return (
+        owner?.phone ||
+        owner?.phoneNumber ||
+        venue?.ownerPhone ||
+        venue?.contactPhone ||
+        venue?.phone ||
+        'Chưa cập nhật'
+      );
+    }
+
+    function getVenueImages(venue) {
+      const images = [];
+
+      if (venue?.image) {
+        images.push(venue.image);
+      }
+
+      if (Array.isArray(venue?.images)) {
+        images.push(...venue.images);
+      }
+
+      if (Array.isArray(venue?.subImages)) {
+        images.push(...venue.subImages);
+      }
+
+      const uniqueImages = [
+        ...new Set(
+          images
+            .filter(Boolean)
+            .map(String)
+        )
+      ];
+
+      return uniqueImages.length
+        ? uniqueImages
+        : ['/uploads/default-yard.jpg'];
+    }
+
+    function getOpeningHoursHtml(venue) {
+      const value =
+        venue?.openingHours ??
+        venue?.openHours ??
+        venue?.hours ??
+        venue?.businessHours;
+
+      if (!value) {
+        return 'Chưa cập nhật';
+      }
+
+      if (typeof value === 'string') {
+        return escapeHtml(value);
+      }
+
+      if (Array.isArray(value)) {
+        const lines = value
+          .map(item => {
+            if (typeof item === 'string') {
+              return escapeHtml(item);
+            }
+
+            if (!item || typeof item !== 'object') {
+              return '';
+            }
+
+            const day =
+              item?.day ||
+              item?.label ||
+              '';
+
+            const open =
+              item?.open ??
+              item?.from ??
+              item?.start ??
+              '';
+
+            const close =
+              item?.close ??
+              item?.to ??
+              item?.end ??
+              '';
+
+            if (day && (open || close)) {
+              return `
+                ${escapeHtml(day)}:
+                ${escapeHtml(open || '--')}
+                -
+                ${escapeHtml(close || '--')}
+              `;
+            }
+
+            return '';
+          })
+          .filter(Boolean);
+
+        return lines.length
+          ? lines.join('<br>')
+          : 'Chưa cập nhật';
+      }
+
+      if (typeof value === 'object') {
+        const open =
+          value?.open ??
+          value?.from ??
+          value?.start;
+
+        const close =
+          value?.close ??
+          value?.to ??
+          value?.end;
+
+        if (open || close) {
+          return `
+            ${escapeHtml(open || '--')}
+            -
+            ${escapeHtml(close || '--')}
+          `;
+        }
+
+        const dayNames = {
+          monday: 'Thứ 2',
+          tuesday: 'Thứ 3',
+          wednesday: 'Thứ 4',
+          thursday: 'Thứ 5',
+          friday: 'Thứ 6',
+          saturday: 'Thứ 7',
+          sunday: 'Chủ nhật',
+          mon: 'Thứ 2',
+          tue: 'Thứ 3',
+          wed: 'Thứ 4',
+          thu: 'Thứ 5',
+          fri: 'Thứ 6',
+          sat: 'Thứ 7',
+          sun: 'Chủ nhật'
+        };
+
+        const lines = Object.entries(value)
+          .map(([key, val]) => {
+            if (val == null) {
+              return '';
+            }
+
+            const day =
+              dayNames[key.toLowerCase()] ||
+              key;
+
+            if (typeof val === 'string') {
+              return `
+                ${escapeHtml(day)}:
+                ${escapeHtml(val)}
+              `;
+            }
+
+            if (typeof val === 'object') {
+              const valOpen =
+                val?.open ??
+                val?.from ??
+                val?.start ??
+                '';
+
+              const valClose =
+                val?.close ??
+                val?.to ??
+                val?.end ??
+                '';
+
+              if (valOpen || valClose) {
+                return `
+                  ${escapeHtml(day)}:
+                  ${escapeHtml(valOpen || '--')}
+                  -
+                  ${escapeHtml(valClose || '--')}
+                `;
+              }
+            }
+
+            return '';
+          })
+          .filter(Boolean);
+
+        return lines.length
+          ? lines.join('<br>')
+          : 'Chưa cập nhật';
+      }
+
+      return 'Chưa cập nhật';
+    }
+
+
+    // ========================================================
+    // TOKEN
+    // ========================================================
+
+    function getAuthToken() {
+      return (
+        localStorage.getItem('token') ||
+        localStorage.getItem('accessToken') ||
+        ''
+      );
+    }
+
+
+    // ========================================================
+    // GALLERY
+    // ========================================================
+
+    function renderGallery() {
+      const imageElement =
+        document.getElementById('drawerGalleryImage');
+
+      const imageCount =
+        document.getElementById('drawerGalleryCount');
+
+      const galleryDots =
+        document.getElementById('drawerGalleryDots');
+
+      const previousButton =
+        document.getElementById('drawerGalleryPrevious');
+
+      const nextButton =
+        document.getElementById('drawerGalleryNext');
+
+      if (!imageElement) {
+        return;
+      }
+
+      const currentImage =
+        currentVenueImages[currentImageIndex] ||
+        '/uploads/default-yard.jpg';
+
+      imageElement.src = currentImage;
+
+      imageElement.onerror = () => {
+        imageElement.src =
+          '/uploads/default-yard.jpg';
+      };
+
+      imageElement.alt =
+        'Ảnh sân ' +
+        (currentImageIndex + 1);
+
+      if (imageCount) {
+        imageCount.textContent =
+          `${currentImageIndex + 1}/${currentVenueImages.length}`;
+      }
+
+      const hasMultipleImages =
+        currentVenueImages.length > 1;
+
+      if (previousButton) {
+        previousButton.classList.toggle(
+          'hidden',
+          !hasMultipleImages
+        );
+      }
+
+      if (nextButton) {
+        nextButton.classList.toggle(
+          'hidden',
+          !hasMultipleImages
+        );
+      }
+
+      if (galleryDots) {
+        galleryDots.classList.toggle(
+          'hidden',
+          !hasMultipleImages
+        );
+
+        if (hasMultipleImages) {
+          galleryDots.innerHTML =
+            currentVenueImages
+              .map(
+                (image, index) => `
+                  <button
+                    type="button"
+                    data-gallery-index="${index}"
+                    class="gallery-dot w-2.5 h-2.5 rounded-full transition ${
+                      index === currentImageIndex
+                        ? 'bg-white scale-110'
+                        : 'bg-white/50 hover:bg-white/80'
+                    }"
+                    aria-label="Xem ảnh ${index + 1}"
+                  ></button>
+                `
+              )
+              .join('');
+        }
+      }
+    }
+
+    function showGalleryImage(index) {
+      if (!currentVenueImages.length) {
+        return;
+      }
+
+      if (index < 0) {
+        index =
+          currentVenueImages.length - 1;
+      }
+
+      if (index >= currentVenueImages.length) {
+        index = 0;
+      }
+
+      currentImageIndex = index;
+
+      renderGallery();
+    }
+
+    function previousGalleryImage() {
+      showGalleryImage(
+        currentImageIndex - 1
+      );
+    }
+
+    function nextGalleryImage() {
+      showGalleryImage(
+        currentImageIndex + 1
+      );
+    }
+
+    window.previousGalleryImage =
+      previousGalleryImage;
+
+    window.nextGalleryImage =
+      nextGalleryImage;
+
+
+    // ========================================================
+    // VOUCHER HELPERS
+    // ========================================================
+
+    function formatVoucherMoney(value) {
+      const amount = Number(value);
+
+      if (
+        !Number.isFinite(amount) ||
+        amount <= 0
+      ) {
+        return '0đ';
+      }
+
+      return (
+        new Intl.NumberFormat('vi-VN')
+          .format(amount) + 'đ'
+      );
+    }
+
+    function formatVoucherDate(value) {
+      if (!value) {
+        return '';
+      }
+
+      const date = new Date(value);
+
+      if (Number.isNaN(date.getTime())) {
+        return '';
+      }
+
+      return new Intl.DateTimeFormat(
+        'vi-VN',
+        {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        }
+      ).format(date);
+    }
+
+    function getVoucherStatus(voucher) {
+      if (!voucher) {
+        return {
+          available: false,
+          text: 'Không khả dụng'
+        };
+      }
+
+      const now = new Date();
+
+      const startDate =
+        voucher.startDate
+          ? new Date(voucher.startDate)
+          : null;
+
+      const endDate =
+        voucher.endDate
+          ? new Date(voucher.endDate)
+          : null;
+
+      const quantity =
+        Number(voucher.quantity || 0);
+
+      const usedCount =
+        Number(voucher.usedCount || 0);
+
+      if (voucher.status !== 'active') {
+        return {
+          available: false,
+          text: 'Voucher không hoạt động'
+        };
+      }
+
+      if (
+        startDate &&
+        !Number.isNaN(startDate.getTime()) &&
+        now < startDate
+      ) {
+        return {
+          available: false,
+          text: 'Chưa bắt đầu'
+        };
+      }
+
+      if (
+        endDate &&
+        !Number.isNaN(endDate.getTime()) &&
+        now > endDate
+      ) {
+        return {
+          available: false,
+          text: 'Đã hết hạn'
+        };
+      }
+
+      if (
+        quantity > 0 &&
+        usedCount >= quantity
+      ) {
+        return {
+          available: false,
+          text: 'Đã hết lượt'
+        };
+      }
+
+      return {
+        available: true,
+        text: 'Có thể lưu'
+      };
+    }
+
+    function getVoucherRemaining(voucher) {
+      const quantity =
+        Number(voucher?.quantity || 0);
+
+      const usedCount =
+        Number(voucher?.usedCount || 0);
+
+      return Math.max(
+        quantity - usedCount,
+        0
+      );
+    }
+
+
+    // ========================================================
+    // LOAD VOUCHERS
+    // ========================================================
+
+    async function loadVenueVouchers(venueId) {
+      const voucherContainer =
+        document.querySelector(
+          '[data-venue-vouchers]'
+        );
+
+      const loadingElement =
+        document.querySelector(
+          '[data-venue-voucher-loading]'
+        );
+
+      const emptyElement =
+        document.querySelector(
+          '[data-venue-voucher-empty]'
+        );
+
+      const errorElement =
+        document.querySelector(
+          '[data-venue-voucher-error]'
+        );
+
+      const loginElement =
+        document.querySelector(
+          '[data-venue-voucher-login]'
+        );
+
+      if (
+        !voucherContainer ||
+        !venueId
+      ) {
+        return;
+      }
+
+      voucherContainer.innerHTML = '';
+
+      if (loadingElement) {
+        loadingElement.classList.remove('hidden');
+      }
+
+      if (emptyElement) {
+        emptyElement.classList.add('hidden');
+      }
+
+      if (errorElement) {
+        errorElement.classList.add('hidden');
+      }
+
+      if (loginElement) {
+        loginElement.classList.add('hidden');
+      }
+
+      const token = getAuthToken();
+
+      if (!token) {
+        if (loadingElement) {
+          loadingElement.classList.add('hidden');
+        }
+
+        if (loginElement) {
+          loginElement.classList.remove('hidden');
+        }
+
+        return;
+      }
+
+      try {
+        const query =
+          `?yardId=${encodeURIComponent(venueId)}`;
+
+        const [
+          availableResponse,
+          myVoucherResponse
+        ] = await Promise.all([
+          fetch(
+            `/api/vouchers${query}`,
+            {
+              method: 'GET',
+              headers: {
+                Authorization: `Bearer ${token}`
+              }
+            }
+          ),
+
+          fetch(
+            `/api/customer/vouchers${query}`,
+            {
+              method: 'GET',
+              headers: {
+                Authorization: `Bearer ${token}`
+              }
+            }
+          )
+        ]);
+
+        if (
+          availableResponse.status === 401 ||
+          availableResponse.status === 403 ||
+          myVoucherResponse.status === 401 ||
+          myVoucherResponse.status === 403
+        ) {
+          if (loadingElement) {
+            loadingElement.classList.add('hidden');
+          }
+
+          if (loginElement) {
+            loginElement.classList.remove('hidden');
+          }
+
+          return;
+        }
+
+        const availableResult =
+          await availableResponse
+            .json()
+            .catch(() => ({}));
+
+        const myVoucherResult =
+          await myVoucherResponse
+            .json()
+            .catch(() => ({}));
+
+        if (!availableResponse.ok) {
+          throw new Error(
+            availableResult?.message ||
+            'Không thể tải voucher.'
+          );
+        }
+
+        const vouchers =
+          Array.isArray(
+            availableResult?.vouchers
+          )
+            ? availableResult.vouchers
+            : [];
+
+        const myVouchers =
+          Array.isArray(
+            myVoucherResult?.vouchers
+          )
+            ? myVoucherResult.vouchers
+            : [];
+
+        const savedCodes =
+          new Set(
+            myVouchers
+              .map(item => {
+                return String(
+                  item?.voucher?.code ||
+                  item?.code ||
+                  ''
+                ).toUpperCase();
+              })
+              .filter(Boolean)
+          );
+
+        if (loadingElement) {
+          loadingElement.classList.add('hidden');
+        }
+
+        if (!vouchers.length) {
+          if (emptyElement) {
+            emptyElement.classList.remove('hidden');
+          }
+
+          return;
+        }
+
+        voucherContainer.innerHTML =
+          vouchers
+            .map(voucher => {
+              return renderVoucherCard(
+                voucher,
+                savedCodes.has(
+                  String(
+                    voucher?.code || ''
+                  ).toUpperCase()
+                )
+              );
+            })
+            .join('');
+
+      } catch (error) {
+        console.error(
+          'Lỗi tải voucher:',
+          error
+        );
+
+        if (loadingElement) {
+          loadingElement.classList.add('hidden');
+        }
+
+        if (errorElement) {
+          errorElement.classList.remove('hidden');
+
+          const messageElement =
+            errorElement.querySelector(
+              '[data-voucher-error-message]'
+            );
+
+          if (messageElement) {
+            messageElement.textContent =
+              error?.message ||
+              'Không thể tải danh sách voucher.';
+          }
+        }
+      }
+    }
+
+
+    // ========================================================
+    // RENDER VOUCHER CARD
+    // ========================================================
+
+    function renderVoucherCard(
+      voucher,
+      isSaved = false
+    ) {
+      const code =
+        String(
+          voucher?.code || ''
+        ).toUpperCase();
+
+      const discount =
+        Number(
+          voucher?.discountValue || 0
+        );
+
+      const remaining =
+        getVoucherRemaining(voucher);
+
+      const status =
+        getVoucherStatus(voucher);
+
+      const startDate =
+        formatVoucherDate(
+          voucher?.startDate
+        );
+
+      const endDate =
+        formatVoucherDate(
+          voucher?.endDate
+        );
+
+      let buttonText =
+        'Lưu voucher';
+
+      let buttonClass =
+        'bg-teal2 hover:bg-teal-800 text-white';
+
+      let disabled = false;
+
+      if (isSaved) {
+        buttonText =
+          '✓ Đã lưu';
+
+        buttonClass =
+          'bg-emerald-50 text-emerald-700 border border-emerald-200';
+
+        disabled = true;
+      } else if (!status.available) {
+        buttonText =
+          status.text;
+
+        buttonClass =
+          'bg-slate-100 text-slate-400 border border-slate-200';
+
+        disabled = true;
+      }
+
+      return `
+        <article
+          class="voucher-card rounded-2xl border border-slate-200 bg-white overflow-hidden"
+          data-voucher-card
+          data-voucher-code="${escapeHtml(code)}"
+        >
+
+          <div class="p-5">
+
+            <div class="flex items-start justify-between gap-4">
+
+              <div class="min-w-0">
+
+                <div class="flex items-center gap-2">
+
+                  <span
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 text-teal2 text-[11px] font-extrabold"
+                  >
+                    <i class="fa-solid fa-ticket"></i>
+                    VOUCHER
+                  </span>
+
+                  ${
+                    status.available && !isSaved
+                      ? `
+                        <span
+                          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold"
+                        >
+                          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                          Có thể lưu
+                        </span>
+                      `
+                      : ''
+                  }
+
+                </div>
+
+                <h4
+                  class="mt-3 text-xl font-extrabold text-slate-900"
+                >
+                  Giảm ${formatVoucherMoney(discount)}
+                </h4>
+
+                <p
+                  class="mt-1 text-sm text-slate-500"
+                >
+                  Áp dụng khi đặt sân tại cơ sở này.
+                </p>
+
+              </div>
+
+              <div
+                class="w-12 h-12 shrink-0 rounded-2xl bg-teal-50 text-teal2 flex items-center justify-center"
+              >
+                <i class="fa-solid fa-ticket text-xl"></i>
+              </div>
+
+            </div>
+
+
+            <div
+              class="mt-5 rounded-xl bg-slate-50 border border-slate-100 p-3"
+            >
+
+              <div
+                class="flex items-center justify-between gap-3"
+              >
+                <span
+                  class="text-xs font-semibold text-slate-500"
+                >
+                  Mã voucher
+                </span>
+
+                <span
+                  class="font-extrabold text-sm text-slate-900 tracking-wide"
+                >
+                  ${escapeHtml(code)}
+                </span>
+              </div>
+
+
+              <div
+                class="mt-2 flex items-center justify-between gap-3"
+              >
+                <span
+                  class="text-xs font-semibold text-slate-500"
+                >
+                  Còn lại
+                </span>
+
+                <span
+                  class="text-xs font-bold ${
+                    remaining > 0
+                      ? 'text-emerald-600'
+                      : 'text-red-500'
+                  }"
+                >
+                  ${remaining} lượt
+                </span>
+              </div>
+
+            </div>
+
+
+            ${
+              startDate || endDate
+                ? `
+                  <div
+                    class="mt-4 flex items-start gap-2 text-xs text-slate-500"
+                  >
+                    <i class="fa-regular fa-calendar mt-0.5"></i>
+
+                    <span>
+                      ${
+                        startDate
+                          ? `Từ ${escapeHtml(startDate)}`
+                          : ''
+                      }
+
+                      ${
+                        endDate
+                          ? ` đến ${escapeHtml(endDate)}`
+                          : ''
+                      }
+                    </span>
+                  </div>
+                `
+                : ''
+            }
+
+
+            <div
+              class="mt-5 flex items-center justify-between gap-3"
+            >
+
+              <div class="min-w-0">
+
+                ${
+                  isSaved
+                    ? `
+                      <p
+                        class="text-xs font-bold text-emerald-600"
+                      >
+                        <i class="fa-solid fa-circle-check mr-1"></i>
+                        Voucher đã được lưu
+                      </p>
+                    `
+                    : status.available
+                      ? `
+                        <p
+                          class="text-xs text-slate-500"
+                        >
+                          Lưu voucher để sử dụng khi thanh toán.
+                        </p>
+                      `
+                      : `
+                        <p
+                          class="text-xs font-semibold text-slate-400"
+                        >
+                          ${escapeHtml(status.text)}
+                        </p>
+                      `
+                }
+
+              </div>
+
+
+              <button
+                type="button"
+                class="voucher-claim-button shrink-0 min-h-10 px-4 rounded-xl text-xs font-extrabold ${buttonClass}"
+                data-claim-voucher
+                data-voucher-code="${escapeHtml(code)}"
+                ${disabled ? 'disabled' : ''}
+              >
+                <span data-claim-voucher-text>
+                  ${escapeHtml(buttonText)}
+                </span>
+              </button>
+
+            </div>
+
+          </div>
+
+        </article>
+      `;
+    }
+
+
+    // ========================================================
+    // CLAIM VOUCHER
+    // ========================================================
+
+    async function claimVoucher(button) {
+      if (!button) {
+        return;
+      }
+
+      const code =
+        String(
+          button.dataset.voucherCode ||
+          ''
+        ).trim().toUpperCase();
+
+      if (!code) {
+        return;
+      }
+
+      const token = getAuthToken();
+
+      if (!token) {
+        window.location.href =
+          '/auth?mode=login';
+
+        return;
+      }
+
+      const textElement =
+        button.querySelector(
+          '[data-claim-voucher-text]'
+        );
+
+      const originalText =
+        textElement
+          ? textElement.textContent
+          : 'Lưu voucher';
+
+      button.disabled = true;
+
+      if (textElement) {
+        textElement.innerHTML =
+          '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Đang lưu...';
+      }
+
+      try {
+        const response =
+          await fetch(
+            '/api/vouchers/claim',
+            {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Authorization:
+                  `Bearer ${token}`
+              },
+              body: JSON.stringify({
+                code
+              })
+            }
+          );
+
+        const result =
+          await response
+            .json()
+            .catch(() => ({}));
+
+        if (
+          response.status === 401 ||
+          response.status === 403
+        ) {
+          window.location.href =
+            '/auth?mode=login';
+
+          return;
+        }
+
+        if (
+          response.status === 409
+        ) {
+          if (textElement) {
+            textElement.textContent =
+              '✓ Đã lưu';
+          }
+
+          button.className =
+            'voucher-claim-button shrink-0 min-h-10 px-4 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200';
+
+          button.disabled = true;
+
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error(
+            result?.message ||
+            'Không thể lưu voucher.'
+          );
+        }
+
+        if (textElement) {
+          textElement.textContent =
+            '✓ Đã lưu';
+        }
+
+        button.className =
+          'voucher-claim-button shrink-0 min-h-10 px-4 rounded-xl text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200';
+
+        button.disabled = true;
+
+        const card =
+          button.closest(
+            '[data-voucher-card]'
+          );
+
+        if (card) {
+          const note =
+            card.querySelector(
+              '[data-voucher-saved-note]'
+            );
+
+          if (note) {
+            note.textContent =
+              'Voucher đã được lưu';
+          }
+        }
+
+      } catch (error) {
+        console.error(
+          'Lỗi lưu voucher:',
+          error
+        );
+
+        button.disabled = false;
+
+        if (textElement) {
+          textElement.textContent =
+            originalText;
+        }
+
+        alert(
+          error?.message ||
+          'Không thể lưu voucher. Vui lòng thử lại.'
+        );
+      }
+    }
+
+
+    // ========================================================
+    // RENDER DETAIL
+    // ========================================================
+
+    function renderVenueDetail(venue) {
+      if (yardChatRefreshTimer) {
+        window.clearInterval(yardChatRefreshTimer);
+        yardChatRefreshTimer = null;
+      }
+      const venueDrawerContent =
+        document.getElementById(
+          'venueDrawerContent'
+        );
+
+      const venueDrawerTitle =
+        document.getElementById(
+          'venueDrawerTitle'
+        );
+
+      const venueDrawerFooter =
+        document.getElementById(
+          'venueDrawerFooter'
+        );
+
+      const venueBookingButton =
+        document.getElementById(
+          'venueBookingButton'
+        );
+
+      if (!venueDrawerContent) {
+        return;
+      }
+
+      const id =
+        getVenueId(venue);
+
+      currentVenueId = id;
+
+      const name =
+        getName(venue);
+
+      const location =
+        getLocation(venue);
+
+      const address =
+        getAddress(venue);
+
+      const type =
+        getType(venue);
+
+      const morningPrice =
+        getMorningPrice(venue);
+
+      const eveningPrice =
+        getEveningPrice(venue);
+
+      const rating =
+        getRating(venue);
+
+      const reviews =
+        getReviewCount(venue);
+
+      const latestReviews =
+        Array.isArray(venue?.latestReviews)
+          ? venue.latestReviews.filter(
+              review => String(review?.comment || '').trim()
+            ).slice(0, 2)
+          : [];
+
+      const ownerName =
+        getOwnerName(venue);
+
+      const ownerPhone =
+        getOwnerPhone(venue);
+
+      const openingHours =
+        getOpeningHoursHtml(venue);
+
+      const description =
+        venue?.description ||
+        venue?.desc ||
+        venue?.content ||
+        venue?.introduction ||
+        venue?.intro ||
+        'Chưa có mô tả về sân.';
+
+      const venueStatus =
+        String(
+          venue?.status ||
+          'active'
+        ).toLowerCase();
+
+      const venueIsActive =
+        venueStatus === 'active' ||
+        venueStatus === 'available' ||
+        venueStatus === 'enabled';
+
+      const venueStatusText =
+        venueIsActive
+          ? 'Đang hoạt động'
+          : 'Tạm ngưng';
+
+      const venueStatusClass =
+        venueIsActive
+          ? 'bg-emerald-50 border-emerald-100 text-emerald-700'
+          : 'bg-amber-50 border-amber-100 text-amber-700';
+
+      const subFields =
+        Array.isArray(venue?.subFields)
+          ? venue.subFields
+          : Array.isArray(venue?.sub_fields)
+            ? venue.sub_fields
+            : Array.isArray(venue?.fields)
+              ? venue.fields
+              : [];
+
+      currentVenueImages =
+        getVenueImages(venue);
+
+      currentImageIndex = 0;
+
+      venueDrawerTitle.textContent =
+        name;
+
+      venueDrawerContent.innerHTML = `
+
+        <div>
+
+          <!-- ==================================================
+               GALLERY
+               ================================================== -->
+
+          <div class="relative h-[320px] sm:h-[380px] lg:h-[430px] bg-slate-100 overflow-hidden">
+
+            <img
+              id="drawerGalleryImage"
+              src="/uploads/default-yard.jpg"
+              alt="${escapeHtml(name)}"
+              class="w-full h-full object-cover"
+            >
+
+            <div
+              class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent pointer-events-none"
+            ></div>
+
+
+            <button
+              type="button"
+              data-close-venue-drawer
+              aria-label="Thoát chi tiết sân"
+              title="Thoát"
+              class="absolute top-4 left-4 z-20 w-10 h-10 rounded-full bg-black/50 hover:bg-black/70 backdrop-blur text-white shadow-lg flex items-center justify-center transition"
+            >
+              <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+
+            <button
+              id="drawerGalleryPrevious"
+              type="button"
+              data-gallery-previous
+              class="absolute left-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-slate-800 shadow-lg flex items-center justify-center transition z-10"
+              aria-label="Ảnh trước"
+            >
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+
+            <button
+              id="drawerGalleryNext"
+              type="button"
+              data-gallery-next
+              class="absolute right-4 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/95 hover:bg-white text-slate-800 shadow-lg flex items-center justify-center transition z-10"
+              aria-label="Ảnh tiếp theo"
+            >
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+
+            <div
+              id="drawerGalleryCount"
+              class="absolute top-4 right-4 px-3 py-1.5 rounded-full bg-black/50 backdrop-blur text-white text-xs font-bold"
+            >
+              1/1
+            </div>
+
+
+            <div
+              id="drawerGalleryDots"
+              class="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 px-3 py-2 rounded-full bg-black/30 backdrop-blur z-10"
+            ></div>
+
+
+            <div class="absolute bottom-5 left-5 right-5 pointer-events-none">
+
+              <span
+                class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/95 text-slate-800 text-xs font-bold shadow-sm"
+              >
+                <i class="fa-solid fa-futbol text-teal2"></i>
+                ${escapeHtml(type)}
+              </span>
+
+
+              <h3
+                class="mt-3 text-2xl sm:text-3xl font-extrabold text-white leading-tight"
+              >
+                ${escapeHtml(name)}
+              </h3>
+
+
+              <p class="mt-2 text-sm text-white/90">
+                <i class="fa-solid fa-location-dot mr-1"></i>
+                ${escapeHtml(location)}
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <!-- ==================================================
+               TABS
+               ================================================== -->
+
+          <div
+            class="sticky top-0 z-30 bg-white border-b border-slate-200"
+          >
+
+            <div
+              class="flex overflow-x-auto px-4 sm:px-5"
+              id="venueDetailTabs"
+              role="tablist"
+            >
+
+              <button
+                type="button"
+                class="venue-detail-tab active_tab"
+                data-tab="info"
+                role="tab"
+                aria-selected="true"
+              >
+                <i class="fa-solid fa-circle-info"></i>
+                <span>Thông tin</span>
+              </button>
+
+
+              <button
+                type="button"
+                class="venue-detail-tab"
+                data-tab="price"
+                role="tab"
+                aria-selected="false"
+              >
+                <i class="fa-solid fa-tags"></i>
+                <span>Giá sân</span>
+              </button>
+
+
+              <button
+                type="button"
+                class="venue-detail-tab"
+                data-tab="description"
+                role="tab"
+                aria-selected="false"
+              >
+                <i class="fa-solid fa-align-left"></i>
+                <span>Mô tả</span>
+              </button>
+
+
+              <button
+                type="button"
+                class="venue-detail-tab"
+                data-tab="fields"
+                role="tab"
+                aria-selected="false"
+              >
+                <i class="fa-solid fa-futbol"></i>
+                <span>Sân con</span>
+              </button>
+
+
+              <button
+                type="button"
+                class="venue-detail-tab"
+                data-tab="voucher"
+                role="tab"
+                aria-selected="false"
+              >
+                <i class="fa-solid fa-ticket"></i>
+                <span>Voucher</span>
+              </button>
+
+              <button type="button" class="venue-detail-tab" data-tab="chat" role="tab" aria-selected="false">
+                <i class="fa-solid fa-comments"></i>
+                <span>Trò chuyện với chủ sân</span>
+              </button>
+
+            </div>
+
+          </div>
+
+
+          <!-- ==================================================
+               CONTENT
+               ================================================== -->
+
+          <div class="p-5 sm:p-6">
+
+            <!-- INFO -->
+
+            <section
+              class="venue-detail-tab-content"
+              data-tab-content="info"
+            >
+
+              <div class="space-y-5">
+
+                <div>
+
+                  <h3
+                    class="text-lg font-extrabold text-slate-900"
+                  >
+                    Thông tin sân
+                  </h3>
+
+                  <p
+                    class="mt-1 text-sm text-slate-500"
+                  >
+                    Thông tin liên hệ và hoạt động của sân.
+                  </p>
+
+                </div>
+
+
+                <div
+                  class="rounded-2xl border border-slate-200 bg-white overflow-hidden"
+                >
+
+                  <div class="flex gap-4 p-4">
+
+                    <div
+                      class="w-11 h-11 shrink-0 rounded-xl bg-teal-50 text-teal2 flex items-center justify-center"
+                    >
+                      <i class="fa-solid fa-location-dot"></i>
+                    </div>
+
+                    <div class="min-w-0">
+
+                      <p class="text-xs font-semibold text-slate-500">
+                        Địa chỉ
+                      </p>
+
+                      <p
+                        class="mt-1 text-sm font-bold text-slate-800 leading-6"
+                      >
+                        ${escapeHtml(address)}
+                      </p>
+
+                    </div>
+
+                  </div>
+
+
+                  <div class="border-t border-slate-100"></div>
+
+
+                  <div class="flex gap-4 p-4">
+
+                    <div
+                      class="w-11 h-11 shrink-0 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"
+                    >
+                      <i class="fa-solid fa-map-location-dot"></i>
+                    </div>
+
+                    <div class="min-w-0">
+
+                      <p class="text-xs font-semibold text-slate-500">
+                        Khu vực
+                      </p>
+
+                      <p class="mt-1 text-sm font-bold text-slate-800">
+                        ${escapeHtml(location)}
+                      </p>
+
+                    </div>
+
+                  </div>
+
+
+                  <div class="border-t border-slate-100"></div>
+
+
+                  <div class="flex gap-4 p-4">
+
+                    <div
+                      class="w-11 h-11 shrink-0 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center"
+                    >
+                      <i class="fa-regular fa-clock"></i>
+                    </div>
+
+                    <div class="min-w-0">
+
+                      <p class="text-xs font-semibold text-slate-500">
+                        Giờ hoạt động
+                      </p>
+
+                      <p
+                        class="mt-1 text-sm font-bold text-slate-800 leading-6"
+                      >
+                        ${openingHours}
+                      </p>
+
+                    </div>
+
+                  </div>
+
+
+                  <div class="border-t border-slate-100"></div>
+
+
+                  <div class="flex gap-4 p-4">
+
+                    <div
+                      class="w-11 h-11 shrink-0 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"
+                    >
+                      <i class="fa-solid fa-user"></i>
+                    </div>
+
+                    <div class="min-w-0">
+
+                      <p class="text-xs font-semibold text-slate-500">
+                        Chủ sân
+                      </p>
+
+                      <p class="mt-1 text-sm font-bold text-slate-800">
+                        ${escapeHtml(ownerName)}
+                      </p>
+
+                    </div>
+
+                  </div>
+
+
+                  <div class="border-t border-slate-100"></div>
+
+
+                  <div class="flex gap-4 p-4">
+
+                    <div
+                      class="w-11 h-11 shrink-0 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"
+                    >
+                      <i class="fa-solid fa-phone"></i>
+                    </div>
+
+                    <div class="min-w-0">
+
+                      <p class="text-xs font-semibold text-slate-500">
+                        Số điện thoại
+                      </p>
+
+                      <p class="mt-1 text-sm font-bold text-slate-800">
+                        ${escapeHtml(ownerPhone)}
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+
+                <div>
+
+                  <h3
+                    class="text-base font-extrabold text-slate-900 mb-3"
+                  >
+                    Trạng thái
+                  </h3>
+
+                  <div
+                    class="flex items-center gap-3 p-4 rounded-xl border ${venueStatusClass}"
+                  >
+
+                    <div
+                      class="w-10 h-10 rounded-xl bg-white flex items-center justify-center"
+                    >
+                      <i class="fa-solid fa-circle-check"></i>
+                    </div>
+
+                    <div>
+
+                      <p class="text-sm font-bold">
+                        ${venueStatusText}
+                      </p>
+
+                      <p class="text-xs mt-0.5">
+                        Bạn có thể kiểm tra lịch trống trước khi đặt.
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            </section>
+
+
+            <!-- PRICE -->
+
+            <section
+              class="venue-detail-tab-content hidden"
+              data-tab-content="price"
+            >
+
+              <div class="space-y-5">
+
+                <div>
+
+                  <h3
+                    class="text-lg font-extrabold text-slate-900"
+                  >
+                    Giá sân
+                  </h3>
+
+                  <p
+                    class="mt-1 text-sm text-slate-500"
+                  >
+                    Mức giá được áp dụng theo từng khung giờ.
+                  </p>
+
+                </div>
+
+
+                <div
+                  class="grid grid-cols-1 sm:grid-cols-2 gap-4"
+                >
+
+                  <div
+                    class="rounded-2xl border border-amber-200 bg-amber-50 p-5"
+                  >
+
+                    <div
+                      class="w-12 h-12 rounded-xl bg-white text-amber-500 flex items-center justify-center"
+                    >
+                      <i class="fa-regular fa-sun text-xl"></i>
+                    </div>
+
+                    <p
+                      class="mt-4 text-sm font-semibold text-slate-500"
+                    >
+                      Buổi sáng
+                    </p>
+
+                    <p
+                      class="mt-1 text-2xl font-extrabold text-slate-900"
+                    >
+                      ${formatPrice(morningPrice)}
+                    </p>
+
+                    <p
+                      class="mt-1 text-xs text-slate-500"
+                    >
+                      Giá tham khảo theo giờ
+                    </p>
+
+                  </div>
+
+
+                  <div
+                    class="rounded-2xl border border-indigo-200 bg-indigo-50 p-5"
+                  >
+
+                    <div
+                      class="w-12 h-12 rounded-xl bg-white text-indigo-500 flex items-center justify-center"
+                    >
+                      <i class="fa-solid fa-moon text-xl"></i>
+                    </div>
+
+                    <p
+                      class="mt-4 text-sm font-semibold text-slate-500"
+                    >
+                      Buổi tối
+                    </p>
+
+                    <p
+                      class="mt-1 text-2xl font-extrabold text-slate-900"
+                    >
+                      ${formatPrice(eveningPrice)}
+                    </p>
+
+                    <p
+                      class="mt-1 text-xs text-slate-500"
+                    >
+                      Giá tham khảo theo giờ
+                    </p>
+
+                  </div>
+
+                </div>
+
+
+                <div
+                  class="rounded-2xl border border-slate-200 bg-white p-5"
+                >
+
+                  <div
+                    class="flex items-center justify-between gap-4"
+                  >
+
+                    <div class="flex items-center gap-3">
+
+                      <div
+                        class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"
+                      >
+                        <i class="fa-solid fa-star text-xl"></i>
+                      </div>
+
+                      <div>
+
+                        <p
+                          class="text-2xl font-extrabold text-slate-900"
+                        >
+                          ${
+                            rating > 0
+                              ? rating.toFixed(1)
+                              : '—'
+                          }
+                        </p>
+
+                        <p
+                          class="text-xs text-slate-500"
+                        >
+                          ${
+                            reviews > 0
+                              ? `${reviews} đánh giá`
+                              : 'Chưa có đánh giá'
+                          }
+                        </p>
+
+                      </div>
+
+                    </div>
+
+
+                    ${
+                      rating > 0
+                        ? `
+                          <div class="flex gap-0.5 text-amber-400">
+
+                            ${[1,2,3,4,5]
+                              .map(
+                                star => `
+                                  <i
+                                    class="${
+                                      star <= Math.round(rating)
+                                        ? 'fa-solid fa-star'
+                                        : 'fa-regular fa-star'
+                                    } text-sm"
+                                  ></i>
+                                `
+                              )
+                              .join('')}
+
+                          </div>
+                        `
+                        : ''
+                    }
+
+                  </div>
+
+                </div>
+
+
+                <div class="space-y-3">
+
+                  <h4 class="text-sm font-extrabold text-slate-900">
+                    Nhận xét từ khách hàng đã chơi
+                  </h4>
+
+                  ${
+                    latestReviews.length
+                      ? latestReviews.map(review => {
+                          const reviewRating = Math.max(
+                            0,
+                            Math.min(5, Number(review.rating) || 0)
+                          );
+                          const reviewDate = review.createdAt
+                            ? new Date(review.createdAt)
+                            : null;
+                          const formattedDate = reviewDate && !Number.isNaN(reviewDate.getTime())
+                            ? reviewDate.toLocaleDateString('vi-VN')
+                            : '';
+
+                          return `
+                            <article class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                              <div class="flex items-center justify-between gap-3">
+                                <div class="min-w-0">
+                                  <p class="truncate text-sm font-bold text-slate-800">${escapeHtml(review.customerName || 'Khách hàng')}</p>
+                                  <div class="mt-1 flex gap-0.5 text-amber-400" aria-label="${reviewRating} trên 5 sao">
+                                    ${[1, 2, 3, 4, 5].map(star => `
+                                      <i class="${star <= reviewRating ? 'fa-solid' : 'fa-regular'} fa-star text-xs"></i>
+                                    `).join('')}
+                                  </div>
+                                </div>
+                                ${formattedDate ? `<time class="text-xs text-slate-500">${escapeHtml(formattedDate)}</time>` : ''}
+                              </div>
+                              <p class="mt-3 text-sm leading-6 text-slate-700 whitespace-pre-line">${escapeHtml(review.comment)}</p>
+                            </article>
+                          `;
+                        }).join('')
+                      : '<p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Chưa có nhận xét từ khách hàng.</p>'
+                  }
+
+                </div>
+
+              </div>
+
+            </section>
+
+
+            <!-- DESCRIPTION -->
+
+            <section
+              class="venue-detail-tab-content hidden"
+              data-tab-content="description"
+            >
+
+              <div class="space-y-5">
+
+                <div>
+
+                  <h3
+                    class="text-lg font-extrabold text-slate-900"
+                  >
+                    Mô tả sân
+                  </h3>
+
+                  <p
+                    class="mt-1 text-sm text-slate-500"
+                  >
+                    Thông tin giới thiệu về sân thể thao.
+                  </p>
+
+                </div>
+
+
+                <div
+                  class="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6"
+                >
+
+                  <div
+                    class="text-sm text-slate-700 leading-7 whitespace-pre-line"
+                  >
+                    ${escapeHtml(description)}
+                  </div>
+
+                </div>
+
+
+                <div
+                  class="rounded-2xl border border-slate-200 p-5"
+                >
+
+                  <div
+                    class="flex items-center gap-4"
+                  >
+
+                    <div
+                      class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"
+                    >
+                      <i class="fa-solid fa-futbol"></i>
+                    </div>
+
+                    <div>
+
+                      <p
+                        class="text-xs font-semibold text-slate-500"
+                      >
+                        Môn thể thao
+                      </p>
+
+                      <p
+                        class="mt-1 text-sm font-extrabold text-slate-900"
+                      >
+                        ${escapeHtml(type)}
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            </section>
+
+
+            <!-- FIELDS -->
+
+            <section
+              class="venue-detail-tab-content hidden"
+              data-tab-content="fields"
+            >
+
+              <div class="space-y-5">
+
+                <div>
+
+                  <h3
+                    class="text-lg font-extrabold text-slate-900"
+                  >
+                    Danh sách các sân con
+                  </h3>
+
+                  <p
+                    class="mt-1 text-sm text-slate-500"
+                  >
+                    Các sân con thuộc cơ sở này.
+                  </p>
+
+                </div>
+
+
+                ${
+                  subFields.length
+                    ? `
+                      <div class="space-y-3">
+
+                        ${subFields
+                          .map(
+                            (field, index) => {
+
+                              const fieldName =
+                                field?.name ||
+                                field?.fieldName ||
+                                field?.title ||
+                                `Sân ${index + 1}`;
+
+                              const fieldType =
+                                field?.typeYardName ||
+                                field?.typeYard?.name ||
+                                field?.type ||
+                                field?.sportType ||
+                                (
+                                  typeof field?.category === 'object'
+                                    ? field.category?.name
+                                    : field?.category
+                                ) ||
+                                type ||
+                                'Chưa xác định loại sân';
+
+                              const status =
+                                String(
+                                  field?.status ||
+                                  'active'
+                                ).toLowerCase();
+
+                              const isActive =
+                                status === 'active' ||
+                                status === 'available' ||
+                                status === 'enabled' ||
+                                status === 'hoat_dong';
+
+                              const statusText =
+                                isActive
+                                  ? 'Đang hoạt động'
+                                  : (
+                                      status === 'maintenance' ||
+                                      status === 'bao_tri'
+                                    )
+                                      ? 'Bảo trì'
+                                      : 'Tạm ngưng';
+
+                              const statusClass =
+                                isActive
+                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-100'
+                                  : 'bg-amber-50 text-amber-700 border-amber-100';
+
+                              const dotClass =
+                                isActive
+                                  ? 'bg-emerald-500'
+                                  : 'bg-amber-500';
+
+                              return `
+                                <div
+                                  class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-slate-200 bg-white hover:border-teal-200 transition"
+                                >
+
+                                  <div
+                                    class="flex items-center gap-4 min-w-0"
+                                  >
+
+                                    <div
+                                      class="w-12 h-12 shrink-0 rounded-xl bg-teal-50 text-teal2 flex items-center justify-center"
+                                    >
+                                      <i class="fa-solid fa-futbol"></i>
+                                    </div>
+
+                                    <div class="min-w-0">
+
+                                      <p
+                                        class="font-extrabold text-sm text-slate-900"
+                                      >
+                                        ${escapeHtml(fieldName)}
+                                      </p>
+
+                                      <div
+                                        class="mt-1 flex flex-wrap items-center gap-2"
+                                      >
+
+                                        <p
+                                          class="text-xs font-semibold text-teal2"
+                                        >
+                                          <i class="fa-solid fa-layer-group mr-1"></i>
+                                          ${escapeHtml(fieldType)}
+                                        </p>
+
+                                        ${
+                                          field?.typeYardId
+                                            ? `
+                                              <span class="text-[10px] text-slate-400">
+                                                ${escapeHtml(String(field.typeYardId))}
+                                              </span>
+                                            `
+                                            : ''
+                                        }
+
+                                      </div>
+
+                                    </div>
+
+                                  </div>
+
+
+                                  <span
+                                    class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold ${statusClass}"
+                                  >
+
+                                    <span
+                                      class="w-1.5 h-1.5 rounded-full ${dotClass}"
+                                    ></span>
+
+                                    ${statusText}
+
+                                  </span>
+
+                                </div>
+                              `;
+                            }
+                          )
+                          .join('')}
+
+                      </div>
+                    `
+                    : `
+                      <div
+                        class="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center"
+                      >
+
+                        <div
+                          class="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mx-auto"
+                        >
+                          <i
+                            class="fa-regular fa-circle-question text-xl text-slate-400"
+                          ></i>
+                        </div>
+
+                        <h4
+                          class="mt-4 font-bold text-slate-800"
+                        >
+                          Chưa có thông tin sân con
+                        </h4>
+
+                        <p
+                          class="mt-2 text-sm text-slate-500"
+                        >
+                          Cơ sở này chưa được khai báo các sân con.
+                        </p>
+
+                      </div>
+                    `
+                }
+
+              </div>
+
+            </section>
+
+
+            <!-- ==================================================
+                 VOUCHER
+                 ================================================== -->
+
+            <section
+              class="venue-detail-tab-content hidden"
+              data-tab-content="voucher"
+            >
+
+              <div class="space-y-5">
+
+                <div>
+
+                  <div
+                    class="flex items-start justify-between gap-4"
+                  >
+
+                    <div>
+
+                      <h3
+                        class="text-lg font-extrabold text-slate-900"
+                      >
+                        Voucher ưu đãi
+                      </h3>
+
+                      <p
+                        class="mt-1 text-sm text-slate-500 leading-6"
+                      >
+                        Lưu voucher của sân để sử dụng khi thanh toán booking.
+                      </p>
+
+                    </div>
+
+                    <div
+                      class="w-11 h-11 shrink-0 rounded-xl bg-teal-50 text-teal2 flex items-center justify-center"
+                    >
+                      <i class="fa-solid fa-ticket text-lg"></i>
+                    </div>
+
+                  </div>
+
+                </div>
+
+
+                <!-- LOGIN -->
+
+                <div
+                  data-venue-voucher-login
+                  class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-5"
+                >
+
+                  <div class="flex items-start gap-4">
+
+                    <div
+                      class="w-11 h-11 shrink-0 rounded-xl bg-white text-amber-600 flex items-center justify-center"
+                    >
+                      <i class="fa-solid fa-lock"></i>
+                    </div>
+
+                    <div class="min-w-0">
+
+                      <h4
+                        class="font-extrabold text-slate-900"
+                      >
+                        Bạn chưa đăng nhập
+                      </h4>
+
+                      <p
+                        class="mt-1 text-sm text-slate-600 leading-6"
+                      >
+                        Đăng nhập để xem và lưu voucher của sân này.
+                      </p>
+
+                      <a
+                        href="/auth?mode=login"
+                        class="inline-flex mt-4 h-10 px-4 rounded-xl bg-teal2 hover:bg-teal-800 text-white text-xs font-extrabold items-center justify-center gap-2 transition"
+                      >
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        Đăng nhập
+                      </a>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+
+                <!-- LOADING -->
+
+                <div
+                  data-venue-voucher-loading
+                  class="hidden rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center"
+                >
+
+                  <div
+                    class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mx-auto"
+                  >
+                    <i
+                      class="fa-solid fa-spinner fa-spin text-teal2 text-xl"
+                    ></i>
+                  </div>
+
+                  <p
+                    class="mt-4 text-sm font-bold text-slate-700"
+                  >
+                    Đang tải voucher...
+                  </p>
+
+                  <p
+                    class="mt-1 text-xs text-slate-500"
+                  >
+                    Vui lòng chờ một chút.
+                  </p>
+
+                </div>
+
+
+                <!-- ERROR -->
+
+                <div
+                  data-venue-voucher-error
+                  class="hidden rounded-2xl border border-red-200 bg-red-50 p-5"
+                >
+
+                  <div class="flex items-start gap-3">
+
+                    <div
+                      class="w-10 h-10 shrink-0 rounded-xl bg-white text-red-500 flex items-center justify-center"
+                    >
+                      <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+
+                    <div>
+
+                      <h4
+                        class="font-extrabold text-red-800"
+                      >
+                        Không thể tải voucher
+                      </h4>
+
+                      <p
+                        data-voucher-error-message
+                        class="mt-1 text-sm text-red-700 leading-6"
+                      >
+                        Không thể tải danh sách voucher.
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+
+                <!-- EMPTY -->
+
+                <div
+                  data-venue-voucher-empty
+                  class="hidden rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center"
+                >
+
+                  <div
+                    class="w-14 h-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center mx-auto"
+                  >
+                    <i
+                      class="fa-solid fa-ticket text-xl text-slate-400"
+                    ></i>
+                  </div>
+
+                  <h4
+                    class="mt-4 font-extrabold text-slate-800"
+                  >
+                    Chưa có voucher
+                  </h4>
+
+                  <p
+                    class="mt-2 text-sm text-slate-500 leading-6"
+                  >
+                    Hiện tại sân này chưa có voucher khả dụng.
+                  </p>
+
+                </div>
+
+
+                <!-- VOUCHER LIST -->
+
+                <div
+                  data-venue-vouchers
+                  class="space-y-4"
+                ></div>
+
+              </div>
+
+            </section>
+
+            <section class="venue-detail-tab-content hidden" data-tab-content="chat">
+              <div class="rounded-2xl border border-slate-200 overflow-hidden">
+                <div class="p-4 bg-slate-50 border-b border-slate-200">
+                  <h3 class="font-extrabold text-slate-900">Hỏi chủ sân</h3>
+                  <p class="text-sm text-slate-500 mt-1">Trao đổi trực tiếp về sân này.</p>
+                </div>
+                <div data-yard-chat-login class="hidden p-5 text-center">
+                  <p class="text-sm text-slate-600">Đăng nhập tài khoản khách hàng để gửi câu hỏi.</p>
+                  <a href="/auth?mode=login" class="inline-flex mt-3 rounded-xl bg-teal2 px-4 py-2.5 text-sm font-bold text-white">Đăng nhập</a>
+                </div>
+                <div data-yard-chat-messages class="h-72 overflow-y-auto p-4 space-y-3 bg-white">
+                  <p data-yard-chat-empty class="text-sm text-slate-500 text-center py-10">Hãy gửi câu hỏi đầu tiên cho chủ sân.</p>
+                </div>
+                <form data-yard-chat-form class="flex gap-2 border-t border-slate-200 p-3">
+                  <input data-yard-chat-input maxlength="2000" autocomplete="off" placeholder="Nhập câu hỏi của bạn..." class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-teal-500">
+                  <button type="submit" class="rounded-xl bg-teal2 px-4 py-2.5 text-sm font-bold text-white">Gửi</button>
+                </form>
+                <p data-yard-chat-error class="hidden px-4 pb-3 text-sm text-red-600"></p>
+              </div>
+            </section>
+
+          </div>
+
+        </div>
+      `;
+
+
+      // ======================================================
+      // GALLERY
+      // ======================================================
+
+      renderGallery();
+
+
+      // ======================================================
+      // BOOKING BUTTON
+      // ======================================================
+
+      venueBookingButton.href =
+        `/booking/${encodeURIComponent(id)}`;
+
+      venueDrawerFooter.classList.remove(
+        'hidden'
+      );
+
+
+      // ======================================================
+      // TAB SWITCH
+      // ======================================================
+
+      const tabButtons =
+        venueDrawerContent.querySelectorAll(
+          '.venue-detail-tab'
+        );
+
+      const tabContents =
+        venueDrawerContent.querySelectorAll(
+          '.venue-detail-tab-content'
+        );
+
+      tabButtons.forEach(button => {
+
+        button.addEventListener(
+          'click',
+          () => {
+
+            const targetTab =
+              button.dataset.tab;
+
+            if (!targetTab) {
+              return;
+            }
+
+
+            tabButtons.forEach(tab => {
+
+              const isActive =
+                tab.dataset.tab === targetTab;
+
+              tab.classList.toggle(
+                'active_tab',
+                isActive
+              );
+
+              tab.classList.toggle(
+                'tab_item',
+                !isActive
+              );
+
+              tab.setAttribute(
+                'aria-selected',
+                isActive
+                  ? 'true'
+                  : 'false'
+              );
+
+            });
+
+
+            tabContents.forEach(content => {
+
+              const isTarget =
+                content.dataset.tabContent === targetTab;
+
+              content.classList.toggle(
+                'hidden',
+                !isTarget
+              );
+
+            });
+
+
+            const drawerScroll =
+              document.getElementById(
+                'venueDrawerContent'
+              );
+
+            if (drawerScroll) {
+              drawerScroll.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+              });
+            }
+
+
+            // --------------------------------------------------
+            // LOAD VOUCHER WHEN OPENING VOUCHER TAB
+            // --------------------------------------------------
+
+            if (
+              targetTab === 'voucher' &&
+              currentVenueId
+            ) {
+              loadVenueVouchers(
+                currentVenueId
+              );
+            }
+
+            if (targetTab === 'chat' && currentVenueId) {
+              loadYardConversation(currentVenueId);
+            }
+
+          }
+        );
+
+      });
+
+
+      // ======================================================
+      // VOUCHER CLAIM EVENT
+      // ======================================================
+
+      venueDrawerContent.addEventListener(
+        'click',
+        event => {
+
+          const claimButton =
+            event.target.closest(
+              '[data-claim-voucher]'
+            );
+
+          if (!claimButton) {
+            return;
+          }
+
+          claimVoucher(
+            claimButton
+          );
+
+        }
+      );
+
+      venueDrawerContent.addEventListener('submit', async event => {
+        const form = event.target.closest('[data-yard-chat-form]');
+        if (!form) return;
+        event.preventDefault();
+        const input = form.querySelector('[data-yard-chat-input]');
+        const errorBox = venueDrawerContent.querySelector('[data-yard-chat-error]');
+        const content = input.value.trim();
+        if (!content || !currentVenueId) return;
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        errorBox.classList.add('hidden');
+        try {
+          const response = await fetch(`/api/customer/yards/${encodeURIComponent(currentVenueId)}/conversation/messages`, {
+            method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ content })
+          });
+          const result = await response.json();
+          if (!response.ok || !result.success) throw new Error(result.message || 'Không gửi được tin nhắn.');
+          input.value = '';
+          await loadYardConversation(currentVenueId);
+        } catch (error) {
+          errorBox.textContent = error.message;
+          errorBox.classList.remove('hidden');
+        } finally { button.disabled = false; }
+      });
+
+      async function loadYardConversation(yardId) {
+        const panel = venueDrawerContent.querySelector('[data-tab-content="chat"]');
+        if (!panel) return;
+        const login = panel.querySelector('[data-yard-chat-login]');
+        const form = panel.querySelector('[data-yard-chat-form]');
+        const list = panel.querySelector('[data-yard-chat-messages]');
+        const errorBox = panel.querySelector('[data-yard-chat-error]');
+        try {
+          const response = await fetch(`/api/customer/yards/${encodeURIComponent(yardId)}/conversation`, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
+          const result = await response.json();
+          if (response.status === 401) {
+            login.classList.remove('hidden'); form.classList.add('hidden'); list.classList.add('hidden'); return;
+          }
+          if (!response.ok || !result.success) throw new Error(result.message || 'Không tải được cuộc trò chuyện.');
+          login.classList.add('hidden'); form.classList.remove('hidden'); list.classList.remove('hidden');
+          const items = result.data?.messages || [];
+          list.innerHTML = items.length ? items.map(message => `<div class="flex ${message.senderRole === 'customer' ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] rounded-2xl px-3 py-2 ${message.senderRole === 'customer' ? 'bg-teal2 text-white' : 'bg-slate-100 text-slate-800'}"><p class="text-[11px] font-bold opacity-75 mb-1">${escapeHtml(message.senderName || '')}</p><p class="text-sm whitespace-pre-wrap break-words">${escapeHtml(message.content || '')}</p><p class="text-[10px] opacity-70 mt-1">${new Date(message.createdAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}</p></div></div>`).join('') : '<p data-yard-chat-empty class="text-sm text-slate-500 text-center py-10">Hãy gửi câu hỏi đầu tiên cho chủ sân.</p>';
+          list.scrollTop = list.scrollHeight;
+        } catch (error) {
+          errorBox.textContent = error.message; errorBox.classList.remove('hidden');
+        }
+      }
+
+      yardChatRefreshTimer = window.setInterval(() => {
+        const chatPanel = venueDrawerContent.querySelector('[data-tab-content="chat"]');
+        if (currentVenueId === id && chatPanel && !chatPanel.classList.contains('hidden')) {
+          loadYardConversation(id);
+        }
+      }, 5000);
+
+
+      // ======================================================
+      // DEFAULT TAB
+      // ======================================================
+
+      const defaultTab =
+        venueDrawerContent.querySelector(
+          '[data-tab="info"]'
+        );
+
+      if (defaultTab) {
+        defaultTab.click();
+      }
+
+    }
+
+
+    // ========================================================
+    // GALLERY EVENTS
+    // ========================================================
+
+    const venueDrawer =
+      document.getElementById(
+        'venueDrawer'
+      );
+
+    if (venueDrawer) {
+
+      venueDrawer.addEventListener(
+        'click',
+        event => {
+
+          const previousButton =
+            event.target.closest(
+              '[data-gallery-previous]'
+            );
+
+          const nextButton =
+            event.target.closest(
+              '[data-gallery-next]'
+            );
+
+          const dotButton =
+            event.target.closest(
+              '[data-gallery-index]'
+            );
+
+
+          if (previousButton) {
+            previousGalleryImage();
+            return;
+          }
+
+
+          if (nextButton) {
+            nextGalleryImage();
+            return;
+          }
+
+
+          if (dotButton) {
+
+            const index =
+              Number(
+                dotButton.dataset.galleryIndex
+              );
+
+            if (
+              Number.isInteger(index)
+            ) {
+              showGalleryImage(index);
+            }
+
+          }
+
+        }
+      );
+
+    }
+
+
+    // ========================================================
+    // EXPOSE FUNCTION TO HOME.PUG
+    // ========================================================
+
+    window.renderVenueDetail =
+      renderVenueDetail;
+
+  })();

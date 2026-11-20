@@ -1,0 +1,688 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content="Dashboard quản lý sân thể thao SportHub")
+
+    title= title || 'Dashboard Quản Lý - SportHub Owner'
+
+    script(src="https://cdn.tailwindcss.com")
+    script(src="https://cdn.jsdelivr.net/npm/chart.js")
+
+    link(
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    )
+
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+
+    link(
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    )
+
+    style.
+      * {
+        box-sizing: border-box;
+        font-family: 'Inter', sans-serif;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+      }
+
+      .scrollbar-thin::-webkit-scrollbar {
+        width: 5px;
+      }
+
+      .scrollbar-thin::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .scrollbar-thin::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 999px;
+      }
+
+      .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+        background: #9ca3af;
+      }
+
+      .dashboard-card {
+        transition: transform .2s ease, box-shadow .2s ease;
+      }
+
+      .dashboard-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, .05);
+      }
+
+      .status-dot {
+        box-shadow: 0 0 0 4px rgba(16, 185, 129, .08);
+      }
+
+      .chart-container {
+        position: relative;
+        width: 100%;
+        height: 320px;
+      }
+
+      @media (max-width: 640px) {
+        .chart-container {
+          height: 260px;
+        }
+      }
+
+  body(class="bg-gray-50 text-gray-900")
+    div(class="flex h-screen overflow-hidden")
+      include owner-sidebar.pug
+
+      div(class="flex flex-1 flex-col min-w-0 overflow-hidden")
+        include owner-header.pug
+
+        main(class="flex-1 overflow-y-auto scrollbar-thin")
+          div(class="p-4 sm:p-6 lg:p-8 max-w-[1600px] mx-auto w-full")
+
+            //- ==========================================
+            //- TÍNH TOÁN DỮ LIỆU CHO GIAO DIỆN
+            //- ==========================================
+            -
+              const allBookings = Array.isArray(bookingsToday) ? bookingsToday : [];
+
+              // 5 lượt đặt sớm nhất trong ngày (sắp xếp theo giờ bắt đầu)
+              const earliestBookings = allBookings
+                .slice()
+                .sort((a, b) => String(a.startTime || '99:99').localeCompare(String(b.startTime || '99:99')))
+                .slice(0, 5);
+
+              // Đếm lượt đặt theo khung giờ
+              const slotCounts = { morning: 0, noon: 0, afternoon: 0, evening: 0 };
+              allBookings.forEach((b) => {
+                const hour = parseInt(String(b.startTime || '').split(':')[0], 10);
+                if (isNaN(hour)) return;
+                if (hour >= 5 && hour < 11) slotCounts.morning++;
+                else if (hour >= 11 && hour < 14) slotCounts.noon++;
+                else if (hour >= 14 && hour < 18) slotCounts.afternoon++;
+                else slotCounts.evening++;
+              });
+
+              const slotTotal = allBookings.length;
+              const slotMax = Math.max(1, slotCounts.morning, slotCounts.noon, slotCounts.afternoon, slotCounts.evening);
+
+              const timeSlots = [
+                { label: 'Sáng',  range: '05:00 - 10:59', count: slotCounts.morning,   icon: 'fa-sun',        iconBox: 'bg-amber-50 text-amber-600',   bar: 'bg-amber-400' },
+                { label: 'Trưa',  range: '11:00 - 13:59', count: slotCounts.noon,      icon: 'fa-cloud-sun',  iconBox: 'bg-orange-50 text-orange-600', bar: 'bg-orange-400' },
+                { label: 'Chiều', range: '14:00 - 17:59', count: slotCounts.afternoon, icon: 'fa-mountain-sun', iconBox: 'bg-sky-50 text-sky-600',     bar: 'bg-sky-400' },
+                { label: 'Tối',   range: '18:00 - 04:59', count: slotCounts.evening,   icon: 'fa-moon',       iconBox: 'bg-indigo-50 text-indigo-600', bar: 'bg-indigo-400' }
+              ];
+
+            //- ==========================================
+            //- PAGE HEADER
+            //- ==========================================
+            div(class="mb-6")
+              div(class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between")
+                div
+                  h1(class="text-2xl sm:text-3xl font-bold text-gray-900")
+                    | Xin chào, #{user && user.name ? user.name : 'Chủ sân'} 👋
+
+                  p(class="text-sm text-gray-500 mt-1")
+                    | Đây là tổng quan hoạt động kinh doanh của bạn hôm nay.
+
+            //- ==========================================
+            //- OVERVIEW CARDS
+            //- ==========================================
+            div(class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6")
+
+              //- Tổng sân
+              div(class="dashboard-card bg-white border border-gray-200 rounded-xl p-5")
+                div(class="flex items-center justify-between mb-4")
+                  div(class="w-11 h-11 bg-emerald-50 rounded-xl flex items-center justify-center")
+                    i(class="fa-solid fa-futbol text-emerald-600")
+
+                  span(class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full")
+                    | Sân
+
+                p(class="text-sm text-gray-500") Tổng sân
+                p(
+                  id="totalFields"
+                  class="text-2xl font-bold text-gray-900 mt-1"
+                ) #{overview && overview.totalFields != null ? overview.totalFields : 0}
+
+              //- Khách hàng
+              div(class="dashboard-card bg-white border border-gray-200 rounded-xl p-5")
+                div(class="flex items-center justify-between mb-4")
+                  div(class="w-11 h-11 bg-blue-50 rounded-xl flex items-center justify-center")
+                    i(class="fa-solid fa-users text-blue-600")
+
+                  span(class="text-xs font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-full")
+                    | Khách hàng
+
+                p(class="text-sm text-gray-500") Tổng khách hàng
+                p(
+                  id="totalCustomers"
+                  class="text-2xl font-bold text-gray-900 mt-1"
+                ) #{overview && overview.totalCustomers != null ? overview.totalCustomers : 0}
+
+              //- Doanh thu hôm nay
+              div(class="dashboard-card bg-white border border-gray-200 rounded-xl p-5")
+                div(class="flex items-center justify-between mb-4")
+                  div(class="w-11 h-11 bg-orange-50 rounded-xl flex items-center justify-center")
+                    i(class="fa-solid fa-money-bill-wave text-orange-600")
+
+                  span(class="text-xs font-medium text-orange-600 bg-orange-50 px-2 py-1 rounded-full")
+                    | Hôm nay
+
+                p(class="text-sm text-gray-500") Doanh thu hôm nay
+                p(
+                  id="todayRevenue"
+                  class="text-2xl font-bold text-gray-900 mt-1"
+                ) #{Number(overview && overview.todayRevenue || 0).toLocaleString('vi-VN')} đ
+
+              //- Doanh thu tháng
+              div(class="dashboard-card bg-white border border-gray-200 rounded-xl p-5")
+                div(class="flex items-center justify-between mb-4")
+                  div(class="w-11 h-11 bg-purple-50 rounded-xl flex items-center justify-center")
+                    i(class="fa-solid fa-chart-line text-purple-600")
+
+                  span(class="text-xs font-medium text-purple-600 bg-purple-50 px-2 py-1 rounded-full")
+                    | Tháng này
+
+                p(class="text-sm text-gray-500") Doanh thu tháng
+                p(
+                  id="monthRevenue"
+                  class="text-2xl font-bold text-gray-900 mt-1"
+                ) #{Number(overview && overview.monthRevenue || 0).toLocaleString('vi-VN')} đ
+
+            //- ==========================================
+            //- HÀNG 1: DOANH THU + LỊCH ĐẶT THEO KHUNG GIỜ
+            //- ==========================================
+            div(class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6")
+
+              //- Doanh thu
+              div(class="bg-white rounded-xl border border-gray-200 p-5")
+                div(class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5")
+                  div
+                    h2(class="text-base font-semibold text-gray-900")
+                      | Doanh thu
+
+                    p(class="text-xs text-gray-400 mt-1")
+                      | Theo dõi doanh thu trong 7 ngày gần nhất
+
+                  a(
+                    href="/bao-cao"
+                    class="text-sm text-emerald-600 hover:text-emerald-700 font-medium whitespace-nowrap"
+                  )
+                    | Xem báo cáo
+                    i(class="fa-solid fa-arrow-right ml-1 text-xs")
+
+                div(class="chart-container")
+                  canvas#revenueChart
+
+              //- Lịch đặt theo khung giờ
+              div(class="bg-white rounded-xl border border-gray-200 p-5 flex flex-col")
+                div(class="flex items-start justify-between gap-3 mb-5")
+                  div
+                    h2(class="text-base font-semibold text-gray-900")
+                      | Lịch đặt theo khung giờ
+
+                    p(class="text-xs text-gray-400 mt-1")
+                      | Phân bố lượt đặt sân hôm nay: sáng, trưa, chiều, tối
+
+                  span(class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full whitespace-nowrap")
+                    | #{slotTotal} lượt
+
+                div(class="flex-1 flex flex-col justify-between gap-4")
+                  each slot in timeSlots
+                    - const slotPercent = Math.round((slot.count / slotMax) * 100)
+
+                    div(class="p-4 bg-gray-50 border border-gray-100 rounded-xl")
+                      div(class="flex items-center justify-between gap-3 mb-3")
+                        div(class="flex items-center gap-3 min-w-0")
+                          div(class=`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${slot.iconBox}`)
+                            i(class=`fa-solid ${slot.icon}`)
+
+                          div(class="min-w-0")
+                            p(class="text-sm font-semibold text-gray-800")
+                              | #{slot.label}
+
+                            p(class="text-xs text-gray-400 mt-0.5")
+                              | #{slot.range}
+
+                        p(class="text-sm font-bold text-gray-900 whitespace-nowrap")
+                          | #{slot.count} lượt
+
+                      div(class="h-2 bg-gray-200 rounded-full overflow-hidden")
+                        div(
+                          class=`h-full rounded-full transition-all duration-500 ${slot.bar}`
+                          style=`width: ${slotPercent}%`
+                        )
+
+            //- ==========================================
+            //- HÀNG 2: CƠ SỞ SÂN + HIỆU SUẤT SÂN
+            //- ==========================================
+            div(class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6")
+
+              //- Cơ sở sân của tôi
+              div(class="bg-white rounded-xl border border-gray-200 p-5")
+                div(class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-5")
+                  div
+                    h2(class="text-base font-semibold text-gray-900")
+                      | Cơ sở sân của tôi
+
+                    p(class="text-xs text-gray-400 mt-1")
+                      | Danh sách các cơ sở sân thể thao đang quản lý
+
+                  a(
+                    href="/owner-fields"
+                    class="inline-flex items-center gap-2 text-sm text-emerald-600 hover:text-emerald-700 font-medium whitespace-nowrap"
+                  )
+                    | Quản lý sân
+                    i(class="fa-solid fa-arrow-right text-xs")
+
+                if yards && yards.length
+                  div(class="space-y-4")
+                    each yard in yards
+                      div(class="bg-gray-50 border border-gray-100 rounded-xl p-5 hover:border-emerald-200 transition")
+                        div(class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between")
+                          div(class="flex items-start gap-3 min-w-0")
+                            span(class="status-dot w-3 h-3 rounded-full bg-emerald-500 mt-1.5 flex-shrink-0")
+
+                            div(class="min-w-0")
+                              h3(class="font-semibold text-gray-900 break-words")
+                                | #{yard.name || 'Sân chưa đặt tên'}
+
+                              p(class="text-xs text-gray-500 mt-1")
+                                | #{yard.type || 'Sân thể thao'}
+
+                              if yard.location
+                                p(class="text-xs text-gray-400 mt-1")
+                                  i(class="fa-solid fa-location-dot mr-1")
+                                  | #{yard.location}
+
+                          div(class="flex flex-wrap items-center gap-3")
+                            span(
+                              class=yard.status === 'active'
+                                ? "text-xs px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 whitespace-nowrap"
+                                : "text-xs px-3 py-1.5 rounded-full bg-gray-200 text-gray-600 whitespace-nowrap"
+                            )
+                              | #{yard.status === 'active' ? 'Đang hoạt động' : 'Tạm ngưng'}
+
+                else
+                  div(class="py-10 text-center")
+                    div(class="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4")
+                      i(class="fa-solid fa-futbol text-gray-400 text-xl")
+
+                    p(class="text-sm font-medium text-gray-600")
+                      | Bạn chưa có cơ sở sân nào.
+
+                    p(class="text-xs text-gray-400 mt-1")
+                      | Hãy thêm cơ sở sân đầu tiên để bắt đầu kinh doanh.
+
+                    a(
+                      href="/owner-fields"
+                      class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium transition"
+                    )
+                      i(class="fa-solid fa-plus")
+                      | Thêm sân
+
+              //- Hiệu suất sân
+              div(class="bg-white rounded-xl border border-gray-200 p-5")
+                div(class="mb-5")
+                  h2(class="text-base font-semibold text-gray-900")
+                    | Hiệu suất sân
+
+                  p(class="text-xs text-gray-400 mt-1")
+                    | Theo dõi tình hình hoạt động
+
+                if performanceList && performanceList.length
+                  div(class="space-y-4")
+                    each item in performanceList
+                      - const performancePercent = Math.min(100, Math.max(0, Number(item.percent) || 0))
+
+                      div(class="p-4 bg-gray-50 border border-gray-100 rounded-xl")
+                        div(class="flex items-center justify-between gap-3 mb-2")
+                          p(class="text-sm font-medium text-gray-800 truncate")
+                            | #{item.name || 'Sân thể thao'}
+
+                          span(class="text-xs font-semibold text-emerald-600")
+                            | #{performancePercent}%
+
+                        div(class="h-2 bg-gray-200 rounded-full overflow-hidden")
+                          div(
+                            class="h-full bg-emerald-500 rounded-full transition-all duration-500"
+                            style=`width: ${performancePercent}%`
+                          )
+
+                        p(class="text-xs text-gray-400 mt-2")
+                          | #{item.orders || 0} lượt đặt
+
+                else
+                  div(class="py-10 text-center")
+                    i(class="fa-solid fa-chart-simple text-gray-300 text-2xl")
+                    p(class="text-sm text-gray-500 mt-3")
+                      | Chưa có dữ liệu hiệu suất.
+
+            //- ==========================================
+            //- HÀNG 3: DANH SÁCH LỊCH ĐẶT SÂN HÔM NAY (5 LƯỢT SỚM NHẤT)
+            //- ==========================================
+            div(class="bg-white rounded-xl border border-gray-200 p-5 mb-6")
+              div(class="flex items-center justify-between gap-3 mb-5")
+                div
+                  h2(class="text-base font-semibold text-gray-900")
+                    | Lịch đặt sân hôm nay
+
+                  p(class="text-xs text-gray-400 mt-1")
+                    | 5 lượt đặt sớm nhất trong ngày
+
+                a(
+                  href="/owner/orders"
+                  class="text-sm text-emerald-600 hover:text-emerald-700 font-medium flex items-center gap-2 whitespace-nowrap"
+                )
+                  | Xem toàn bộ
+                  i(class="fa-solid fa-arrow-right text-xs")
+
+              if earliestBookings.length
+                div(class="space-y-3")
+                  each booking, index in earliestBookings
+                    div(class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-emerald-200 transition")
+                      div(class="flex items-center gap-4 min-w-0")
+                        div(class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 text-sm font-semibold flex items-center justify-center flex-shrink-0")
+                          | #{index + 1}
+
+                        div(class="min-w-0")
+                          p(class="text-sm font-semibold text-gray-800 break-words")
+                            | #{booking.yardName || 'Sân thể thao'}
+
+                          p(class="text-xs text-gray-500 mt-1")
+                            i(class="fa-regular fa-clock mr-1")
+                            | #{booking.startTime || '--:--'} - #{booking.endTime || '--:--'}
+
+                          if booking.customerName
+                            p(class="text-xs text-gray-400 mt-1")
+                              i(class="fa-solid fa-user mr-1")
+                              | #{booking.customerName}
+
+                      div(class="flex items-center justify-between sm:justify-end gap-4")
+                        div(class="text-right")
+                          p(class="text-sm font-bold text-gray-900")
+                            | #{Number(booking.totalPrice || 0).toLocaleString('vi-VN')} đ
+
+                          if booking.status
+                            p(class="text-xs text-emerald-600 mt-1")
+                              | #{booking.status}
+
+              else
+                div(class="py-12 text-center")
+                  div(class="w-14 h-14 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4")
+                    i(class="fa-regular fa-calendar-xmark text-gray-400 text-xl")
+
+                  p(class="text-sm font-medium text-gray-600")
+                    | Chưa có lịch đặt hôm nay.
+
+                  p(class="text-xs text-gray-400 mt-1")
+                    | Các đơn đặt mới sẽ xuất hiện tại đây.
+
+            //- ==========================================
+            //- SUPPORT BANNER
+            //- ==========================================
+            div(class="bg-gradient-to-r from-emerald-600 to-emerald-500 rounded-2xl p-6 sm:p-8 text-white mb-6")
+              div(class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between")
+                div(class="max-w-2xl")
+                  div(class="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center mb-4")
+                    i(class="fa-solid fa-headset")
+
+                  h3(class="text-xl font-semibold")
+                    | Cần hỗ trợ?
+
+                  p(class="text-sm text-emerald-50 mt-2 leading-6")
+                    | Liên hệ đội ngũ SportHub nếu bạn gặp vấn đề trong quá trình quản lý sân, đơn đặt hoặc doanh thu.
+
+                  a(
+                    href="/ho-tro"
+                    class="inline-flex items-center gap-2 mt-6 px-4 py-2.5 bg-white text-emerald-700 rounded-lg text-sm font-semibold hover:bg-emerald-50 transition"
+                  )
+                    | Trung tâm hỗ trợ
+                    i(class="fa-solid fa-arrow-right text-xs")
+
+                div(class="hidden sm:flex w-20 h-20 bg-white/10 rounded-2xl items-center justify-center")
+                  i(class="fa-solid fa-comments text-4xl text-white/30")
+
+        include owner-footer.pug
+
+    //- ==========================================
+    //- DASHBOARD JAVASCRIPT
+    //- ==========================================
+    script.
+      (() => {
+        'use strict';
+
+        let revenueChartInstance = null;
+
+        const $ = (id) => document.getElementById(id);
+
+        function formatCurrency(value) {
+          const number = Number(value || 0);
+          return number.toLocaleString('vi-VN') + ' đ';
+        }
+
+        function formatNumber(value) {
+          return Number(value || 0).toLocaleString('vi-VN');
+        }
+
+        function getToken() {
+          return localStorage.getItem('token')
+            || localStorage.getItem('accessToken')
+            || '';
+        }
+
+        function initUserMenu() {
+          const userMenuBtn = $('userMenuBtn');
+          const userDropdown = $('userDropdown');
+
+          if (!userMenuBtn || !userDropdown) return;
+
+          userMenuBtn.addEventListener('click', (event) => {
+            event.stopPropagation();
+            userDropdown.classList.toggle('hidden');
+          });
+
+          document.addEventListener('click', () => {
+            userDropdown.classList.add('hidden');
+          });
+
+          userDropdown.addEventListener('click', (event) => {
+            event.stopPropagation();
+          });
+        }
+
+        function initLogoutButtons() {
+          const buttons = [
+            $('logoutBtn'),
+            $('headerLogoutBtn')
+          ].filter(Boolean);
+
+          buttons.forEach((button) => {
+            button.addEventListener('click', () => {
+              const confirmed = window.confirm(
+                'Bạn có chắc chắn muốn đăng xuất không?'
+              );
+
+              if (!confirmed) return;
+
+              localStorage.removeItem('token');
+              localStorage.removeItem('accessToken');
+              localStorage.removeItem('user');
+
+              window.location.href = '/auth/logout';
+            });
+          });
+        }
+
+        function updateOverview(overview) {
+          const totalFields = $('totalFields');
+          const totalCustomers = $('totalCustomers');
+          const todayRevenue = $('todayRevenue');
+          const monthRevenue = $('monthRevenue');
+
+          if (totalFields) {
+            totalFields.textContent = formatNumber(overview.totalFields);
+          }
+
+          if (totalCustomers) {
+            totalCustomers.textContent = formatNumber(overview.totalCustomers);
+          }
+
+          if (todayRevenue) {
+            todayRevenue.textContent = formatCurrency(overview.todayRevenue);
+          }
+
+          if (monthRevenue) {
+            monthRevenue.textContent = formatCurrency(overview.monthRevenue);
+          }
+        }
+
+        function renderRevenueChart(chartData) {
+          const canvas = $('revenueChart');
+
+          if (!canvas || typeof Chart === 'undefined') {
+            return;
+          }
+
+          const rows = Array.isArray(chartData) ? chartData : [];
+
+          const labels = rows.map((item) => {
+            return String(item.label ?? item.date ?? '');
+          });
+
+          const revenues = rows.map((item) => {
+            return Number(item.revenue || 0);
+          });
+
+          if (revenueChartInstance) {
+            revenueChartInstance.destroy();
+            revenueChartInstance = null;
+          }
+
+          revenueChartInstance = new Chart(canvas.getContext('2d'), {
+            type: 'line',
+
+            data: {
+              labels,
+              datasets: [{
+                label: 'Doanh thu',
+                data: revenues,
+                borderColor: '#059669',
+                backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                borderWidth: 2,
+                pointRadius: 3,
+                pointHoverRadius: 5,
+                tension: 0.35,
+                fill: true
+              }]
+            },
+
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+
+              interaction: {
+                mode: 'index',
+                intersect: false
+              },
+
+              plugins: {
+                legend: {
+                  display: true,
+                  position: 'top'
+                },
+
+                tooltip: {
+                  callbacks: {
+                    label(context) {
+                      return 'Doanh thu: ' + formatCurrency(context.parsed.y);
+                    }
+                  }
+                }
+              },
+
+              scales: {
+                y: {
+                  beginAtZero: true,
+
+                  ticks: {
+                    callback(value) {
+                      return Number(value).toLocaleString('vi-VN');
+                    }
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        async function loadDashboard() {
+          const token = getToken();
+
+          if (!token) {
+            console.warn('Không tìm thấy token đăng nhập.');
+            return;
+          }
+
+          try {
+            const response = await fetch('/api/owner/dashboard', {
+              method: 'GET',
+              headers: {
+                Authorization: 'Bearer ' + token,
+                Accept: 'application/json'
+              }
+            });
+
+            let result;
+
+            try {
+              result = await response.json();
+            } catch {
+              throw new Error('Máy chủ trả về dữ liệu không phải JSON.');
+            }
+
+            if (!response.ok || !result || result.success !== true) {
+              throw new Error(
+                result?.message ||
+                result?.error ||
+                'Không thể tải dữ liệu dashboard.'
+              );
+            }
+
+            const data = result.data || {};
+            const overview = data.overview || {};
+
+            updateOverview(overview);
+            renderRevenueChart(data.revenueChart || []);
+
+          } catch (error) {
+            console.error('Lỗi tải owner dashboard:', error);
+          }
+        }
+
+        function init() {
+          initUserMenu();
+          initLogoutButtons();
+
+          // Hiển thị số liệu đã được controller render trước.
+          // Sau đó đồng bộ với API dashboard.
+          loadDashboard();
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', init, { once: true });
+        } else {
+          init();
+        }
+      })();

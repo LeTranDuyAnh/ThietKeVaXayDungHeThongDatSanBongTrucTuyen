@@ -1,0 +1,926 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content="Quản lý toàn bộ sân thể thao")
+    title Tổng sân - Admin
+
+    link(
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    )
+    script(src="https://cdn.tailwindcss.com")
+
+    style.
+      .main-content {
+        margin-left: 256px;
+        width: calc(100% - 256px);
+        min-height: 100vh;
+        box-sizing: border-box;
+      }
+
+      @media (max-width: 1024px) {
+        .main-content {
+          margin-left: 0;
+          width: 100%;
+        }
+      }
+
+      .stat-card,
+      .yard-row,
+      .filter-input {
+        transition: all .2s ease;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(15, 23, 42, .08);
+      }
+
+      .yard-row:hover {
+        background: #f8fafc;
+      }
+
+      .filter-input:focus {
+        border-color: #22c55e;
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, .12);
+      }
+
+      .owner-avatar {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+      }
+
+      .table-wrapper {
+        overflow-x: auto;
+      }
+
+      .table-wrapper::-webkit-scrollbar {
+        height: 7px;
+      }
+
+      .table-wrapper::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 999px;
+      }
+
+      .yard-thumbnail {
+        width: 64px;
+        height: 48px;
+        flex-shrink: 0;
+        object-fit: cover;
+        border-radius: 10px;
+        background: #f1f5f9;
+      }
+
+      .yard-image {
+        width: 100%;
+        display: block;
+        object-fit: cover;
+        background: #f1f5f9;
+      }
+
+      .yard-image-main {
+        height: 240px;
+      }
+
+      .yard-image-sub {
+        height: 110px;
+      }
+
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(15, 23, 42, .60);
+        backdrop-filter: blur(4px);
+      }
+
+      .modal-overlay.show {
+        display: flex;
+      }
+
+      .modal-panel {
+        width: 100%;
+        max-width: 900px;
+        max-height: 90vh;
+        overflow-y: auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 25px 70px rgba(0, 0, 0, .22);
+        animation: modalIn .2s ease;
+      }
+
+      @keyframes modalIn {
+        from {
+          opacity: 0;
+          transform: translateY(12px) scale(.99);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      body.modal-open {
+        overflow: hidden;
+      }
+
+  body.bg-slate-50.text-slate-800
+    include admin-sidebar.pug
+
+    main.main-content
+      include admin-header.pug
+
+      section(class="p-5 lg:p-8")
+        div(class="w-full max-w-[1600px] mx-auto")
+
+          //- PAGE HEADER
+          div(class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5 mb-7")
+            div
+              div(class="flex items-center gap-3 mb-2")
+                div(class="w-10 h-10 rounded-xl bg-green-100 text-green-600 flex items-center justify-center")
+                  i.fas.fa-futbol
+                h1(class="text-2xl lg:text-3xl font-bold text-slate-800")
+                  | Tổng sân
+
+              p(class="text-sm text-slate-500 ml-[52px]")
+                | Quản lý và theo dõi toàn bộ sân thể thao trên hệ thống
+
+            div(class="flex items-center gap-2 text-sm text-slate-500")
+              div(class="w-2 h-2 rounded-full bg-green-500")
+              span Dữ liệu được cập nhật trực tiếp
+
+          //- STATISTICS
+          div(class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 mb-7")
+            div(class="stat-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm")
+              div(class="flex items-start justify-between")
+                div
+                  p(class="text-sm font-medium text-slate-500") Tổng số sân
+                  p#totalYards(class="text-3xl font-bold text-slate-800 mt-2") 0
+                  p(class="text-xs text-slate-400 mt-2") Toàn hệ thống
+                div(class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center")
+                  i.fas.fa-layer-group.text-lg
+
+            div(class="stat-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm")
+              div(class="flex items-start justify-between")
+                div
+                  p(class="text-sm font-medium text-slate-500") Đang hoạt động
+                  p#activeYards(class="text-3xl font-bold text-green-600 mt-2") 0
+                  p(class="text-xs text-slate-400 mt-2") Sân đang mở đặt
+                div(class="w-12 h-12 rounded-xl bg-green-50 text-green-600 flex items-center justify-center")
+                  i.fas.fa-circle-check.text-lg
+
+            div(class="stat-card bg-white border border-slate-200 rounded-2xl p-5 shadow-sm")
+              div(class="flex items-start justify-between")
+                div
+                  p(class="text-sm font-medium text-slate-500") Ngừng hoạt động
+                  p#inactiveYards(class="text-3xl font-bold text-red-500 mt-2") 0
+                  p(class="text-xs text-slate-400 mt-2") Sân tạm ngừng khai thác
+                div(class="w-12 h-12 rounded-xl bg-red-50 text-red-500 flex items-center justify-center")
+                  i.fas.fa-ban.text-lg
+
+          //- FILTERS
+          div(class="bg-white border border-slate-200 rounded-2xl shadow-sm mb-6")
+            div(class="px-5 py-4 border-b border-slate-100 flex items-center gap-3")
+              div(class="w-9 h-9 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center")
+                i.fas.fa-filter
+              div
+                h2(class="font-semibold text-slate-800") Bộ lọc sân
+                p(class="text-xs text-slate-400 mt-0.5") Tìm kiếm và lọc danh sách sân
+
+            div(class="p-5")
+              div(class="grid grid-cols-1 lg:grid-cols-12 gap-4")
+                div(class="lg:col-span-6")
+                  label(for="search" class="block text-xs font-semibold text-slate-600 mb-2 uppercase tracking-wide")
+                    | Tìm kiếm sân
+                  div(class="relative")
+                    i.fas.fa-search(class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400")
+                    input#search.filter-input(
+                      type="text"
+                      placeholder="Tên sân, mã sân, mã chủ sân, khu vực..."
+                      class="w-full h-11 pl-11 pr-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 outline-none"
+                    )
+
+                div(class="lg:col-span-3")
+                  label(for="owner" class="block text-xs font-semibold text-slate-600 mb-2 uppercase tracking-wide")
+                    | Chủ sân
+                  div(class="relative")
+                    i.fas.fa-user-tie(class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none")
+                    select#owner.filter-input(
+                      class="w-full h-11 pl-11 pr-9 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 outline-none appearance-none"
+                    )
+                      option(value="") Tất cả chủ sân
+                    i.fas.fa-chevron-down(class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none")
+
+                div(class="lg:col-span-3")
+                  label(for="status" class="block text-xs font-semibold text-slate-600 mb-2 uppercase tracking-wide")
+                    | Trạng thái
+                  div(class="relative")
+                    i.fas.fa-circle-dot(class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none")
+                    select#status.filter-input(
+                      class="w-full h-11 pl-11 pr-9 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 outline-none appearance-none"
+                    )
+                      option(value="") Tất cả trạng thái
+                      option(value="active") Đang hoạt động
+                      option(value="inactive") Ngừng hoạt động
+                    i.fas.fa-chevron-down(class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none")
+
+          //- YARD TABLE
+          div(class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden")
+            div(class="px-5 lg:px-6 py-5 border-b border-slate-100")
+              div(class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3")
+                div
+                  div(class="flex items-center gap-2")
+                    h2(class="text-lg font-bold text-slate-800") Danh sách sân
+                    span#tableCount(class="inline-flex items-center justify-center min-w-7 h-7 px-2 rounded-full bg-slate-100 text-xs font-semibold text-slate-600") 0
+                  p(class="text-sm text-slate-400 mt-1") Thông tin sân và chủ sở hữu
+
+                div(class="text-xs text-slate-400 flex items-center gap-2")
+                  i.fas.fa-database
+                  span Dữ liệu hệ thống
+
+            div.table-wrapper
+              table(class="w-full min-w-[1100px]")
+                thead(class="bg-slate-50 border-b border-slate-200")
+                  tr
+                    th(class="px-5 py-4 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider w-16") STT
+                    th(class="px-5 py-4 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider") Thông tin sân
+                    th(class="px-5 py-4 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider") Chủ sân
+                    th(class="px-5 py-4 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider") Địa điểm
+                    th(class="px-5 py-4 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider") Giá sáng
+                    th(class="px-5 py-4 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider") Giá tối
+                    th(class="px-5 py-4 text-left text-[11px] font-bold text-slate-500 uppercase tracking-wider") Trạng thái
+                    th(class="px-5 py-4 text-right text-[11px] font-bold text-slate-500 uppercase tracking-wider") Thao tác
+
+                tbody#yardsTableBody
+                  tr
+                    td(colspan="8" class="px-6 py-16 text-center")
+                      i.fas.fa-spinner.fa-spin.text-slate-400.text-xl
+                      p(class="mt-4 text-sm text-slate-500") Đang tải danh sách sân...
+
+      include admin-footer.pug
+
+    //- MODAL CHI TIẾT SÂN
+    #yardModal.modal-overlay
+      div(
+        class="modal-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="yardModalTitle"
+        onclick="event.stopPropagation()"
+      )
+        div(class="sticky top-0 z-10 bg-white border-b border-slate-100 px-5 sm:px-7 py-5 flex items-start justify-between gap-4 rounded-t-2xl")
+          div(class="flex items-center gap-3")
+            div(class="w-12 h-12 rounded-xl bg-green-100 text-green-600 flex items-center justify-center shrink-0")
+              i.fas.fa-futbol.text-xl
+            div
+              h2#yardModalTitle(class="text-xl font-bold text-slate-800") Chi tiết sân
+              p#yardModalSubtitle(class="text-sm text-slate-500 mt-1") Thông tin sân thể thao
+          button#closeYardModal(
+            type="button"
+            class="w-10 h-10 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+            aria-label="Đóng cửa sổ"
+          )
+            i.fas.fa-xmark.text-xl
+
+        div#yardModalBody(class="p-5 sm:p-7")
+          div(class="py-10 text-center text-slate-400")
+            i.fas.fa-spinner.fa-spin.text-xl
+            p(class="mt-3 text-sm") Đang tải thông tin...
+
+        div(class="px-5 sm:px-7 py-4 border-t border-slate-100 flex justify-end")
+          button#closeYardModalFooter(
+            type="button"
+            class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition"
+          )
+            | Đóng
+
+    script.
+      const searchInput = document.getElementById('search');
+      const ownerSelect = document.getElementById('owner');
+      const statusSelect = document.getElementById('status');
+      const tableBody = document.getElementById('yardsTableBody');
+      const tableCount = document.getElementById('tableCount');
+
+      const yardModal = document.getElementById('yardModal');
+      const yardModalBody = document.getElementById('yardModalBody');
+      const yardModalSubtitle = document.getElementById('yardModalSubtitle');
+
+      let searchTimer = null;
+      let currentYards = [];
+      let ownersLoaded = false;
+
+      // Chuẩn hóa URL ảnh.
+      // Hỗ trợ URL đầy đủ và đường dẫn tương đối do server trả về.
+      function getImageUrl(value) {
+        const path = String(value || '').trim();
+
+        if (!path) return '';
+
+        if (/^https?:\/\//i.test(path)) {
+          return path;
+        }
+
+        if (path.startsWith('data:')) {
+          return '';
+        }
+
+        return '/' + path.replace(/^\/+/, '');
+      }
+
+      function imageFallback(message, extraClass = '') {
+        return `
+          <div class="${extraClass} flex flex-col items-center justify-center gap-2 bg-slate-100 text-slate-400">
+            <i class="fa-regular fa-image text-3xl"></i>
+            <span class="text-xs">${escapeHtml(message)}</span>
+          </div>
+        `;
+      }
+
+      // -----------------------------------------------------
+      // LOAD YARDS
+      // -----------------------------------------------------
+
+      async function loadYards() {
+        try {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="8" class="px-6 py-16 text-center">
+                <i class="fas fa-spinner fa-spin text-slate-400 text-xl"></i>
+                <p class="mt-4 text-sm text-slate-500">Đang tải dữ liệu...</p>
+              </td>
+            </tr>
+          `;
+
+          const params = new URLSearchParams();
+          const search = searchInput.value.trim();
+          const owner = ownerSelect.value;
+          const status = statusSelect.value;
+
+          if (search) params.set('search', search);
+          if (owner) params.set('owner', owner);
+          if (status) params.set('status', status);
+
+          const response = await fetch(
+            `/api/admin/yards?${params.toString()}`,
+            {
+              method: 'GET',
+              credentials: 'include',
+              headers: {
+                Accept: 'application/json'
+              }
+            }
+          );
+
+          const result = await response.json();
+
+          if (!response.ok || result.success === false) {
+            throw new Error(
+              result.message || 'Không thể tải danh sách sân'
+            );
+          }
+
+          document.getElementById('totalYards').textContent =
+            result.stats?.total ?? 0;
+
+          document.getElementById('activeYards').textContent =
+            result.stats?.active ?? 0;
+
+          document.getElementById('inactiveYards').textContent =
+            result.stats?.inactive ?? 0;
+
+          if (!ownersLoaded) {
+            const owners = result.owners || [];
+
+            owners.forEach((owner) => {
+              const option = document.createElement('option');
+              option.value = String(owner._id ?? '');
+              option.textContent = owner.name
+                ? `${owner.name} (${owner._id})`
+                : String(owner._id ?? 'Chủ sân');
+
+              ownerSelect.appendChild(option);
+            });
+
+            ownersLoaded = true;
+          }
+
+          currentYards = Array.isArray(result.data)
+            ? result.data
+            : [];
+
+          renderYards(currentYards);
+        } catch (error) {
+          console.error('LOAD YARDS ERROR:', error);
+
+          currentYards = [];
+          tableCount.textContent = '0';
+
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="8" class="px-6 py-16 text-center">
+                <div class="inline-flex w-12 h-12 rounded-full bg-red-50 text-red-500 items-center justify-center">
+                  <i class="fas fa-circle-exclamation text-lg"></i>
+                </div>
+                <p class="mt-4 text-sm font-semibold text-red-600">
+                  Không thể tải dữ liệu
+                </p>
+                <p class="mt-1 text-xs text-slate-400">
+                  ${escapeHtml(error.message)}
+                </p>
+                <button
+                  type="button"
+                  onclick="loadYards()"
+                  class="mt-4 px-4 py-2 rounded-lg bg-slate-800 text-white text-sm"
+                >
+                  <i class="fas fa-rotate-right mr-1"></i> Thử lại
+                </button>
+              </td>
+            </tr>
+          `;
+        }
+      }
+
+      // -----------------------------------------------------
+      // RENDER TABLE
+      // -----------------------------------------------------
+
+      function renderYards(yards) {
+        tableCount.textContent = yards.length;
+
+        if (!yards.length) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="8" class="px-6 py-16 text-center">
+                <div class="inline-flex w-14 h-14 rounded-full bg-slate-100 text-slate-400 items-center justify-center">
+                  <i class="fas fa-futbol text-xl"></i>
+                </div>
+                <p class="mt-4 text-sm font-semibold text-slate-600">
+                  Không tìm thấy sân
+                </p>
+                <p class="mt-1 text-xs text-slate-400">
+                  Hãy thay đổi điều kiện tìm kiếm hoặc bộ lọc.
+                </p>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tableBody.innerHTML = yards.map((yard, index) => {
+          const owner = yard.ownerInfo || {};
+          const ownerName = owner.name || 'Không xác định';
+          const ownerPhone = owner.phone || '';
+          const yardId = yard._id || '';
+          const yardName = yard.name || 'Chưa đặt tên';
+          const location = yard.location || 'Chưa cập nhật';
+          const imageUrl = getImageUrl(yard.image);
+
+          const isActive = yard.status === 'active';
+          const statusText = isActive
+            ? 'Đang hoạt động'
+            : yard.status === 'inactive'
+              ? 'Ngừng hoạt động'
+              : 'Không xác định';
+
+          const statusClass = isActive
+            ? 'bg-green-50 text-green-700 border border-green-100'
+            : yard.status === 'inactive'
+              ? 'bg-red-50 text-red-700 border border-red-100'
+              : 'bg-slate-100 text-slate-600';
+
+          const statusDot = isActive
+            ? 'bg-green-500'
+            : yard.status === 'inactive'
+              ? 'bg-red-500'
+              : 'bg-slate-400';
+
+          const thumbnail = imageUrl
+            ? `
+              <img
+                src="${escapeHtml(imageUrl)}"
+                alt="${escapeHtml(yardName)}"
+                class="yard-thumbnail"
+                loading="lazy"
+                onerror="this.replaceWith(createImagePlaceholder())"
+              />
+            `
+            : `
+              <div class="yard-thumbnail flex items-center justify-center text-slate-400">
+                <i class="fas fa-futbol text-xl"></i>
+              </div>
+            `;
+
+          return `
+            <tr class="yard-row border-b border-slate-100 last:border-b-0">
+              <td class="px-5 py-5 align-middle">
+                <span class="text-sm font-semibold text-slate-400">
+                  ${String(index + 1).padStart(2, '0')}
+                </span>
+              </td>
+
+              <td class="px-5 py-5 align-middle">
+                <div class="flex items-center gap-3">
+                  ${thumbnail}
+                  <div class="min-w-0">
+                    <div class="font-semibold text-slate-800 truncate max-w-[220px]">
+                      ${escapeHtml(yardName)}
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+              <td class="px-5 py-5 align-middle">
+                <div class="flex items-center gap-3">
+                  <div class="owner-avatar rounded-full bg-slate-100 text-slate-600 flex items-center justify-center text-xs font-bold">
+                    ${escapeHtml(getInitials(ownerName))}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="font-semibold text-slate-700 truncate max-w-[180px]">
+                      ${escapeHtml(ownerName)}
+                    </div>
+                    <div class="text-[11px] text-slate-400 truncate max-w-[180px]">
+                      ${escapeHtml(ownerPhone)}
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+              <td class="px-5 py-5 align-middle">
+                <div class="flex items-start gap-2 max-w-[190px]">
+                  <i class="fas fa-location-dot text-slate-400 text-xs mt-1"></i>
+                  <span class="text-sm text-slate-600">
+                    ${escapeHtml(location)}
+                  </span>
+                </div>
+              </td>
+
+              <td class="px-5 py-5 align-middle">
+                <div class="text-sm font-semibold text-slate-700 whitespace-nowrap">
+                  ${formatPrice(yard.priceMorning)}
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1">Buổi sáng</div>
+              </td>
+
+              <td class="px-5 py-5 align-middle">
+                <div class="text-sm font-semibold text-slate-700 whitespace-nowrap">
+                  ${formatPrice(yard.priceEvening)}
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1">Buổi tối</div>
+              </td>
+
+              <td class="px-5 py-5 align-middle">
+                <span class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full text-xs font-semibold ${statusClass}">
+                  <span class="status-dot rounded-full ${statusDot}"></span>
+                  ${statusText}
+                </span>
+              </td>
+
+              <td class="px-5 py-5 align-middle">
+                <div class="flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    data-yard-index="${index}"
+                    onclick="openYardModal(Number(this.dataset.yardIndex))"
+                    class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white transition"
+                    title="Xem chi tiết sân"
+                    aria-label="Xem chi tiết sân ${escapeHtml(yardId)}"
+                  >
+                    <i class="fas fa-eye text-sm"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Tạo phần tử placeholder khi ảnh thumbnail lỗi.
+      function createImagePlaceholder() {
+        const element = document.createElement('div');
+        element.className =
+          'yard-thumbnail flex items-center justify-center text-slate-400';
+        element.innerHTML = '<i class="fas fa-futbol text-xl"></i>';
+        return element;
+      }
+
+      // -----------------------------------------------------
+      // RENDER IMAGES IN MODAL
+      // -----------------------------------------------------
+
+      function renderYardImages(yard) {
+        const mainImageUrl = getImageUrl(yard.image);
+
+        const subImages = Array.isArray(yard.subImages)
+          ? yard.subImages.filter((image) => Boolean(String(image || '').trim()))
+          : [];
+
+        const mainImage = mainImageUrl
+          ? `
+            <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+              <div class="px-4 py-3 border-b border-slate-200 bg-white">
+                <span class="text-sm font-semibold text-slate-700">
+                  <i class="fas fa-image text-green-600 mr-2"></i>
+                  Ảnh đại diện
+                </span>
+              </div>
+
+              <img
+                src="${escapeHtml(mainImageUrl)}"
+                alt="Ảnh đại diện ${escapeHtml(yard.name || 'sân')}"
+                class="yard-image yard-image-main"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+              />
+
+              <div class="hidden h-48 items-center justify-center flex-col gap-2 text-slate-400">
+                <i class="fa-regular fa-image text-3xl"></i>
+                <span class="text-sm">Không thể tải ảnh</span>
+              </div>
+            </div>
+          `
+          : `
+            <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+              <div class="px-4 py-3 border-b border-slate-200 bg-white">
+                <span class="text-sm font-semibold text-slate-700">
+                  <i class="fas fa-image text-green-600 mr-2"></i>
+                  Ảnh đại diện
+                </span>
+              </div>
+              <div class="h-60 flex flex-col items-center justify-center gap-3 text-slate-400">
+                <i class="fa-regular fa-image text-4xl"></i>
+                <span class="text-sm">Chưa có ảnh đại diện</span>
+              </div>
+            </div>
+          `;
+
+        const subImagesHtml = subImages.length
+          ? subImages.map((image, index) => {
+              const url = getImageUrl(image);
+
+              if (!url) return '';
+
+              return `
+                <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                  <img
+                    src="${escapeHtml(url)}"
+                    alt="Ảnh bổ sung ${index + 1} của ${escapeHtml(yard.name || 'sân')}"
+                    class="yard-image yard-image-sub"
+                    loading="lazy"
+                    onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                  />
+                  <div class="hidden h-[110px] items-center justify-center text-slate-400">
+                    <i class="fa-regular fa-image text-2xl"></i>
+                  </div>
+                </div>
+              `;
+            }).join('')
+          : `
+            <div class="col-span-2 flex min-h-32 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 text-slate-400">
+              <i class="fa-regular fa-images text-3xl"></i>
+              <span class="text-sm">Chưa có ảnh bổ sung</span>
+            </div>
+          `;
+
+        return `
+          <section class="mb-7">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <h3 class="text-base font-bold text-slate-800">
+                <i class="fas fa-images text-green-600 mr-2"></i>
+                Hình ảnh sân
+              </h3>
+              <span class="text-xs text-slate-400">
+                ${subImages.length} ảnh bổ sung
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${mainImage}
+
+              <div class="rounded-xl border border-slate-200 p-3">
+                <h4 class="text-sm font-semibold text-slate-700 mb-3">
+                  Ảnh bổ sung
+                </h4>
+                <div class="grid grid-cols-2 gap-3">
+                  ${subImagesHtml}
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      // -----------------------------------------------------
+      // OPEN MODAL
+      // -----------------------------------------------------
+
+      function openYardModal(index) {
+        const yard = currentYards[index];
+
+        if (!yard) return;
+
+        const owner = yard.ownerInfo || {};
+        const ownerName = owner.name || 'Không xác định';
+        const yardName = yard.name || 'Chưa đặt tên';
+        const yardId = yard._id || '—';
+
+        yardModalSubtitle.textContent =
+          `${yardName}`;
+
+        const isActive = yard.status === 'active';
+        const statusText = isActive
+          ? 'Đang hoạt động'
+          : yard.status === 'inactive'
+            ? 'Ngừng hoạt động'
+            : 'Không xác định';
+
+        const statusClass = isActive
+          ? 'bg-green-50 text-green-700'
+          : yard.status === 'inactive'
+            ? 'bg-red-50 text-red-700'
+            : 'bg-slate-100 text-slate-600';
+
+        yardModalBody.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
+            <div class="w-16 h-16 rounded-2xl bg-green-100 text-green-600 flex items-center justify-center shrink-0">
+              <i class="fas fa-futbol text-2xl"></i>
+            </div>
+
+            <div class="flex-1 min-w-0">
+              <h3 class="text-xl font-bold text-slate-800 break-words">
+                ${escapeHtml(yardName)}
+              </h3>
+            </div>
+          </div>
+
+          ${renderYardImages(yard)}
+
+          <section>
+            <h3 class="text-base font-bold text-slate-800 mb-3">
+              <i class="fas fa-circle-info text-green-600 mr-2"></i>
+              Thông tin chi tiết
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${modalField('Chủ sân', ownerName, 'fa-user-tie')}
+              ${modalField('Email chủ sân', owner.email || 'Chưa cập nhật', 'fa-envelope')}
+              ${modalField('Số điện thoại', owner.phone || 'Chưa cập nhật', 'fa-phone')}
+              ${modalField('Địa điểm', yard.location || 'Chưa cập nhật', 'fa-location-dot')}
+              ${modalField('Giá buổi sáng', formatPrice(yard.priceMorning), 'fa-sun')}
+              ${modalField('Giá buổi tối', formatPrice(yard.priceEvening), 'fa-moon')}
+              ${modalField('Giờ mở cửa', yard.openingTime || '—', 'fa-clock')}
+              ${modalField('Giờ đóng cửa', yard.closingTime || '—', 'fa-clock')}
+              ${modalField('Đánh giá', `${Number(yard.rating || 0).toFixed(1)} / 5`, 'fa-star')}
+              ${modalField('Số lượt đánh giá', String(yard.reviewCount ?? 0), 'fa-comments')}
+            </div>
+          </section>
+
+          <section class="mt-5 rounded-xl border border-slate-200 p-4">
+            <div class="flex items-center gap-2 text-sm font-semibold text-slate-700 mb-2">
+              <i class="fas fa-align-left text-slate-400"></i>
+              Mô tả sân
+            </div>
+            <p class="text-sm text-slate-600 whitespace-pre-wrap break-words">
+              ${escapeHtml(yard.description || 'Chưa có mô tả.')}
+            </p>
+          </section>
+        `;
+
+        yardModal.classList.add('show');
+        document.body.classList.add('modal-open');
+      }
+
+      // -----------------------------------------------------
+      // MODAL FIELD
+      // -----------------------------------------------------
+
+      function modalField(label, value, icon) {
+        return `
+          <div class="rounded-xl border border-slate-200 p-4 min-w-0">
+            <div class="flex items-center gap-2 text-xs text-slate-400 mb-2">
+              <i class="fas ${icon}"></i>
+              <span>${escapeHtml(label)}</span>
+            </div>
+            <div class="text-sm font-semibold text-slate-700 break-words">
+              ${escapeHtml(value)}
+            </div>
+          </div>
+        `;
+      }
+
+      // -----------------------------------------------------
+      // CLOSE MODAL
+      // -----------------------------------------------------
+
+      function closeYardModal() {
+        yardModal.classList.remove('show');
+        document.body.classList.remove('modal-open');
+      }
+
+      document.getElementById('closeYardModal')
+        .addEventListener('click', closeYardModal);
+
+      document.getElementById('closeYardModalFooter')
+        .addEventListener('click', closeYardModal);
+
+      yardModal.addEventListener('click', function(event) {
+        if (event.target === yardModal) {
+          closeYardModal();
+        }
+      });
+
+      document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape' && yardModal.classList.contains('show')) {
+          closeYardModal();
+        }
+      });
+
+      // -----------------------------------------------------
+      // HELPERS
+      // -----------------------------------------------------
+
+      function getInitials(name) {
+        const text = String(name || '').trim();
+
+        if (!text) return '?';
+
+        const parts = text.split(/\s+/).filter(Boolean);
+
+        if (parts.length === 1) {
+          return parts[0].substring(0, 2).toUpperCase();
+        }
+
+        return (
+          parts[0][0] +
+          parts[parts.length - 1][0]
+        ).toUpperCase();
+      }
+
+      function formatPrice(value) {
+        if (value === undefined || value === null || value === '') {
+          return '—';
+        }
+
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+          return '—';
+        }
+
+        return `${number.toLocaleString('vi-VN')} đ`;
+      }
+
+      function formatDate(value) {
+        if (!value) return '—';
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+          return '—';
+        }
+
+        return date.toLocaleString('vi-VN', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // -----------------------------------------------------
+      // FILTER EVENTS
+      // -----------------------------------------------------
+
+      searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(loadYards, 350);
+      });
+
+      ownerSelect.addEventListener('change', loadYards);
+      statusSelect.addEventListener('change', loadYards);
+
+      // -----------------------------------------------------
+      // INITIAL LOAD
+      // -----------------------------------------------------
+
+      loadYards();

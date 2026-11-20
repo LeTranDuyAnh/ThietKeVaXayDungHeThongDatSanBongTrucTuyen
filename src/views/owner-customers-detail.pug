@@ -1,0 +1,426 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content="Khách hàng của cơ sở - SportHub")
+    title= (typeof title !== 'undefined' && title) ? title : 'Khách hàng của cơ sở - SportHub'
+    script(src="https://cdn.tailwindcss.com")
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css")
+    style.
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; }
+      body { font-family: 'Plus Jakarta Sans', sans-serif; }
+      button, input, select { font: inherit; }
+      ::-webkit-scrollbar { width: 7px; height: 7px; }
+      ::-webkit-scrollbar-track { background: #f1f5f9; }
+      ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+      ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+      .loading-spin { animation: loadingSpin .8s linear infinite; }
+      @keyframes loadingSpin { to { transform: rotate(360deg); } }
+      .toast-enter { animation: toastEnter .25s ease-out; }
+      @keyframes toastEnter {
+        from { opacity: 0; transform: translateY(-8px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .customer-row:hover { background: #f8fafc; }
+      .modal-backdrop { backdrop-filter: blur(3px); }
+  body(class="bg-slate-50 text-slate-800")
+    div(class="flex h-screen overflow-hidden" style="height:100dvh")
+      include owner-sidebar.pug
+      div(class="flex-1 flex flex-col min-w-0 overflow-hidden")
+        include owner-header.pug
+        main(class="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 lg:p-8")
+          div(class="max-w-[1800px] mx-auto w-full min-w-0")
+            //- PAGE HEADER (cùng cấu trúc với trang danh sách)
+            div(class="mb-6")
+              a(id="backLink" href="/owner/customers" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-emerald-700 transition mb-3")
+                i(class="fa-solid fa-arrow-left")
+                | Tất cả cơ sở
+              div(class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4")
+                div(class="flex items-center gap-3 min-w-0")
+                  div(id="yardThumb" class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 overflow-hidden")
+                    i(class="fa-solid fa-store text-xl")
+                  div(class="min-w-0")
+                    div(class="flex items-center gap-2 flex-wrap")
+                      h1(id="yardName" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 truncate") Khách hàng
+                      span(id="yardStatus" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold")
+                    p(id="yardAddress" class="mt-1 text-sm text-slate-500 truncate") Danh sách khách hàng đã đặt sân tại cơ sở này.
+                button(type="button" id="refreshBtn" class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition")
+                  i(class="fa-solid fa-rotate-right")
+                  | Làm mới
+            //- STATS (cùng kiểu thẻ với trang danh sách)
+            div(id="yardStats" class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-6")
+              div(class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm")
+                div(class="flex items-center gap-3")
+                  div(class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0")
+                    i(class="fa-solid fa-users")
+                  div(class="min-w-0")
+                    p(class="text-xs text-slate-500") Khách hàng tại cơ sở
+                    p(data-stat="customerCount" class="mt-1 text-2xl font-extrabold text-slate-900 truncate") 0
+              div(class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm")
+                div(class="flex items-center gap-3")
+                  div(class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0")
+                    i(class="fa-solid fa-calendar-check")
+                  div(class="min-w-0")
+                    p(class="text-xs text-slate-500") Tổng lượt đặt
+                    p(data-stat="bookingCount" class="mt-1 text-2xl font-extrabold text-slate-900 truncate") 0
+              div(class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm")
+                div(class="flex items-center gap-3")
+                  div(class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0")
+                    i(class="fa-solid fa-clock")
+                  div(class="min-w-0")
+                    p(class="text-xs text-slate-500") Đơn chờ thanh toán
+                    p(data-stat="pendingCount" class="mt-1 text-2xl font-extrabold text-slate-900 truncate") 0
+              div(class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm")
+                div(class="flex items-center gap-3")
+                  div(class="w-10 h-10 rounded-xl bg-violet-100 text-violet-700 flex items-center justify-center shrink-0")
+                    i(class="fa-solid fa-money-bill-wave")
+                  div(class="min-w-0")
+                    p(class="text-xs text-slate-500") Doanh thu đã thanh toán
+                    p(data-stat="revenue" data-money="true" class="mt-1 text-xl font-extrabold text-slate-900 truncate") 0 ₫
+            //- FILTERS
+            div(class="rounded-2xl border border-slate-200 bg-white p-4 mb-5 shadow-sm")
+              div(class="grid grid-cols-1 md:grid-cols-3 gap-3")
+                div(class="relative")
+                  i(class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm")
+                  input(type="search" id="customerSearch" placeholder="Tìm tên, mã, email, số điện thoại..." autocomplete="off" class="w-full h-11 pl-9 pr-4 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500")
+                select(id="statusFilter" class="h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20")
+                  option(value="all") Tất cả trạng thái
+                  option(value="holding") Đang giữ sân
+                  option(value="pending_payment") Chờ thanh toán
+                  option(value="paid") Đã xác nhận
+                  option(value="cancelled") Đã hủy
+                select(id="sortFilter" class="h-11 px-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20")
+                  option(value="recent") Đặt gần đây nhất
+                  option(value="bookings") Nhiều lượt đặt nhất
+                  option(value="revenue") Chi tiêu cao nhất
+                  option(value="name") Tên khách hàng A-Z
+            //- TABLE
+            div(class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden")
+              div(class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3")
+                div
+                  h2(class="font-extrabold text-slate-900") Danh sách khách hàng
+                  p(id="customerResultLabel" class="mt-1 text-xs text-slate-500") Đang tải dữ liệu...
+                span(id="customerResultCount" class="inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold") 0
+              div(id="customerLoading" class="py-16 text-center")
+                div(class="w-10 h-10 mx-auto rounded-full border-4 border-slate-200 border-t-emerald-600 loading-spin")
+                p(class="mt-3 text-sm font-medium text-slate-500") Đang tải khách hàng...
+              div(id="customerTableWrap" class="hidden overflow-x-auto")
+                table(class="w-full min-w-[900px] text-left")
+                  thead(class="bg-slate-50 border-b border-slate-200")
+                    tr
+                      th(class="px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500") Khách hàng
+                      th(class="px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500") Liên hệ
+                      th(class="px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500") Số lượt đặt
+                      th(class="px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500") Lần đặt gần nhất
+                      th(class="px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500") Đã thanh toán
+                      th(class="px-5 py-3 text-xs font-bold uppercase tracking-wide text-slate-500 text-right") Thao tác
+                  tbody#customerTableBody(class="divide-y divide-slate-100")
+              div(id="customerEmpty" class="hidden px-6 py-16 text-center")
+                div(class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center")
+                  i(class="fa-solid fa-user-slash text-2xl")
+                h3(class="mt-4 text-base font-bold text-slate-800") Không tìm thấy khách hàng
+                p(id="customerEmptyText" class="mt-2 text-sm text-slate-500")
+            //- MODAL LỊCH SỬ ĐẶT SÂN
+            div(id="historyModal" class="hidden fixed inset-0 z-[100] items-center justify-center p-3 sm:p-6")
+              div(class="modal-backdrop absolute inset-0 bg-slate-950/50" data-close-history)
+              div(class="relative w-full max-w-4xl max-h-[90vh] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col")
+                div(class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3")
+                  div(class="min-w-0")
+                    h3(class="text-lg font-extrabold text-slate-900") Lịch sử đặt sân
+                    p(id="historyCustomerName" class="mt-1 text-sm text-slate-500 truncate") --
+                  button(type="button" data-close-history class="w-10 h-10 rounded-xl text-slate-500 hover:bg-slate-100 flex items-center justify-center" aria-label="Đóng")
+                    i(class="fa-solid fa-xmark text-lg")
+                div(id="historyBody" class="flex-1 overflow-y-auto p-5")
+                div(class="px-5 py-4 border-t border-slate-200 bg-slate-50 flex justify-end")
+                  button(type="button" data-close-history class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-100") Đóng
+            //- TOAST
+            div(id="toastContainer" class="fixed top-5 right-5 z-[200] w-[calc(100vw-2rem)] max-w-sm space-y-3 pointer-events-none")
+    script.
+      (function () {
+        'use strict';
+        var API_BASE = '/api/owner/customers';
+        var PAGE_BASE = '/owner/customers';
+        var STATUSES = [
+          { value: 'holding', label: 'Đang giữ sân', badge: 'bg-amber-100 text-amber-800' },
+          { value: 'pending_payment', label: 'Chờ thanh toán', badge: 'bg-blue-100 text-blue-800' },
+          { value: 'paid', label: 'Đã xác nhận', badge: 'bg-emerald-100 text-emerald-800' },
+          { value: 'cancelled', label: 'Đã hủy', badge: 'bg-red-100 text-red-800' }
+        ];
+        var STATUS_BY_VALUE = {};
+        STATUSES.forEach(function (s) { STATUS_BY_VALUE[s.value] = s; });
+        var UNKNOWN_STATUS = { label: 'Không xác định', badge: 'bg-slate-100 text-slate-700' };
+        // yardId lấy từ đường dẫn /owner/customers/:yardId (hoặc ?yardId=)
+        var pathParts = window.location.pathname.replace(/\/+$/, '').split('/');
+        var lastPart = decodeURIComponent(pathParts[pathParts.length - 1] || '');
+        var yardId = new URLSearchParams(window.location.search).get('yardId') ||
+          (window.location.pathname.replace(/\/+$/, '') === PAGE_BASE ? '' : lastPart);
+        var state = { yard: null, customers: [] };
+        var el = {};
+        [
+          'backLink', 'refreshBtn', 'yardThumb', 'yardName', 'yardStatus', 'yardAddress', 'yardStats',
+          'customerSearch', 'statusFilter', 'sortFilter',
+          'customerResultLabel', 'customerResultCount', 'customerLoading', 'customerTableWrap',
+          'customerTableBody', 'customerEmpty', 'customerEmptyText',
+          'historyModal', 'historyCustomerName', 'historyBody', 'toastContainer'
+        ].forEach(function (id) { el[id] = document.getElementById(id); });
+        var DEFAULT_EMPTY = 'Cơ sở này chưa có khách phù hợp với điều kiện lọc.';
+        // ---------- Helpers ----------
+        function esc(value) {
+          return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+        function number(value) {
+          var n = Number(value || 0);
+          return new Intl.NumberFormat('vi-VN').format(Number.isFinite(n) ? n : 0);
+        }
+        function money(value) { return number(value) + ' ₫'; }
+        function show(node, visible) { node.classList.toggle('hidden', !visible); }
+        // Chuẩn hóa ngày về yyyy-mm-dd để sắp xếp đúng dù API trả dd/mm/yyyy hay ISO
+        function dateKey(value) {
+          if (!value) return '';
+          var raw = String(value).trim();
+          var m = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+          if (m) return m[3] + '-' + m[2] + '-' + m[1];
+          return raw;
+        }
+        function formatDate(value) {
+          if (!value) return '--';
+          var raw = String(value).trim();
+          if (/^\d{2}\/\d{2}\/\d{4}$/.test(raw)) return raw;
+          var match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+          if (match) return match[3] + '/' + match[2] + '/' + match[1];
+          var date = new Date(value);
+          if (Number.isNaN(date.getTime())) return raw;
+          return [
+            String(date.getDate()).padStart(2, '0'),
+            String(date.getMonth() + 1).padStart(2, '0'),
+            date.getFullYear()
+          ].join('/');
+        }
+        function statusInfo(status) {
+          return STATUS_BY_VALUE[String(status || '').toLowerCase()] || UNKNOWN_STATUS;
+        }
+        function renderStats(summary) {
+          summary = summary || {};
+          el.yardStats.querySelectorAll('[data-stat]').forEach(function (node) {
+            var value = summary[node.getAttribute('data-stat')];
+            node.textContent = node.hasAttribute('data-money') ? money(value) : number(value);
+          });
+        }
+        function showToast(message, type) {
+          var colors = { success: 'bg-emerald-600', error: 'bg-red-600', warning: 'bg-amber-500', info: 'bg-blue-600' };
+          var icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', warning: 'fa-triangle-exclamation', info: 'fa-circle-info' };
+          var toast = document.createElement('div');
+          toast.className = 'toast-enter pointer-events-auto flex items-start gap-3 p-4 rounded-xl shadow-xl text-white ' + (colors[type] || colors.info);
+          toast.innerHTML =
+            '<i class="fa-solid ' + (icons[type] || icons.info) + ' mt-0.5"></i>' +
+            '<div class="flex-1 text-sm font-semibold leading-5">' + esc(message) + '</div>' +
+            '<button type="button" aria-label="Đóng thông báo"><i class="fa-solid fa-xmark"></i></button>';
+          toast.querySelector('button').addEventListener('click', function () { toast.remove(); });
+          el.toastContainer.appendChild(toast);
+          setTimeout(function () { if (toast.parentNode) toast.remove(); }, 3500);
+        }
+        async function requestJson(url) {
+          var response = await fetch(url, { method: 'GET', credentials: 'same-origin', headers: { Accept: 'application/json' } });
+          var result;
+          try { result = await response.json(); }
+          catch (_) { throw new Error('Máy chủ trả về dữ liệu không hợp lệ.'); }
+          if (!response.ok || !result || result.success !== true) {
+            throw new Error((result && result.message) || 'Không thể tải dữ liệu.');
+          }
+          return result;
+        }
+        // Một nguồn cho các kiểu sắp xếp (key trùng value của #sortFilter)
+        var SORTERS = {
+          recent: function (a, b) { return dateKey(b.latestBookingDate).localeCompare(dateKey(a.latestBookingDate)); },
+          bookings: function (a, b) { return Number(b.bookingCount || 0) - Number(a.bookingCount || 0); },
+          revenue: function (a, b) { return Number(b.paidTotal || 0) - Number(a.paidTotal || 0); },
+          name: function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'vi'); }
+        };
+        // ---------- Thông tin cơ sở ----------
+        function renderYardHeader(yard) {
+          if (!yard) return;
+          var name = yard.name || 'Cơ sở';
+          el.yardName.textContent = name;
+          el.yardAddress.textContent = yard.address || 'Chưa cập nhật địa chỉ';
+          document.title = name + ' - Khách hàng - SportHub';
+          if (yard.image) {
+            el.yardThumb.innerHTML = '<img src="' + esc(yard.image) + '" alt="" class="w-full h-full object-cover" onerror="this.remove()">';
+          }
+          var active = yard.status === 'active';
+          var inactive = yard.status === 'inactive';
+          show(el.yardStatus, active || inactive);
+          el.yardStatus.className = 'px-2.5 py-1 rounded-full text-[11px] font-bold ' +
+            (active ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800') +
+            ((active || inactive) ? '' : ' hidden');
+          el.yardStatus.textContent = active ? 'Đang hoạt động' : inactive ? 'Ngừng hoạt động' : '';
+        }
+        // ---------- Tải dữ liệu ----------
+        async function loadCustomers() {
+          el.refreshBtn.disabled = true;
+          el.refreshBtn.classList.add('opacity-60');
+          show(el.customerLoading, true);
+          show(el.customerTableWrap, false);
+          show(el.customerEmpty, false);
+          el.customerResultLabel.textContent = 'Đang tải dữ liệu...';
+          el.customerResultCount.textContent = '0';
+          if (!yardId) {
+            fail('Không xác định được cơ sở. Vui lòng quay lại danh sách và chọn lại.');
+            return finish();
+          }
+          try {
+            // Danh sách khách là bắt buộc; thông tin cơ sở lấy từ danh sách cơ sở (không bắt buộc)
+            var results = await Promise.all([
+              requestJson(API_BASE + '/' + encodeURIComponent(yardId)),
+              requestJson(API_BASE).catch(function () { return null; })
+            ]);
+            var detail = results[0];
+            var list = results[1];
+            state.customers = Array.isArray(detail.data) ? detail.data : [];
+            state.yard = (list && Array.isArray(list.data) && list.data.find(function (y) {
+              return String(y.id) === String(yardId);
+            })) || detail.yard || null;
+            renderYardHeader(state.yard);
+            renderStats(detail.summary);
+            renderCustomers();
+          } catch (error) {
+            console.error('LOAD YARD CUSTOMERS ERROR:', error);
+            fail(error.message || 'Không thể tải khách hàng tại cơ sở này.');
+          } finally {
+            finish();
+          }
+        }
+        function fail(message) {
+          state.customers = [];
+          renderStats({});
+          renderCustomers();
+          el.customerEmptyText.textContent = message;
+          el.customerResultLabel.textContent = 'Không thể tải dữ liệu';
+          showToast(message, 'error');
+        }
+        function finish() {
+          show(el.customerLoading, false);
+          el.refreshBtn.disabled = false;
+          el.refreshBtn.classList.remove('opacity-60');
+        }
+        // ---------- Bảng khách hàng ----------
+        function getFilteredCustomers() {
+          var query = String(el.customerSearch.value || '').trim().toLocaleLowerCase('vi');
+          var status = el.statusFilter.value;
+          var list = state.customers.filter(function (customer) {
+            var searchable = [customer.customerId, customer.name, customer.email, customer.phone]
+              .join(' ').toLocaleLowerCase('vi');
+            var matchesStatus = status === 'all' ||
+              (Array.isArray(customer.statuses) && customer.statuses.includes(status));
+            return (!query || searchable.includes(query)) && matchesStatus;
+          });
+          return list.sort(SORTERS[el.sortFilter.value] || SORTERS.recent);
+        }
+        function customerRowHtml(customer) {
+          var avatarText = String(customer.name || 'K').trim().charAt(0).toUpperCase();
+          return '<td class="px-5 py-4">' +
+              '<div class="flex items-center gap-3">' +
+                '<div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold flex items-center justify-center shrink-0">' + esc(avatarText) + '</div>' +
+                '<div class="min-w-0">' +
+                  '<p class="text-sm font-bold text-slate-900 truncate">' +
+                    esc(customer.name || 'Khách hàng') +
+                  '</p>' +
+                '</div>' +
+            '</td>' +
+            '<td class="px-5 py-4">' +
+              '<p class="text-sm text-slate-700">' + esc(customer.phone || 'Chưa có số điện thoại') + '</p>' +
+              '<p class="mt-1 text-xs text-slate-500">' + esc(customer.email || 'Chưa có email') + '</p>' +
+            '</td>' +
+            '<td class="px-5 py-4"><span class="inline-flex min-w-9 justify-center rounded-lg bg-slate-100 px-2.5 py-1.5 text-sm font-extrabold text-slate-800">' + number(customer.bookingCount) + '</span></td>' +
+            '<td class="px-5 py-4"><p class="text-sm font-semibold text-slate-700">' + esc(formatDate(customer.latestBookingDate)) + '</p>' +
+              '<p class="mt-1 text-xs text-slate-500">' + esc(customer.latestStartTime || '') + '</p></td>' +
+            '<td class="px-5 py-4"><p class="text-sm font-extrabold text-emerald-700">' + money(customer.paidTotal) + '</p></td>' +
+            '<td class="px-5 py-4 text-right">' +
+              '<button type="button" data-customer-id="' + esc(customer.customerId) + '" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700 transition">' +
+                '<i class="fa-solid fa-clock-rotate-left"></i>Lịch sử đặt' +
+              '</button>' +
+            '</td>';
+        }
+        function renderCustomers() {
+          var list = getFilteredCustomers();
+          el.customerTableBody.innerHTML = '';
+          list.forEach(function (customer) {
+            var tr = document.createElement('tr');
+            tr.className = 'customer-row transition';
+            tr.innerHTML = customerRowHtml(customer);
+            el.customerTableBody.appendChild(tr);
+          });
+          el.customerResultCount.textContent = number(list.length);
+          el.customerResultLabel.textContent = 'Hiển thị ' + number(list.length) + ' / ' + number(state.customers.length) + ' khách hàng';
+          el.customerEmptyText.textContent = DEFAULT_EMPTY;
+          show(el.customerEmpty, list.length === 0);
+          show(el.customerTableWrap, list.length > 0);
+        }
+        // ---------- Lịch sử đặt sân ----------
+        function summaryBox(label, valueHtml) {
+          return '<div class="rounded-xl bg-slate-50 border border-slate-200 p-3"><p class="text-xs text-slate-500">' + label + '</p>' + valueHtml + '</div>';
+        }
+        function bookingCardHtml(booking) {
+          var status = statusInfo(booking.status);
+          return '<article class="rounded-xl border border-slate-200 p-4">' +
+            '<div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">' +
+              '<div class="min-w-0">' +
+                '<p class="text-sm font-extrabold text-slate-900">' + esc(booking.bookingCode || booking.bookingId || 'Booking') + '</p>' +
+                '<p class="mt-1 text-xs text-slate-500">' + esc(formatDate(booking.date)) + ' · ' + esc(booking.startTime || '--') + ' - ' + esc(booking.endTime || '--') + '</p>' +
+                '<p class="mt-2 text-sm text-slate-700">' + esc(booking.subFieldName || booking.subFieldId || 'Sân') +
+                  (booking.typeYardName ? ' · ' + esc(booking.typeYardName) : '') + '</p>' +
+              '</div>' +
+              '<div class="sm:text-right shrink-0">' +
+                '<p class="text-sm font-extrabold text-slate-900">' + money(booking.totalPrice) + '</p>' +
+                '<span class="inline-flex mt-2 rounded-full px-2.5 py-1 text-xs font-bold ' + status.badge + '">' + esc(status.label) + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }
+        function openHistory(customerId) {
+          var customer = state.customers.find(function (item) {
+            return String(item.customerId) === String(customerId);
+          });
+          if (!customer) {
+            showToast('Không tìm thấy thông tin khách hàng.', 'warning');
+            return;
+          }
+          el.historyCustomerName.textContent = (customer.name || 'Khách hàng') + ' · ' + (customer.customerId || '');
+          var bookings = Array.isArray(customer.bookings) ? customer.bookings : [];
+          el.historyBody.innerHTML = bookings.length
+            ? '<div class="mb-4 grid grid-cols-1 sm:grid-cols-3 gap-3">' +
+                summaryBox('Tổng lượt đặt', '<p class="mt-1 text-lg font-extrabold">' + number(customer.bookingCount) + '</p>') +
+                summaryBox('Đã thanh toán', '<p class="mt-1 text-lg font-extrabold text-emerald-700">' + money(customer.paidTotal) + '</p>') +
+                summaryBox('Số điện thoại', '<p class="mt-1 text-sm font-bold">' + esc(customer.phone || '--') + '</p>') +
+              '</div>' +
+              '<div class="space-y-3">' + bookings.map(bookingCardHtml).join('') + '</div>'
+            : '<div class="py-12 text-center text-sm text-slate-500">Khách hàng chưa có lịch sử đặt sân.</div>';
+          el.historyModal.classList.remove('hidden');
+          el.historyModal.classList.add('flex');
+        }
+        function closeHistory() {
+          el.historyModal.classList.add('hidden');
+          el.historyModal.classList.remove('flex');
+        }
+        // ---------- Sự kiện ----------
+        el.customerSearch.addEventListener('input', renderCustomers);
+        el.statusFilter.addEventListener('change', renderCustomers);
+        el.sortFilter.addEventListener('change', renderCustomers);
+        el.refreshBtn.addEventListener('click', loadCustomers);
+        el.customerTableBody.addEventListener('click', function (event) {
+          var button = event.target.closest('[data-customer-id]');
+          if (button) openHistory(button.getAttribute('data-customer-id'));
+        });
+        document.addEventListener('click', function (event) {
+          if (event.target.closest('[data-close-history]')) closeHistory();
+        });
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') closeHistory();
+        });
+        loadCustomers();
+      })();

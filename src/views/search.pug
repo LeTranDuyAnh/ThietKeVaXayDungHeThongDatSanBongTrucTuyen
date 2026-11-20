@@ -1,0 +1,968 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content="Tìm kiếm sân thể thao - SportHub")
+
+    title= title || "Tìm kiếm sân - SportHub"
+
+    script(src="https://cdn.tailwindcss.com")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css")
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap")
+
+    script.
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { jakarta: ['Plus Jakarta Sans', 'sans-serif'] },
+            colors: { teal2: '#0b6b5e', ink: '#0f172a' }
+          }
+        }
+      }
+
+    style.
+      html { scroll-behavior: smooth; }
+      body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background:
+          radial-gradient(900px 400px at 100% -10%, rgba(20, 184, 166, .10), transparent 60%),
+          radial-gradient(700px 360px at -10% 0%, rgba(16, 185, 129, .08), transparent 60%),
+          #f6f8f9;
+        background-attachment: fixed;
+      }
+
+      /* ---------- Cards ---------- */
+      .venue-card {
+        transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+        animation: cardIn .4s ease both;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -12px rgba(15, 23, 42, .10);
+      }
+      .venue-card:hover {
+        transform: translateY(-6px);
+        border-color: rgba(11, 107, 94, .45);
+        box-shadow: 0 24px 48px -16px rgba(11, 107, 94, .28);
+      }
+      .venue-card:focus-visible { outline: 3px solid #5eead4; outline-offset: 3px; }
+      .venue-image { transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+      .venue-card:hover .venue-image { transform: scale(1.08); }
+      .venue-cta { transition: background .2s ease, color .2s ease, transform .2s ease; }
+      .venue-card:hover .venue-cta { background: #0b6b5e; color: #fff; }
+      .venue-card:hover .venue-cta i { transform: translateX(3px); }
+      .venue-cta i { transition: transform .2s ease; }
+
+      @keyframes cardIn {
+        from { opacity: 0; transform: translateY(14px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      .favorite-btn { transition: background .2s ease, transform .2s ease; backdrop-filter: blur(6px); }
+      .favorite-btn:hover { transform: scale(1.1); }
+      .favorite-btn.pop { animation: pop .3s ease; }
+      @keyframes pop { 50% { transform: scale(1.3); } }
+
+      .skeleton {
+        background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 37%, #e2e8f0 63%);
+        background-size: 400% 100%;
+        animation: shimmer 1.4s ease infinite;
+      }
+      @keyframes shimmer {
+        0% { background-position: 100% 50%; }
+        100% { background-position: 0 50%; }
+      }
+
+      .chip-scroll { scrollbar-width: none; }
+      .chip-scroll::-webkit-scrollbar { display: none; }
+
+      .drawer-scroll::-webkit-scrollbar { width: 5px; }
+      .drawer-scroll::-webkit-scrollbar-track { background: transparent; }
+      .drawer-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+      .drawer-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+      #toast { transition: opacity .25s ease, transform .25s ease; }
+
+      .glass { background: rgba(255, 255, 255, .8); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .venue-card, .venue-image, .skeleton { animation: none !important; transition: none !important; }
+      }
+
+  body.text-slate-800.min-h-screen.flex.flex-col
+
+    // ==========================================================
+    // HEADER
+    // ==========================================================
+    header(class="sticky top-0 z-40 overflow-hidden bg-gradient-to-br from-emerald-600 via-teal-700 to-emerald-800 pb-4 shadow-md")
+      div(class="pointer-events-none absolute inset-0 opacity-50")
+        div(class="absolute -left-10 -top-10 w-72 h-40 bg-emerald-400/40" style="clip-path:polygon(0 0,100% 0,70% 100%,10% 80%)")
+        div(class="absolute left-1/4 -top-6 w-80 h-32 bg-teal-300/25" style="clip-path:polygon(15% 0,100% 20%,80% 100%,0 70%)")
+        div(class="absolute left-1/2 top-0 w-96 h-36 bg-emerald-900/40" style="clip-path:polygon(0 0,90% 10%,100% 100%,20% 90%)")
+        div(class="absolute right-24 -top-4 w-72 h-36 bg-lime-500/30" style="clip-path:polygon(20% 0,100% 0,85% 100%,0 60%)")
+        div(class="absolute -right-8 top-0 w-64 h-40 bg-teal-900/40" style="clip-path:polygon(30% 0,100% 0,100% 100%,0 85%)")
+
+      div(class="relative w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8")
+
+        div(class="relative h-14 flex items-center justify-between")
+
+          button(type="button" id="backButton" aria-label="Quay lại" class="w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 rounded-full transition shrink-0")
+            i(class="fa-solid fa-chevron-left text-lg")
+
+          span(class="absolute left-1/2 -translate-x-1/2 text-white font-bold text-lg tracking-tight pointer-events-none") Tìm kiếm
+
+          button(type="button" id="openFilter" aria-label="Mở bộ lọc" class="relative w-10 h-10 flex items-center justify-center text-white hover:bg-white/15 rounded-full transition shrink-0")
+            i(class="fa-solid fa-sliders text-lg")
+            span(id="filterBadge" class="hidden absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold items-center justify-center border-2 border-teal-700") 0
+
+        form(id="quickSearchForm" role="search" class="relative")
+          i(class="fa-solid fa-futbol absolute left-4 top-1/2 -translate-y-1/2 text-emerald-500 text-xl z-10 pointer-events-none")
+          input(
+            id="quickKeyword"
+            name="keyword"
+            type="search"
+            autocomplete="off"
+            placeholder="Nhập tên sân, địa chỉ"
+            value=(typeof query !== 'undefined' && query.keyword ? query.keyword : '')
+            class="w-full h-14 pl-12 pr-14 rounded-xl bg-white text-slate-800 placeholder:text-slate-400 border-0 outline-none shadow-lg focus:ring-4 focus:ring-white/40 text-base transition"
+          )
+          button(type="submit" aria-label="Tìm kiếm" class="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg text-teal-700 hover:bg-teal-50 flex items-center justify-center transition")
+            i(class="fa-solid fa-magnifying-glass")
+
+    // ==========================================================
+    // COUNTERS (ẩn, giữ lại cho JS)
+    // ==========================================================
+    div(class="hidden")
+      span(id="venueCount" aria-live="polite") 0
+      p(id="searchSummary") Tất cả sân thể thao.
+
+    // ==========================================================
+    // ACTIVE FILTERS
+    // ==========================================================
+    section(id="activeFiltersSection" class="hidden w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-4")
+      div(class="flex flex-wrap items-center gap-2 bg-white/90 p-3 pl-4 rounded-2xl border border-slate-200/80 shadow-sm")
+        span(class="text-xs font-bold text-slate-500 shrink-0")
+          i(class="fa-solid fa-filter text-teal-600 mr-1")
+          | Đang lọc theo:
+        div(id="activeFilters" class="flex flex-wrap gap-2")
+        button(type="button" id="clearAllTags" class="ml-auto text-xs font-bold text-rose-500 hover:text-rose-600 hover:underline transition") Xóa tất cả
+
+    // ==========================================================
+    // RESULTS
+    // ==========================================================
+    main(id="resultsSection" class="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-7")
+
+      // LOADING (SKELETON)
+      div(id="venueLoading" aria-busy="true" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6")
+        - for (var i = 0; i < 8; i++)
+          div(class="bg-white border border-slate-200/80 rounded-3xl overflow-hidden")
+            div(class="skeleton h-56")
+            div(class="p-5 space-y-3")
+              div(class="skeleton h-4 w-3/4 rounded")
+              div(class="skeleton h-3 w-1/2 rounded")
+              div(class="grid grid-cols-2 gap-3 pt-2")
+                div(class="skeleton h-14 rounded-2xl")
+                div(class="skeleton h-14 rounded-2xl")
+              div(class="skeleton h-10 rounded-xl")
+
+      // EMPTY
+      div(id="venueEmpty" class="hidden py-20 text-center max-w-md mx-auto")
+        div(class="w-20 h-20 rounded-3xl bg-white border border-slate-200 shadow-sm flex items-center justify-center mx-auto text-teal-500")
+          i(class="fa-solid fa-magnifying-glass text-3xl")
+        h3(class="mt-5 text-lg font-extrabold text-slate-800") Không tìm thấy sân phù hợp
+        p(class="mt-2 text-sm text-slate-500 leading-relaxed") Rất tiếc, không tìm thấy sân phù hợp với thông tin tìm kiếm. Hãy thử đổi từ khóa hoặc xóa bộ lọc.
+        button(type="button" id="emptyClearFilter" class="mt-6 inline-flex items-center gap-2 px-5 py-3 rounded-full bg-gradient-to-br from-teal-500 to-teal-700 hover:from-teal-600 hover:to-teal-800 text-white text-sm font-bold transition shadow-lg shadow-teal-600/25")
+          i(class="fa-solid fa-rotate-left")
+          | Xóa bộ lọc
+
+      // ERROR
+      div(id="venueError" class="hidden py-20 text-center max-w-md mx-auto")
+        div(class="w-20 h-20 rounded-3xl bg-rose-50 border border-rose-100 text-rose-500 flex items-center justify-center mx-auto")
+          i(class="fa-solid fa-triangle-exclamation text-3xl")
+        h3(class="mt-5 text-lg font-extrabold text-slate-900") Không thể tải danh sách sân
+        p(id="venueErrorMessage" class="mt-2 text-sm text-slate-500") Đã xảy ra lỗi khi kết nối với máy chủ.
+        button(type="button" id="retryLoadVenues" class="mt-6 inline-flex items-center gap-2 px-5 py-3 rounded-full bg-gradient-to-br from-teal-500 to-teal-700 hover:from-teal-600 hover:to-teal-800 text-white text-sm font-bold transition shadow-lg shadow-teal-600/25")
+          i(class="fa-solid fa-rotate-right")
+          | Thử lại
+
+      // GRID
+      div(id="venuesContainer" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6")
+
+      // LOAD MORE
+      div(id="loadMoreWrap" class="hidden mt-10 text-center")
+        p(id="loadMoreInfo" class="text-xs font-medium text-slate-500 mb-3")
+        button(type="button" id="loadMoreBtn" class="inline-flex items-center gap-2 px-7 py-3 rounded-full bg-white border border-teal-600 text-teal-700 hover:bg-teal-600 hover:text-white text-sm font-bold transition shadow-sm hover:shadow-lg hover:shadow-teal-600/20")
+          i(class="fa-solid fa-angles-down")
+          | Xem thêm sân
+
+    // ==========================================================
+    // TOAST + BACK TO TOP
+    // ==========================================================
+    div(id="toast" role="status" aria-live="polite" class="fixed left-1/2 -translate-x-1/2 bottom-6 z-[70] opacity-0 translate-y-3 pointer-events-none px-5 py-3 rounded-full bg-ink text-white text-sm font-medium shadow-2xl")
+
+    button(type="button" id="backToTop" aria-label="Lên đầu trang" class="hidden fixed right-5 bottom-6 z-30 w-12 h-12 rounded-full bg-gradient-to-br from-teal-500 to-teal-700 hover:from-teal-600 hover:to-teal-800 text-white shadow-xl shadow-teal-700/30 items-center justify-center transition")
+      i(class="fa-solid fa-arrow-up")
+
+    // ==========================================================
+    // FILTER OVERLAY
+    // ==========================================================
+    div(id="filterOverlay" class="fixed inset-0 bg-slate-950/45 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300")
+
+    // ==========================================================
+    // FILTER DRAWER
+    // ==========================================================
+    aside(id="filterDrawer" role="dialog" aria-modal="true" aria-label="Bộ lọc tìm kiếm" aria-hidden="true" class="fixed top-0 right-0 h-full w-full sm:w-[420px] bg-white z-[60] shadow-2xl sm:rounded-l-3xl translate-x-full transition-transform duration-300 ease-out flex flex-col")
+
+      div(class="h-20 px-6 border-b border-slate-100 flex items-center justify-between shrink-0")
+        div(class="flex items-center gap-3")
+          div(class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-700 text-white flex items-center justify-center shadow-md shadow-teal-600/25")
+            i(class="fa-solid fa-sliders")
+          div
+            h2(class="font-extrabold text-slate-900 text-base") Bộ lọc tìm kiếm
+            p(class="text-xs text-slate-500") Tối ưu kết quả theo nhu cầu
+        button(type="button" id="closeFilter" aria-label="Đóng bộ lọc" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 transition flex items-center justify-center")
+          i(class="fa-solid fa-xmark text-base")
+
+      div(class="drawer-scroll flex-1 overflow-y-auto p-6")
+        form(id="filterForm" class="space-y-6")
+
+          div
+            label(for="drawerKeyword" class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-widest mb-2.5") Từ khóa
+            div(class="relative")
+              i(class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs")
+              input(
+                id="drawerKeyword"
+                type="text"
+                placeholder="Tên sân, địa chỉ..."
+                value=(typeof query !== 'undefined' && query.keyword ? query.keyword : '')
+                class="w-full h-12 pl-10 pr-4 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15 transition"
+              )
+
+          div
+            span(class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-widest mb-2.5") Danh mục
+            if typeof categories !== 'undefined' && categories && categories.length
+              div(id="sportChips" class="flex flex-wrap gap-2")
+                button(type="button" data-sport="" class="sport-chip inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-semibold transition")
+                  i(class="fa-solid fa-border-all text-xs")
+                  | Tất cả
+                each category in categories
+                  button(type="button" data-sport=category._id class="sport-chip inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-semibold transition")
+                    i(class="fa-solid fa-futbol text-xs")
+                    = category.name
+            else
+              p(class="text-sm text-slate-400") Chưa có môn thể thao
+            div(class="hidden")
+              label(for="drawerSport") Môn thể thao
+              select(id="drawerSport")
+                option(value="") Tất cả môn
+                if typeof categories !== 'undefined' && categories && categories.length
+                  each category in categories
+                    option(value=category._id selected=(typeof query !== 'undefined' && String(query.sport || '') === String(category._id)))= category.name
+
+          div
+            label(for="drawerLocation" class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-widest mb-2.5") Khu vực
+            div(class="relative")
+              i(class="fa-solid fa-location-dot absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs")
+              select(id="drawerLocation" class="w-full h-12 pl-10 pr-9 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15 transition appearance-none")
+                option(value="") Tất cả khu vực
+                if typeof areas !== 'undefined' && areas && areas.length
+                  each area in areas
+                    option(value=area._id selected=(typeof query !== 'undefined' && String(query.location || '') === String(area._id)))= area.city || area.name
+                else
+                  option(value="" disabled) Chưa có khu vực
+              i(class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none")
+
+          div
+            label(for="sortSelect" class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-widest mb-2.5") Sắp xếp
+            div(class="relative")
+              i(class="fa-solid fa-arrow-down-wide-short absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs")
+              select(id="sortSelect" class="w-full h-12 pl-10 pr-9 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15 transition appearance-none cursor-pointer")
+                option(value="default") Mặc định
+                option(value="rating") Đánh giá cao nhất
+                option(value="priceAsc") Giá thấp → cao
+                option(value="priceDesc") Giá cao → thấp
+                option(value="name") Tên A → Z
+              i(class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none")
+
+      div(class="border-t border-slate-100 p-5 flex gap-3 shrink-0 bg-white")
+        button(type="button" id="drawerClear" class="flex-1 h-12 rounded-full border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-bold text-sm transition flex items-center justify-center gap-2")
+          i(class="fa-solid fa-rotate-left")
+          | Xóa bộ lọc
+        button(type="button" id="applyFilter" class="flex-1 h-12 rounded-full bg-gradient-to-br from-teal-500 to-teal-700 hover:from-teal-600 hover:to-teal-800 text-white font-bold text-sm transition shadow-lg shadow-teal-600/25 flex items-center justify-center gap-2")
+          i(class="fa-solid fa-check")
+          | Áp dụng
+
+    // ==========================================================
+    // JAVASCRIPT
+    // ==========================================================
+    script.
+      document.addEventListener('DOMContentLoaded', function () {
+
+        var PAGE_SIZE = 12;
+
+        var $ = function (id) { return document.getElementById(id); };
+
+        var venuesContainer = $('venuesContainer');
+        var venueCount = $('venueCount');
+        var venueLoading = $('venueLoading');
+        var venueEmpty = $('venueEmpty');
+        var venueError = $('venueError');
+        var venueErrorMessage = $('venueErrorMessage');
+        var retryLoadVenues = $('retryLoadVenues');
+        var quickSearchForm = $('quickSearchForm');
+        var quickKeyword = $('quickKeyword');
+        var backButton = $('backButton');
+        var emptyClearFilter = $('emptyClearFilter');
+        var openFilter = $('openFilter');
+        var closeFilter = $('closeFilter');
+        var filterDrawer = $('filterDrawer');
+        var filterOverlay = $('filterOverlay');
+        var applyFilter = $('applyFilter');
+        var drawerClear = $('drawerClear');
+        var drawerKeyword = $('drawerKeyword');
+        var drawerSport = $('drawerSport');
+        var drawerLocation = $('drawerLocation');
+        var searchSummary = $('searchSummary');
+        var activeFiltersSection = $('activeFiltersSection');
+        var activeFilters = $('activeFilters');
+        var filterBadge = $('filterBadge');
+        var clearAllTags = $('clearAllTags');
+        var sortSelect = $('sortSelect');
+        var loadMoreWrap = $('loadMoreWrap');
+        var loadMoreBtn = $('loadMoreBtn');
+        var loadMoreInfo = $('loadMoreInfo');
+        var toast = $('toast');
+        var backToTop = $('backToTop');
+
+        var currentParams = new URLSearchParams(window.location.search);
+
+        var venues = [];
+        var sortedVenues = [];
+        var visibleCount = PAGE_SIZE;
+        var toastTimer = null;
+        var drawerOpen = false;
+
+
+        // ---------- UTILS ----------
+        function escapeHtml(value) {
+          return String(value == null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+        }
+
+        function formatPrice(value) {
+          var number = Number(value);
+          if (!Number.isFinite(number) || number <= 0) return 'Liên hệ';
+          return new Intl.NumberFormat('vi-VN').format(number) + 'đ';
+        }
+
+        function showToast(message) {
+          toast.textContent = message;
+          toast.classList.remove('opacity-0', 'translate-y-3');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () {
+            toast.classList.add('opacity-0', 'translate-y-3');
+          }, 2000);
+        }
+
+        function getQueryValue(key) {
+          return (currentParams.get(key) || '').trim();
+        }
+
+        function goTo(params) {
+          var qs = params.toString();
+          window.location.href = qs ? '/search?' + qs : '/search';
+        }
+
+        function buildParams(overrides) {
+          var params = new URLSearchParams();
+          ['keyword', 'sport', 'location'].forEach(function (key) {
+            var value = getQueryValue(key);
+            if (value) params.set(key, value);
+          });
+          Object.keys(overrides || {}).forEach(function (key) {
+            if (overrides[key]) params.set(key, overrides[key]);
+            else params.delete(key);
+          });
+          return params;
+        }
+
+
+        // ---------- VENUE GETTERS ----------
+        function getVenueId(v) { return v ? String(v._id || v.id || '') : ''; }
+
+        function getImage(v) {
+          if (v && v.image) return v.image;
+          if (v && Array.isArray(v.images) && v.images.length) return v.images[0];
+          if (v && Array.isArray(v.subImages) && v.subImages.length) return v.subImages[0];
+          return '/uploads/default-yard.jpg';
+        }
+
+        function getName(v) { return (v && (v.name || v.title)) || 'Sân thể thao'; }
+
+        function getAreaObj(v) {
+          return v && v.area && typeof v.area === 'object' ? v.area : null;
+        }
+
+        function getLocation(v) {
+          var area = getAreaObj(v);
+          return (area && (area.city || area.name)) || (v && v.location) || (v && v.city) || (v && v.address) || 'Chưa cập nhật khu vực';
+        }
+
+        function getAddress(v) {
+          var area = getAreaObj(v);
+          return (v && v.address) || (area && area.address) || (v && v.location) || 'Địa chỉ chưa cập nhật';
+        }
+
+        function getType(v) {
+          var category = v && v.category && typeof v.category === 'object' ? v.category : null;
+          if (category && category.name) return category.name;
+          if (v && v.sportCategory && typeof v.sportCategory === 'object') return v.sportCategory.name || 'Thể thao';
+          if (v && v.sportCategory) return v.sportCategory;
+          if (v && v.type) return v.type;
+          if (v && typeof v.category === 'string') return v.category;
+          return 'Thể thao';
+        }
+
+        function getMorningPrice(v) { return v ? (v.priceMorning != null ? v.priceMorning : (v.morningPrice != null ? v.morningPrice : 0)) : 0; }
+        function getEveningPrice(v) { return v ? (v.priceEvening != null ? v.priceEvening : (v.eveningPrice != null ? v.eveningPrice : 0)) : 0; }
+
+        function getMinPrice(v) {
+          var prices = [Number(getMorningPrice(v)), Number(getEveningPrice(v))].filter(function (n) { return Number.isFinite(n) && n > 0; });
+          return prices.length ? Math.min.apply(null, prices) : Infinity;
+        }
+
+        function getRating(v) {
+          var r = Number(v && (v.rating != null ? v.rating : (v.averageRating != null ? v.averageRating : 0)));
+          return Number.isFinite(r) ? r : 0;
+        }
+
+        function getReviewCount(v) {
+          var c = Number(v && (v.reviewCount != null ? v.reviewCount : (v.reviewsCount != null ? v.reviewsCount : 0)));
+          return Number.isFinite(c) ? c : 0;
+        }
+
+
+        // ---------- FAVORITES ----------
+        function getFavorites() {
+          try {
+            var value = localStorage.getItem('favoriteYards');
+            if (!value) return [];
+            var parsed = JSON.parse(value);
+            return Array.isArray(parsed) ? parsed.map(String) : [];
+          } catch (error) {
+            return [];
+          }
+        }
+
+        function saveFavorites(list) {
+          try { localStorage.setItem('favoriteYards', JSON.stringify(list)); } catch (e) {}
+          fetch('/api/customer/favorites', {
+            method: 'PUT',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ favoriteYards: list })
+          }).catch(function () {});
+        }
+
+        async function syncFavoritesFromServer() {
+          try {
+            var response = await fetch('/api/customer/favorites', {
+              credentials: 'include',
+              headers: { Accept: 'application/json' }
+            });
+            if (!response.ok) return;
+            var result = await response.json();
+            var serverIds = Array.isArray(result.favoriteYards) ? result.favoriteYards.map(String) : [];
+            var merged = Array.from(new Set(serverIds.concat(getFavorites())));
+            saveFavorites(merged);
+          } catch (error) {
+            // Guests keep using their local list until they sign in.
+          }
+        }
+
+        function isFavorite(id) { return getFavorites().indexOf(String(id)) !== -1; }
+
+        function toggleFavorite(id, button) {
+          var venueId = String(id);
+          var favorites = getFavorites();
+          var active = favorites.indexOf(venueId) !== -1;
+
+          if (active) {
+            favorites = favorites.filter(function (x) { return x !== venueId; });
+            button.innerHTML = '<i class="fa-regular fa-heart"></i>';
+            button.classList.remove('text-red-500', 'bg-red-50');
+            button.classList.add('text-slate-600', 'bg-white/95');
+            button.setAttribute('aria-pressed', 'false');
+            showToast('Đã bỏ khỏi danh sách yêu thích');
+          } else {
+            favorites.push(venueId);
+            button.innerHTML = '<i class="fa-solid fa-heart"></i>';
+            button.classList.remove('text-slate-600', 'bg-white/95');
+            button.classList.add('text-red-500', 'bg-red-50');
+            button.setAttribute('aria-pressed', 'true');
+            button.classList.remove('pop');
+            void button.offsetWidth;
+            button.classList.add('pop');
+            showToast('Đã thêm vào yêu thích');
+          }
+          saveFavorites(favorites);
+        }
+
+
+        // ---------- FILTER UI ----------
+        function syncDrawer() {
+          drawerKeyword.value = getQueryValue('keyword');
+          drawerSport.value = getQueryValue('sport');
+          drawerLocation.value = getQueryValue('location');
+          quickKeyword.value = getQueryValue('keyword');
+        }
+
+        function getFilterCount() {
+          return ['keyword', 'sport', 'location'].filter(function (k) { return getQueryValue(k); }).length;
+        }
+
+        function getOptionText(select, value, fallback) {
+          if (!select || !value) return fallback;
+          for (var i = 0; i < select.options.length; i++) {
+            if (String(select.options[i].value) === String(value)) return select.options[i].textContent.trim();
+          }
+          return fallback;
+        }
+
+        function createFilterTag(icon, text, key) {
+          var tag = document.createElement('span');
+          tag.className = 'inline-flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-full bg-teal-50 border border-teal-100 text-teal-700 text-xs font-semibold';
+
+          var i = document.createElement('i');
+          i.className = icon;
+
+          var label = document.createElement('span');
+          label.className = 'max-w-[180px] truncate';
+          label.textContent = text;
+
+          var remove = document.createElement('button');
+          remove.type = 'button';
+          remove.setAttribute('aria-label', 'Bỏ bộ lọc ' + text);
+          remove.className = 'w-5 h-5 rounded-full hover:bg-teal-200/70 flex items-center justify-center transition';
+          remove.innerHTML = '<i class="fa-solid fa-xmark text-[10px]"></i>';
+          remove.addEventListener('click', function () {
+            var o = {};
+            o[key] = '';
+            goTo(buildParams(o));
+          });
+
+          tag.appendChild(i);
+          tag.appendChild(label);
+          tag.appendChild(remove);
+          return tag;
+        }
+
+        function updateSportChips() {
+          var current = getQueryValue('sport');
+          document.querySelectorAll('.sport-chip').forEach(function (chip) {
+            var active = String(chip.dataset.sport || '') === current;
+            chip.classList.toggle('bg-teal-600', active);
+            chip.classList.toggle('text-white', active);
+            chip.classList.toggle('border-teal-600', active);
+            chip.classList.toggle('shadow-md', active);
+            chip.classList.toggle('shadow-teal-600/25', active);
+            chip.classList.toggle('bg-white', !active);
+            chip.classList.toggle('text-slate-600', !active);
+            chip.classList.toggle('border-slate-200', !active);
+            chip.classList.toggle('hover:border-teal-500', !active);
+            chip.classList.toggle('hover:text-teal-700', !active);
+            chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+        }
+
+        function updateFilterUI() {
+          activeFilters.innerHTML = '';
+
+          var keyword = getQueryValue('keyword');
+          var sport = getQueryValue('sport');
+          var location = getQueryValue('location');
+          var count = getFilterCount();
+
+          if (keyword) activeFilters.appendChild(createFilterTag('fa-solid fa-magnifying-glass', keyword, 'keyword'));
+          if (sport) activeFilters.appendChild(createFilterTag('fa-solid fa-futbol', getOptionText(drawerSport, sport, 'Môn thể thao'), 'sport'));
+          if (location) activeFilters.appendChild(createFilterTag('fa-solid fa-location-dot', getOptionText(drawerLocation, location, 'Khu vực'), 'location'));
+
+          if (count > 0) {
+            activeFiltersSection.classList.remove('hidden');
+            filterBadge.textContent = count;
+            filterBadge.classList.remove('hidden');
+            filterBadge.classList.add('flex');
+          } else {
+            activeFiltersSection.classList.add('hidden');
+            filterBadge.classList.add('hidden');
+            filterBadge.classList.remove('flex');
+          }
+
+          updateSportChips();
+        }
+
+        function renderSummary() {
+          var keyword = getQueryValue('keyword');
+          var sportId = getQueryValue('sport');
+          var locationId = getQueryValue('location');
+          var parts = [];
+
+          if (keyword) parts.push('từ khóa "' + keyword + '"');
+          if (sportId) {
+            var s = getOptionText(drawerSport, sportId, '');
+            if (s) parts.push('môn ' + s);
+          }
+          if (locationId) {
+            var l = getOptionText(drawerLocation, locationId, '');
+            if (l) parts.push('khu vực ' + l);
+          }
+
+          searchSummary.textContent = parts.length ? 'Kết quả cho ' + parts.join(', ') + '.' : 'Tất cả sân thể thao.';
+        }
+
+
+        // ---------- DRAWER ----------
+        function openDrawer() {
+          drawerOpen = true;
+          filterOverlay.classList.remove('hidden');
+          requestAnimationFrame(function () {
+            filterOverlay.classList.remove('opacity-0');
+            filterDrawer.classList.remove('translate-x-full');
+          });
+          filterDrawer.setAttribute('aria-hidden', 'false');
+          document.body.classList.add('overflow-hidden');
+          setTimeout(function () { drawerKeyword.focus(); }, 320);
+        }
+
+        function closeDrawer() {
+          if (!drawerOpen) return;
+          drawerOpen = false;
+          filterDrawer.classList.add('translate-x-full');
+          filterOverlay.classList.add('opacity-0');
+          filterDrawer.setAttribute('aria-hidden', 'true');
+          setTimeout(function () {
+            if (!drawerOpen) filterOverlay.classList.add('hidden');
+          }, 300);
+          document.body.classList.remove('overflow-hidden');
+          openFilter.focus();
+        }
+
+        function applyFilters() {
+          var params = new URLSearchParams();
+          var keyword = drawerKeyword.value.trim();
+          if (keyword) params.set('keyword', keyword);
+          if (drawerSport.value) params.set('sport', drawerSport.value);
+          if (drawerLocation.value) params.set('location', drawerLocation.value);
+          goTo(params);
+        }
+
+        function clearFilters() { window.location.href = '/search'; }
+
+
+        // ---------- SORT ----------
+        function applySort() {
+          var mode = sortSelect.value;
+          sortedVenues = venues.slice();
+
+          if (mode === 'rating') {
+            sortedVenues.sort(function (a, b) { return getRating(b) - getRating(a) || getReviewCount(b) - getReviewCount(a); });
+          } else if (mode === 'priceAsc') {
+            sortedVenues.sort(function (a, b) { return getMinPrice(a) - getMinPrice(b); });
+          } else if (mode === 'priceDesc') {
+            sortedVenues.sort(function (a, b) {
+              var pa = getMinPrice(a), pb = getMinPrice(b);
+              pa = pa === Infinity ? -1 : pa;
+              pb = pb === Infinity ? -1 : pb;
+              return pb - pa;
+            });
+          } else if (mode === 'name') {
+            sortedVenues.sort(function (a, b) { return getName(a).localeCompare(getName(b), 'vi'); });
+          }
+        }
+
+
+        // ---------- RENDER ----------
+        function buildCard(venue, index) {
+          var id = getVenueId(venue);
+          if (!id) return null;
+
+          var name = getName(venue);
+          var image = getImage(venue);
+          var location = getLocation(venue);
+          var address = getAddress(venue);
+          var type = getType(venue);
+          var rating = getRating(venue);
+          var reviews = getReviewCount(venue);
+          var favorite = isFavorite(id);
+
+          var card = document.createElement('article');
+          card.className = 'venue-card group bg-white border border-slate-200/80 rounded-3xl overflow-hidden cursor-pointer flex flex-col';
+          card.dataset.id = id;
+          card.tabIndex = 0;
+          card.setAttribute('role', 'link');
+          card.setAttribute('aria-label', 'Xem và đặt sân ' + name);
+          card.style.animationDelay = Math.min((index % PAGE_SIZE) * 40, 400) + 'ms';
+
+          var favoriteClass = favorite ? 'text-red-500 bg-red-50' : 'text-slate-600 bg-white/95';
+          var favoriteIcon = favorite ? 'fa-solid fa-heart' : 'fa-regular fa-heart';
+
+          var ratingHtml;
+          if (rating > 0) {
+            ratingHtml =
+              '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700">' +
+                '<i class="fa-solid fa-star text-amber-400 text-[11px]"></i>' +
+                '<strong>' + escapeHtml(rating.toFixed(1)) + '</strong>' +
+                (reviews > 0 ? '<span class="text-amber-700/70 font-medium">(' + escapeHtml(reviews) + ')</span>' : '') +
+              '</span>';
+          } else {
+            ratingHtml = '<span class="text-slate-400"><i class="fa-regular fa-star mr-1"></i>Chưa có đánh giá</span>';
+          }
+
+          card.innerHTML =
+            '<div class="relative h-56 overflow-hidden bg-slate-100">' +
+              '<img src="' + escapeHtml(image) + '" alt="' + escapeHtml(name) + '" class="venue-image w-full h-full object-cover" loading="lazy" onerror="this.onerror=null;this.src=\'/uploads/default-yard.jpg\'">' +
+              '<div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-slate-950/10"></div>' +
+              '<div class="absolute top-3.5 left-3.5">' +
+                '<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur text-slate-800 text-xs font-bold shadow-sm">' +
+                  '<i class="fa-solid fa-futbol text-teal2"></i>' + escapeHtml(type) +
+                '</span>' +
+              '</div>' +
+              '<button type="button" class="favorite-btn absolute top-3.5 right-3.5 w-10 h-10 rounded-full flex items-center justify-center shadow-md ' + favoriteClass + '" data-favorite="' + escapeHtml(id) + '" aria-label="Yêu thích sân" aria-pressed="' + (favorite ? 'true' : 'false') + '">' +
+                '<i class="' + favoriteIcon + '"></i>' +
+              '</button>' +
+              '<div class="absolute bottom-3.5 left-3.5 right-3.5">' +
+                '<p class="inline-flex max-w-full items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/35 backdrop-blur-sm text-white text-xs font-medium"><i class="fa-solid fa-location-dot shrink-0"></i><span class="truncate">' + escapeHtml(location) + '</span></p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="p-5 flex flex-col flex-1">' +
+              '<h3 class="text-slate-900 font-extrabold text-lg leading-snug truncate" title="' + escapeHtml(name) + '">' + escapeHtml(name) + '</h3>' +
+              '<div class="mt-2 flex items-start gap-2 text-xs text-slate-500 min-h-[2rem]">' +
+                '<i class="fa-solid fa-map-pin text-teal2 mt-0.5"></i>' +
+                '<span class="line-clamp-2">' + escapeHtml(address) + '</span>' +
+              '</div>' +
+              '<div class="mt-4 grid grid-cols-2 gap-3">' +
+                '<div class="rounded-2xl bg-amber-50/70 border border-amber-100 p-3">' +
+                  '<p class="text-[11px] font-semibold text-amber-700/80 uppercase tracking-wide"><i class="fa-regular fa-sun mr-1 text-amber-500"></i>Buổi sáng</p>' +
+                  '<p class="mt-1 font-extrabold text-slate-900 text-[15px]">' + formatPrice(getMorningPrice(venue)) + '</p>' +
+                '</div>' +
+                '<div class="rounded-2xl bg-indigo-50/70 border border-indigo-100 p-3">' +
+                  '<p class="text-[11px] font-semibold text-indigo-700/80 uppercase tracking-wide"><i class="fa-regular fa-moon mr-1 text-indigo-500"></i>Buổi tối</p>' +
+                  '<p class="mt-1 font-extrabold text-slate-900 text-[15px]">' + formatPrice(getEveningPrice(venue)) + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="mt-auto pt-5 flex items-center justify-between gap-3">' +
+                '<div class="text-xs text-slate-500">' + ratingHtml + '</div>' +
+                '<span class="venue-cta inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-teal-50 text-sm font-bold text-teal2">Đặt sân <i class="fa-solid fa-arrow-right text-xs"></i></span>' +
+              '</div>' +
+            '</div>';
+
+          function go() { window.location.href = '/booking/' + encodeURIComponent(id); }
+
+          card.addEventListener('click', function (event) {
+            if (event.target.closest('[data-favorite]')) return;
+            go();
+          });
+
+          card.addEventListener('keydown', function (event) {
+            if (event.target !== card) return;
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              go();
+            }
+          });
+
+          var favoriteButton = card.querySelector('[data-favorite]');
+          if (favoriteButton) {
+            favoriteButton.addEventListener('click', function (event) {
+              event.preventDefault();
+              event.stopPropagation();
+              toggleFavorite(id, favoriteButton);
+            });
+          }
+
+          return card;
+        }
+
+        function renderVenues(append) {
+          venueCount.textContent = sortedVenues.length;
+
+          if (!sortedVenues.length) {
+            venuesContainer.classList.add('hidden');
+            venuesContainer.classList.remove('grid');
+            loadMoreWrap.classList.add('hidden');
+            venueEmpty.classList.remove('hidden');
+            return;
+          }
+
+          venueEmpty.classList.add('hidden');
+          venuesContainer.classList.remove('hidden');
+          venuesContainer.classList.add('grid');
+
+          var start = append ? venuesContainer.children.length : 0;
+          if (!append) venuesContainer.innerHTML = '';
+
+          var end = Math.min(visibleCount, sortedVenues.length);
+          var fragment = document.createDocumentFragment();
+
+          for (var i = start; i < end; i++) {
+            var card = buildCard(sortedVenues[i], i);
+            if (card) fragment.appendChild(card);
+          }
+          venuesContainer.appendChild(fragment);
+
+          if (end < sortedVenues.length) {
+            loadMoreWrap.classList.remove('hidden');
+            loadMoreInfo.textContent = 'Đang hiển thị ' + end + ' / ' + sortedVenues.length + ' sân';
+          } else {
+            loadMoreWrap.classList.add('hidden');
+          }
+        }
+
+
+        // ---------- EVENTS ----------
+        backButton.addEventListener('click', function () {
+          if (document.referrer && document.referrer !== window.location.href) history.back();
+          else window.location.href = '/';
+        });
+
+        openFilter.addEventListener('click', openDrawer);
+        closeFilter.addEventListener('click', closeDrawer);
+        filterOverlay.addEventListener('click', closeDrawer);
+        applyFilter.addEventListener('click', applyFilters);
+        drawerClear.addEventListener('click', clearFilters);
+        emptyClearFilter.addEventListener('click', clearFilters);
+        clearAllTags.addEventListener('click', clearFilters);
+        retryLoadVenues.addEventListener('click', loadVenues);
+
+        $('filterForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          applyFilters();
+        });
+
+        drawerKeyword.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            applyFilters();
+          }
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if (event.key === 'Escape') closeDrawer();
+        });
+
+        quickSearchForm.addEventListener('submit', function (event) {
+          event.preventDefault();
+          var keyword = quickKeyword.value.trim();
+          var o = { keyword: keyword };
+          goTo(buildParams(o));
+        });
+
+        document.querySelectorAll('.sport-chip').forEach(function (chip) {
+          chip.addEventListener('click', function () {
+            goTo(buildParams({ sport: chip.dataset.sport || '' }));
+          });
+        });
+
+        sortSelect.addEventListener('change', function () {
+          try { sessionStorage.setItem('venueSort', sortSelect.value); } catch (e) {}
+          visibleCount = PAGE_SIZE;
+          applySort();
+          renderVenues(false);
+        });
+
+        loadMoreBtn.addEventListener('click', function () {
+          visibleCount += PAGE_SIZE;
+          renderVenues(true);
+        });
+
+        backToTop.addEventListener('click', function () {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        window.addEventListener('scroll', function () {
+          var show = window.scrollY > 600;
+          backToTop.classList.toggle('hidden', !show);
+          backToTop.classList.toggle('flex', show);
+        }, { passive: true });
+
+
+        // ---------- LOAD ----------
+        async function loadVenues() {
+          venueLoading.classList.remove('hidden');
+          venueEmpty.classList.add('hidden');
+          venueError.classList.add('hidden');
+          venuesContainer.classList.add('hidden');
+          venuesContainer.classList.remove('grid');
+          loadMoreWrap.classList.add('hidden');
+          venuesContainer.innerHTML = '';
+
+          renderSummary();
+
+          try {
+            var params = new URLSearchParams();
+            ['keyword', 'sport', 'location'].forEach(function (key) {
+              var value = getQueryValue(key);
+              if (value) params.set(key, value);
+            });
+
+            var queryString = params.toString();
+            var apiUrl = queryString ? '/api/yards?' + queryString : '/api/yards';
+
+            var response = await fetch(apiUrl, {
+              method: 'GET',
+              credentials: 'include',
+              headers: { 'Accept': 'application/json' }
+            });
+
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+
+            var result = await response.json();
+
+            if (Array.isArray(result)) venues = result;
+            else if (result && Array.isArray(result.data)) venues = result.data;
+            else if (result && Array.isArray(result.yards)) venues = result.yards;
+            else if (result && result.data && Array.isArray(result.data.yards)) venues = result.data.yards;
+            else if (result && Array.isArray(result.results)) venues = result.results;
+            else venues = [];
+
+            visibleCount = PAGE_SIZE;
+            applySort();
+            renderVenues(false);
+            updateFilterUI();
+
+          } catch (error) {
+            console.error('SEARCH VENUES ERROR:', error);
+            venues = [];
+            sortedVenues = [];
+            venueCount.textContent = '0';
+            venuesContainer.classList.add('hidden');
+            venuesContainer.classList.remove('grid');
+            venueErrorMessage.textContent = error && error.message
+              ? 'Lỗi: ' + error.message
+              : 'Vui lòng kiểm tra kết nối hoặc thử lại.';
+            venueError.classList.remove('hidden');
+          } finally {
+            venueLoading.classList.add('hidden');
+          }
+        }
+
+
+        // ---------- INIT ----------
+        try {
+          var savedSort = sessionStorage.getItem('venueSort');
+          if (savedSort) sortSelect.value = savedSort;
+        } catch (e) {}
+
+        syncDrawer();
+        updateFilterUI();
+        renderSummary();
+        syncFavoritesFromServer().then(loadVenues);
+      });
+
+    // ==========================================================
+    // FOOTER
+    // ==========================================================
+    include footer

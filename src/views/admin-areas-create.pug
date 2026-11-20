@@ -1,0 +1,310 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title Thêm khu vực - Admin
+
+    script(src="https://cdn.tailwindcss.com")
+
+    link(
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    )
+
+    style.
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+      }
+
+      body {
+        min-height: 100vh;
+        background: #f9fafb;
+      }
+
+      /* Layout chính */
+      .main-content {
+        margin-left: 260px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Nội dung trang sẽ tự giãn để đẩy footer xuống cuối */
+      .page-content {
+        flex: 1;
+        width: 100%;
+      }
+
+      /* Footer luôn nằm sau phần nội dung */
+      .admin-footer {
+        margin-top: auto;
+      }
+
+      @media (max-width: 1024px) {
+        .main-content {
+          margin-left: 0;
+        }
+      }
+
+  body
+
+    include admin-sidebar.pug
+
+    main.main-content
+
+      include admin-header.pug
+
+      //- ================================
+      //- PAGE CONTENT
+      //- ================================
+      section.page-content
+
+        div.max-w-3xl.mx-auto.px-6.py-8
+
+          //- ================================
+          //- BACK
+          //- ================================
+          div.mb-6
+
+            a(
+              href="/admin/areas"
+              class="inline-flex items-center gap-2 text-gray-500 hover:text-blue-600 transition-colors"
+            )
+              i(class="fa-solid fa-arrow-left")
+              span Quay lại quản lý khu vực
+
+
+          //- ================================
+          //- FORM CARD
+          //- ================================
+          div.bg-white.rounded-2xl.shadow-sm.border.border-gray-100.p-8
+
+            //- ================================
+            //- TITLE
+            //- ================================
+            div.mb-8
+
+              h1.text-2xl.font-bold.text-gray-800
+                | Thêm khu vực
+
+              p.text-gray-500.mt-2
+                | Tạo khu vực mới cho hệ thống đặt sân.
+
+
+            //- ================================
+            //- FORM
+            //- ================================
+            form#areaForm
+
+              //- ================================
+              //- AREA CODE
+              //- ================================
+              div.mb-6
+
+                label.block.text-sm.font-semibold.text-gray-700.mb-2(
+                  for="areaCode"
+                )
+                  | Mã khu vực
+
+                input#areaCode(
+                  type="text"
+                  value=nextAreaId
+                  disabled
+                  class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-100 text-gray-600 font-semibold cursor-not-allowed"
+                )
+
+                p.text-xs.text-gray-400.mt-2
+                  | Mã được hệ thống tự động tạo theo thứ tự KV001, KV002, KV003...
+
+
+              //- ================================
+              //- CITY
+              //- ================================
+              div.mb-6
+
+                label.block.text-sm.font-semibold.text-gray-700.mb-2(
+                  for="city"
+                )
+                  | Thành phố
+                  span.text-red-500.ml-1
+                    | *
+
+                input#city(
+                  type="text"
+                  name="city"
+                  placeholder="Ví dụ: Hà Nội"
+                  required
+                  autocomplete="off"
+                  class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition"
+                )
+
+                p.text-xs.text-gray-400.mt-2
+                  | Nhập tên thành phố hoặc khu vực hành chính tương ứng.
+
+
+              //- ================================
+              //- ACTIONS
+              //- ================================
+              div.flex.justify-end.gap-3.pt-2
+
+                a(
+                  href="/admin/areas"
+                  class="px-5 py-3 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 transition-colors"
+                )
+                  | Hủy
+
+                button#submitBtn(
+                  type="submit"
+                  class="px-5 py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-colors inline-flex items-center justify-center"
+                )
+                  i.fa-solid.fa-plus.mr-2
+                  span Thêm khu vực
+
+
+      //- ================================
+      //- FOOTER
+      //- ================================
+      include admin-footer.pug
+
+
+    //- ================================
+    //- JAVASCRIPT
+    //- ================================
+    script.
+      const areaForm =
+        document.getElementById('areaForm');
+
+      const submitBtn =
+        document.getElementById('submitBtn');
+
+      areaForm.addEventListener(
+        'submit',
+        async function(e) {
+
+          e.preventDefault();
+
+          const cityInput =
+            document.getElementById('city');
+
+          const city =
+            cityInput.value.trim();
+
+          //- Kiểm tra dữ liệu
+          if (!city) {
+
+            alert(
+              'Vui lòng nhập tên thành phố'
+            );
+
+            cityInput.focus();
+
+            return;
+          }
+
+          //- Không cho submit nhiều lần
+          submitBtn.disabled = true;
+
+          submitBtn.classList.add(
+            'opacity-70',
+            'cursor-not-allowed'
+          );
+
+          submitBtn.innerHTML = `
+            <i class="fa-solid fa-spinner fa-spin mr-2"></i>
+            <span>Đang thêm...</span>
+          `;
+
+          try {
+
+            const response =
+              await fetch(
+                '/api/admin/areas',
+                {
+                  method: 'POST',
+
+                  headers: {
+                    'Content-Type':
+                      'application/json',
+
+                    'Accept':
+                      'application/json'
+                  },
+
+                  credentials: 'include',
+
+                  body: JSON.stringify({
+                    city
+                  })
+                }
+              );
+
+            let data = null;
+
+            try {
+
+              data =
+                await response.json();
+
+            } catch (jsonError) {
+
+              data = null;
+
+            }
+
+            //- Xử lý lỗi API
+            if (!response.ok) {
+
+              throw new Error(
+                data?.message ||
+                'Không thể thêm khu vực'
+              );
+
+            }
+
+            //- Lấy mã khu vực vừa tạo
+            const areaId =
+              data?.area?._id ||
+              data?.data?._id ||
+              '';
+
+            alert(
+              areaId
+                ? `Thêm khu vực ${areaId} thành công`
+                : 'Thêm khu vực thành công'
+            );
+
+            //- Quay lại danh sách
+            window.location.href =
+              '/admin/areas';
+
+          } catch (error) {
+
+            console.error(
+              'CREATE AREA ERROR:',
+              error
+            );
+
+            alert(
+              error.message ||
+              'Có lỗi xảy ra khi thêm khu vực'
+            );
+
+            //- Khôi phục button
+            submitBtn.disabled = false;
+
+            submitBtn.classList.remove(
+              'opacity-70',
+              'cursor-not-allowed'
+            );
+
+            submitBtn.innerHTML = `
+              <i class="fa-solid fa-plus mr-2"></i>
+              <span>Thêm khu vực</span>
+            `;
+          }
+
+        }
+      );

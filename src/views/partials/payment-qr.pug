@@ -1,0 +1,497 @@
+div(
+  id="paymentQrBox"
+  class="qr-box rounded-2xl border border-slate-200 p-5"
+)
+
+  div(
+    class="flex flex-col md:flex-row gap-6 items-center"
+  )
+
+    // ==========================================================
+    // QR IMAGE
+    // ==========================================================
+
+    div(
+      class="bg-white p-3 rounded-2xl border border-slate-200 shrink-0"
+    )
+      img#qrImage(
+        src=""
+        alt="QR thanh toán"
+        class="w-64 h-64 object-contain"
+      )
+
+
+    // ==========================================================
+    // BANK INFORMATION
+    // ==========================================================
+
+    div(
+      class="flex-1 w-full"
+    )
+
+      p(
+        class="text-sm font-bold text-slate-900"
+      )
+        | Quét mã QR để chuyển khoản
+
+      p(
+        class="text-sm text-slate-500 mt-2"
+      )
+        | Sau khi chuyển khoản, nhập mã giao dịch và link ảnh bill bên dưới.
+
+      div(
+        class="mt-5 space-y-3"
+      )
+
+        // ======================================================
+        // BANK
+        // ======================================================
+
+        div(
+          class="flex items-center justify-between gap-4 p-3 rounded-xl bg-slate-50"
+        )
+          span(
+            class="text-sm text-slate-500"
+          )
+            | Ngân hàng
+
+          strong#bankName(
+            class="text-sm text-slate-900 text-right"
+          )
+            | Chưa cấu hình
+
+
+        // ======================================================
+        // ACCOUNT NUMBER
+        // ======================================================
+
+        div(
+          class="flex items-center justify-between gap-4 p-3 rounded-xl bg-slate-50"
+        )
+          span(
+            class="text-sm text-slate-500"
+          )
+            | Số tài khoản
+
+          div(
+            class="flex items-center gap-2"
+          )
+            strong#accountNumber(
+              class="text-sm text-slate-900 text-right"
+            )
+              | Chưa cấu hình
+
+            button#copyAccountButton(
+              type="button"
+              class="w-8 h-8 rounded-lg hover:bg-white text-slate-500 transition disabled:opacity-40 disabled:cursor-not-allowed"
+              title="Sao chép số tài khoản"
+            )
+              i(class="fa-regular fa-copy")
+
+
+        // ======================================================
+        // ACCOUNT NAME
+        // ======================================================
+
+        div(
+          class="flex items-center justify-between gap-4 p-3 rounded-xl bg-slate-50"
+        )
+          span(
+            class="text-sm text-slate-500"
+          )
+            | Chủ tài khoản
+
+          strong#accountName(
+            class="text-sm text-slate-900 text-right"
+          )
+            | Chưa cấu hình
+
+
+        // ======================================================
+        // TRANSFER CONTENT
+        // ======================================================
+
+        div(
+          class="flex items-center justify-between gap-4 p-3 rounded-xl bg-slate-50"
+        )
+          span(
+            class="text-sm text-slate-500"
+          )
+            | Nội dung
+
+          strong#transferContent(
+            class="text-sm text-slate-900 text-right break-all"
+          )
+            | --
+
+
+      // ========================================================
+      // QR CONFIG WARNING
+      // ========================================================
+
+      div#qrConfigWarning(
+        class="hidden mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3"
+      )
+        div(
+          class="flex gap-3"
+        )
+          i(
+            class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"
+          )
+
+          p(
+            class="text-xs text-amber-800"
+          )
+            | Chưa cấu hình thông tin tài khoản nhận tiền. Vui lòng cấu hình tài khoản ngân hàng trước khi sử dụng QR thanh toán.
+
+
+// ============================================================
+// PAYMENT QR JAVASCRIPT
+// ============================================================
+
+script.
+  (() => {
+    'use strict';
+
+
+    // ==========================================================
+    // BANK CONFIG
+    // ==========================================================
+    //
+    // QUAN TRỌNG:
+    // payment.controller.js hiện tại KHÔNG trả về thông tin
+    // tài khoản ngân hàng.
+    //
+    // Vì vậy QR hiện tại cần một cấu hình riêng.
+    //
+    // Bạn PHẢI thay 3 giá trị dưới đây bằng tài khoản thật
+    // của SportHub.
+    //
+    // ==========================================================
+
+
+    const BANK_CONFIG = {
+      bankId: 'VCB',
+      accountNo: '0564521125',
+      accountName: 'LE TRAN DUY ANH',
+      template: 'compact2'
+  };
+
+
+
+
+    // ==========================================================
+    // GET ELEMENT
+    // ==========================================================
+
+    function getElement(id) {
+      return document.getElementById(id);
+    }
+
+
+    // ==========================================================
+    // CHECK CONFIG
+    // ==========================================================
+
+    function hasValidBankConfig() {
+      const bankId =
+        String(
+          BANK_CONFIG.bankId || ''
+        ).trim();
+
+      const accountNo =
+        String(
+          BANK_CONFIG.accountNo || ''
+        ).trim();
+
+      const accountName =
+        String(
+          BANK_CONFIG.accountName || ''
+        ).trim();
+
+      if (
+        !bankId ||
+        !accountNo ||
+        !accountName ||
+        accountNo === '0123456789' ||
+        accountName === 'SPORT HUB'
+      ) {
+        return false;
+      }
+
+      return true;
+    }
+
+
+    // ==========================================================
+    // INIT
+    // ==========================================================
+
+    function initPaymentQr() {
+      const bankName =
+        getElement('bankName');
+
+      const accountNumber =
+        getElement('accountNumber');
+
+      const accountName =
+        getElement('accountName');
+
+      const warning =
+        getElement('qrConfigWarning');
+
+      const copyButton =
+        getElement('copyAccountButton');
+
+
+      if (hasValidBankConfig()) {
+        if (bankName) {
+          bankName.textContent =
+            BANK_CONFIG.bankId;
+        }
+
+        if (accountNumber) {
+          accountNumber.textContent =
+            BANK_CONFIG.accountNo;
+        }
+
+        if (accountName) {
+          accountName.textContent =
+            BANK_CONFIG.accountName;
+        }
+
+        if (warning) {
+          warning.classList.add('hidden');
+        }
+
+        if (copyButton) {
+          copyButton.disabled = false;
+
+          copyButton.addEventListener(
+            'click',
+            copyAccountNumber
+          );
+        }
+
+      } else {
+        if (bankName) {
+          bankName.textContent =
+            'Chưa cấu hình';
+        }
+
+        if (accountNumber) {
+          accountNumber.textContent =
+            'Chưa cấu hình';
+        }
+
+        if (accountName) {
+          accountName.textContent =
+            'Chưa cấu hình';
+        }
+
+        if (warning) {
+          warning.classList.remove('hidden');
+        }
+
+        if (copyButton) {
+          copyButton.disabled = true;
+        }
+      }
+    }
+
+
+    // ==========================================================
+    // UPDATE QR
+    // ==========================================================
+
+    function updatePaymentQr(
+      amount,
+      bookingData,
+      bookingCode
+    ) {
+      const qrImage =
+        getElement('qrImage');
+
+      const transferContentElement =
+        getElement('transferContent');
+
+      if (!qrImage) {
+        return;
+      }
+
+
+      // --------------------------------------------------------
+      // TRANSFER CONTENT
+      // --------------------------------------------------------
+
+      const data =
+        bookingData || {};
+
+      const code =
+        String(
+          data.bookingCode ||
+          bookingCode ||
+          ''
+        )
+          .trim()
+          .toUpperCase();
+
+      const transferContent =
+        code
+          ? 'SPORTHUB ' + code
+          : 'SPORTHUB';
+
+
+      if (transferContentElement) {
+        transferContentElement.textContent =
+          transferContent;
+      }
+
+
+      // --------------------------------------------------------
+      // INVALID BANK CONFIG
+      // --------------------------------------------------------
+
+      if (!hasValidBankConfig()) {
+        qrImage.removeAttribute('src');
+        return;
+      }
+
+
+      // --------------------------------------------------------
+      // AMOUNT
+      // --------------------------------------------------------
+
+      const numericAmount =
+        Number(amount || 0);
+
+      if (
+        !Number.isFinite(numericAmount) ||
+        numericAmount <= 0
+      ) {
+        qrImage.removeAttribute('src');
+        return;
+      }
+
+
+      const amountValue =
+        Math.round(numericAmount);
+
+
+      // --------------------------------------------------------
+      // VIETQR
+      // --------------------------------------------------------
+
+      const qrUrl =
+        'https://img.vietqr.io/image/' +
+        encodeURIComponent(
+          BANK_CONFIG.bankId
+        ) +
+        '-' +
+        encodeURIComponent(
+          BANK_CONFIG.accountNo
+        ) +
+        '-' +
+        encodeURIComponent(
+          BANK_CONFIG.template
+        ) +
+        '.png' +
+        '?amount=' +
+        encodeURIComponent(
+          amountValue
+        ) +
+        '&addInfo=' +
+        encodeURIComponent(
+          transferContent
+        ) +
+        '&accountName=' +
+        encodeURIComponent(
+          BANK_CONFIG.accountName
+        );
+
+
+      qrImage.src =
+        qrUrl;
+    }
+
+
+    // ==========================================================
+    // COPY ACCOUNT NUMBER
+    // ==========================================================
+
+    async function copyAccountNumber() {
+      if (!hasValidBankConfig()) {
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(
+          BANK_CONFIG.accountNo
+        );
+
+        const button =
+          getElement('copyAccountButton');
+
+        if (!button) {
+          return;
+        }
+
+        const oldHtml =
+          button.innerHTML;
+
+        button.innerHTML =
+          '<i class="fa-solid fa-check text-green-600"></i>';
+
+        setTimeout(
+          function () {
+            button.innerHTML =
+              oldHtml;
+          },
+          1500
+        );
+
+      } catch (error) {
+        console.error(
+          'COPY ACCOUNT ERROR:',
+          error
+        );
+
+        alert(
+          'Không thể sao chép số tài khoản.'
+        );
+      }
+    }
+
+
+    // ==========================================================
+    // PUBLIC API
+    // ==========================================================
+
+    window.PaymentQR = {
+      config: BANK_CONFIG,
+
+      init: initPaymentQr,
+
+      update: updatePaymentQr,
+
+      copyAccountNumber:
+        copyAccountNumber
+    };
+
+
+    // ==========================================================
+    // DOM READY
+    // ==========================================================
+
+    if (
+      document.readyState === 'loading'
+    ) {
+      document.addEventListener(
+        'DOMContentLoaded',
+        initPaymentQr
+      );
+    } else {
+      initPaymentQr();
+    }
+
+  })();

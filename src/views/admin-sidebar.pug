@@ -1,0 +1,136 @@
+style.
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 260px;
+    background: #111827;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+  }
+
+  .sidebar-header {
+    height: 80px;
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .brand i {
+    color: #22c55e;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 20px 12px;
+    overflow-y: auto;
+  }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    margin-bottom: 6px;
+    color: #d1d5db;
+    text-decoration: none;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+  }
+
+  .sidebar-link:hover {
+    background: rgba(255,255,255,0.08);
+    color: white;
+  }
+
+  .sidebar-link.active {
+    background: #22c55e;
+    color: white;
+  }
+
+  .sidebar-link i {
+    width: 20px;
+    text-align: center;
+  }
+
+  .sidebar-footer {
+    padding: 16px 12px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+aside.sidebar
+  div.sidebar-header
+    div.brand
+      i.fas.fa-futbol
+      span Sàn Thể Thao - Admin
+
+  nav.sidebar-nav
+
+    a(
+      href="/admin"
+      class="sidebar-link"
+    )
+      i.fas.fa-chart-pie
+      span Tổng quan
+
+    a(
+      href="/admin/owners"
+      class="sidebar-link"
+    )
+      i.fas.fa-user-tie
+      span Quản lý chủ sân
+
+    a(
+      href="/admin/areas"
+      class="sidebar-link"
+    )
+      i.fas.fa-map-marker-alt
+      span Quản lý khu vực
+
+    a(
+      href="/admin/yards"
+      class="sidebar-link"
+    )
+      i.fas.fa-building
+      span Quản lý tổng sân
+
+    a(
+      href="/admin/catalogs"
+      class="sidebar-link"
+    )
+      i.fas.fa-layer-group
+      span Quản lý danh mục
+
+    a(
+      href="/admin/type-yards"
+      class="sidebar-link"
+    )
+      i.fas.fa-shapes
+      span Quản lý loại sân
+
+    a(
+      href="/admin/settings"
+      class="sidebar-link"
+    )
+      i.fas.fa-cog
+      span Cài đặt hệ thống
+
+  div.sidebar-footer
+    a(
+      href="/"
+      class="w-full flex items-center justify-center gap-2 border border-white/70 text-white hover:bg-white hover:text-green-700 transition rounded-lg px-3 py-2 text-sm font-medium"
+    )
+      i.fas.fa-home
+      span Về trang chủ

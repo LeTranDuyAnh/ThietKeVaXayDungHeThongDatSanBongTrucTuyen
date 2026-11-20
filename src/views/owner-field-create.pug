@@ -1,0 +1,3672 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content="Thêm cơ sở sân - SportHub")
+    title= title || 'Thêm cơ sở sân - SportHub'
+
+    script(src="https://cdn.tailwindcss.com")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css")
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet")
+
+    style.
+      * { box-sizing: border-box; }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background: #f1f5f9;
+        color: #1e293b;
+        overflow-x: hidden;
+      }
+
+      /* ===== SIDEBAR CỐ ĐỊNH ===== */
+
+      body.owner-body #ownerSidebarWrapper {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        width: 260px !important;
+        min-width: 260px !important;
+        max-width: 260px !important;
+        height: 100vh !important;
+        z-index: 1000 !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        transform: none !important;
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+      }
+
+      body.owner-body #ownerSidebarWrapper .sidebar {
+        position: relative !important;
+        left: auto !important;
+        top: auto !important;
+        bottom: auto !important;
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+        min-height: 100% !important;
+        transform: none !important;
+      }
+
+      /* ===== MAIN ===== */
+
+      body.owner-body .owner-main {
+        position: relative;
+        margin-left: 260px;
+        width: calc(100% - 260px);
+        min-height: 100vh;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .owner-content {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 28px;
+        flex: 1;
+      }
+
+      /* ===== PAGE HEADER ===== */
+
+      .page-title {
+        color: #0f172a;
+        font-size: 26px;
+        line-height: 1.3;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .page-description {
+        margin-top: 6px;
+        color: #64748b;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      /* ===== CARD ===== */
+
+      .form-card {
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        overflow: visible;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+
+      .form-card-header {
+        padding: 18px 24px;
+        border-bottom: 1px solid #f1f5f9;
+        background: #fcfdff;
+      }
+
+      .form-card-body {
+        padding: 24px;
+      }
+
+      /* ===== INPUT ===== */
+
+      .form-input {
+        width: 100%;
+        height: 46px;
+        padding: 0 15px;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        background: #fff;
+        color: #0f172a;
+        font-size: 14px;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+      }
+
+      .form-input:hover {
+        border-color: #94a3b8;
+      }
+
+      .form-input:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
+      }
+
+      select.form-input {
+        appearance: none;
+        padding-right: 40px;
+      }
+
+      .form-textarea {
+        width: 100%;
+        padding: 13px 15px;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        background: #fff;
+        color: #0f172a;
+        font-size: 14px;
+        line-height: 1.6;
+        outline: none;
+        resize: vertical;
+        min-height: 130px;
+        transition: border-color .2s, box-shadow .2s;
+      }
+
+      .form-textarea:hover {
+        border-color: #94a3b8;
+      }
+
+      .form-textarea:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
+      }
+
+      /* ===== TIME PICKER ===== */
+
+      .time-picker {
+        position: relative;
+        width: 100%;
+      }
+
+      .time-picker.is-open {
+        z-index: 120;
+      }
+
+      .time-picker-button {
+        width: 100%;
+        height: 46px;
+        padding: 0 15px;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        background: #fff;
+        color: #0f172a;
+        font-size: 14px;
+        outline: none;
+        transition: border-color .2s, box-shadow .2s, background-color .2s;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        cursor: pointer;
+      }
+
+      .time-picker-button:hover {
+        border-color: #94a3b8;
+        background: #f8fafc;
+      }
+
+      .time-picker-button.is-open {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
+      }
+
+      .time-picker-value {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .time-picker-value i {
+        color: #2563eb;
+      }
+
+      .time-picker-menu {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: calc(100% + 8px);
+        z-index: 100;
+        background: #fff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 12px;
+        box-shadow:
+          0 20px 40px rgba(15, 23, 42, .14),
+          0 4px 12px rgba(15, 23, 42, .06);
+        display: none;
+      }
+
+      .time-picker-menu.is-open {
+        display: block;
+      }
+
+      .time-picker-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 4px 4px 10px;
+      }
+
+      .time-picker-header-title {
+        font-size: 12px;
+        font-weight: 700;
+        color: #64748b;
+      }
+
+      .time-picker-header-value {
+        font-size: 13px;
+        font-weight: 800;
+        color: #2563eb;
+      }
+
+      .time-picker-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        max-height: 300px;
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+
+      .time-option {
+        min-height: 40px;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        background: #fff;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all .15s ease;
+      }
+
+      .time-option:hover {
+        border-color: #93c5fd;
+        background: #eff6ff;
+        color: #1d4ed8;
+      }
+
+      .time-option.selected {
+        border-color: #2563eb;
+        background: #2563eb;
+        color: #fff;
+        box-shadow: 0 3px 8px rgba(37, 99, 235, .22);
+      }
+
+      .time-option.end-of-day {
+        border-color: #7c3aed;
+        color: #6d28d9;
+        background: #f5f3ff;
+      }
+
+      .time-option.end-of-day:hover {
+        border-color: #7c3aed;
+        background: #ede9fe;
+        color: #5b21b6;
+      }
+
+      .time-option.end-of-day.selected {
+        border-color: #7c3aed;
+        background: #7c3aed;
+        color: #fff;
+      }
+
+      .time-picker-hint {
+        margin-top: 9px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        background: #f8fafc;
+        color: #94a3b8;
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 640px) {
+        .time-picker-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          max-height: 260px;
+        }
+      }
+
+      /* ===== UPLOAD ===== */
+
+      .upload-box {
+        transition: border-color .2s, background-color .2s;
+      }
+
+      .upload-box:hover {
+        border-color: #2563eb;
+        background: #eff6ff;
+      }
+
+      .upload-preview-item {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 4 / 3;
+        border-radius: 12px;
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+      }
+
+      .upload-preview-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .upload-preview-remove {
+        position: absolute;
+        top: 7px;
+        right: 7px;
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(15, 23, 42, .72);
+        color: #fff;
+        cursor: pointer;
+        transition: .2s ease;
+      }
+
+      .upload-preview-remove:hover {
+        background: #dc2626;
+      }
+
+      /* ===== SÂN CON ===== */
+
+      .sub-field-card {
+        transition: border-color .2s ease, box-shadow .2s ease;
+      }
+
+      .sub-field-card:hover {
+        border-color: #cbd5e1;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, .06);
+      }
+
+      /* ===== SWITCH ===== */
+
+      .switch-track {
+        transition: background-color .2s;
+      }
+
+      .switch-thumb {
+        transition: transform .2s;
+      }
+
+      /* ===== ACTION BAR ===== */
+
+      .action-bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 50;
+        background: rgba(255, 255, 255, .92);
+        backdrop-filter: blur(8px);
+        border-top: 1px solid #e2e8f0;
+      }
+
+      /* ===== RESPONSIVE ===== */
+
+      @media (max-width: 1024px) {
+        body.owner-body #ownerSidebarWrapper {
+          width: 220px !important;
+          min-width: 220px !important;
+          max-width: 220px !important;
+        }
+
+        body.owner-body .owner-main {
+          margin-left: 220px;
+          width: calc(100% - 220px);
+        }
+
+        .owner-content {
+          padding: 22px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        body.owner-body #ownerSidebarWrapper {
+          display: none !important;
+        }
+
+        body.owner-body .owner-main {
+          margin-left: 0;
+          width: 100%;
+        }
+
+        .owner-content {
+          padding: 16px;
+        }
+
+        .form-card-header,
+        .form-card-body {
+          padding: 18px;
+        }
+
+        .page-title {
+          font-size: 22px;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .owner-content {
+          padding: 12px;
+        }
+
+        .form-card {
+          border-radius: 14px;
+        }
+      }
+
+  body.owner-body.text-slate-800
+
+    //- Sidebar
+    div#ownerSidebarWrapper(class="bg-white border-r border-slate-200 shadow-sm")
+      include owner-sidebar.pug
+
+    //- Vùng nội dung chính
+    div.owner-main
+      include owner-header.pug
+
+      main.owner-content
+
+        //- Breadcrumb + tiêu đề
+        div(class="mb-6")
+          nav(class="flex items-center gap-2 text-xs text-slate-500 mb-3")
+            a(href="/owner-fields" class="hover:text-blue-600 transition") Cơ sở sân
+            i(class="fa-solid fa-chevron-right text-[10px]")
+            span(class="text-slate-700 font-medium") Thêm mới
+
+          div(class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3")
+            div
+              h1.page-title Thêm cơ sở sân
+              p.page-description Tạo cơ sở, cấu hình thông tin và danh sách sân con.
+
+        form#createFieldForm(
+          method="POST"
+          action="/api/owner-fields"
+          enctype="multipart/form-data"
+          novalidate
+        )
+
+          div(class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start")
+
+            //- ============ CỘT TRÁI ============
+            div(class="xl:col-span-2 space-y-6")
+
+              //- Thông tin cơ sở
+              section.form-card
+                div.form-card-header
+                  div(class="flex items-center gap-3")
+                    div(class="w-10 h-10 shrink-0 rounded-xl bg-blue-50 flex items-center justify-center")
+                      i(class="fa-solid fa-building text-blue-600")
+                    div(class="min-w-0")
+                      h2(class="text-base font-bold text-slate-900") Thông tin cơ sở
+                      p(class="text-sm text-slate-500 mt-0.5") Thông tin chung của cơ sở sân
+
+                div.form-card-body
+                  div(class="grid grid-cols-1 md:grid-cols-2 gap-5")
+
+                    div(class="md:col-span-2")
+                      label(for="name" class="block text-sm font-semibold text-slate-700 mb-2")
+                        | Tên cơ sở sân
+                        span(class="text-red-500 ml-1") *
+                      input#name.form-input(
+                        type="text"
+                        name="name"
+                        placeholder="Ví dụ: Cụm sân bóng Thanh Xuân"
+                        autocomplete="off"
+                        required
+                      )
+                      p(class="text-xs text-slate-400 mt-2") Tên hiển thị của cơ sở trên hệ thống.
+
+                    div
+                      label(for="categoryId" class="block text-sm font-semibold text-slate-700 mb-2")
+                        | Danh mục
+                        span(class="text-red-500 ml-1") *
+                      div.relative
+                        select#categoryId.form-input(name="categoryId" required)
+                          option(value="") Đang tải danh mục...
+                        i(class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none")
+                      p(class="text-xs text-slate-400 mt-2") Danh mục quyết định các loại sân có thể sử dụng.
+
+                    div
+                      label(for="areaId" class="block text-sm font-semibold text-slate-700 mb-2")
+                        | Khu vực
+                        span(class="text-red-500 ml-1") *
+                      div.relative
+                        select#areaId.form-input(name="areaId" required)
+                          option(value="") Đang tải khu vực...
+                        i(class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none")
+                      p(class="text-xs text-slate-400 mt-2") Chọn thành phố/khu vực mà cơ sở đang hoạt động.
+
+                    div(class="md:col-span-2")
+                      label(for="location" class="block text-sm font-semibold text-slate-700 mb-2")
+                        | Địa chỉ
+                        span(class="text-red-500 ml-1") *
+                      div.relative
+                        i(class="fa-solid fa-location-dot absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none")
+                        input#location.form-input(
+                          type="text"
+                          name="location"
+                          placeholder="Ví dụ: 123 Nguyễn Trãi, Thanh Xuân, Hà Nội"
+                          autocomplete="street-address"
+                          required
+                          style="padding-left: 42px"
+                        )
+
+                    div(class="md:col-span-2")
+                      label(for="description" class="block text-sm font-semibold text-slate-700 mb-2") Mô tả
+                      textarea#description.form-textarea(
+                        name="description"
+                        rows="4"
+                        placeholder="Nhập mô tả về cơ sở sân, tiện ích, quy định..."
+                      )
+
+              //- Sân con
+              section.form-card
+                div.form-card-header
+                  div(class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3")
+                    div(class="flex items-center gap-3")
+                      div(class="w-10 h-10 shrink-0 rounded-xl bg-purple-50 flex items-center justify-center")
+                        i(class="fa-solid fa-futbol text-purple-600")
+                      div
+                        h2(class="text-base font-bold text-slate-900") Danh sách sân con
+                        p(class="text-sm text-slate-500 mt-0.5") Mỗi sân con có tên và loại sân riêng
+
+                    button#addSubFieldBtn(
+                      type="button"
+                      class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 active:scale-[.98] transition font-semibold text-sm shadow-sm"
+                    )
+                      i.fa-solid.fa-plus
+                      | Thêm sân con
+
+                div.form-card-body
+
+                  div#subFieldsEmpty(class="border-2 border-dashed border-slate-200 rounded-2xl p-10 text-center bg-slate-50/50")
+                    div(class="w-16 h-16 mx-auto rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center justify-center mb-4")
+                      i(class="fa-solid fa-futbol text-2xl text-slate-300")
+                    h3(class="font-bold text-slate-700") Chưa có sân con
+                    p(class="text-sm text-slate-400 mt-1 max-w-md mx-auto leading-6")
+                      | Chọn danh mục trước, sau đó thêm các sân con thuộc cơ sở này.
+                    button#addFirstSubField(
+                      type="button"
+                      class="mt-5 inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-300 rounded-xl text-slate-700 hover:bg-slate-50 transition font-semibold text-sm"
+                    )
+                      i.fa-solid.fa-plus
+                      | Thêm sân đầu tiên
+
+                  div#subFieldsList(class="hidden space-y-4")
+
+                  input#subFieldsInput(type="hidden" name="subFields" value="[]")
+
+              //- Giá & thời gian
+              section.form-card
+                div.form-card-header
+                  div(class="flex items-center gap-3")
+                    div(class="w-10 h-10 shrink-0 rounded-xl bg-amber-50 flex items-center justify-center")
+                      i(class="fa-solid fa-money-bill-wave text-amber-600")
+                    div
+                      h2(class="text-base font-bold text-slate-900") Giá và thời gian hoạt động
+                      p(class="text-sm text-slate-500 mt-0.5") Thiết lập mức giá mặc định và khung giờ hoạt động
+
+                div.form-card-body
+                  div(class="grid grid-cols-1 sm:grid-cols-2 gap-5")
+
+                    div
+                      label(for="priceMorning" class="block text-sm font-semibold text-slate-700 mb-2")
+                        i(class="fa-regular fa-sun text-amber-500 mr-1.5")
+                        | Giá buổi sáng
+                      div.relative
+                        input#priceMorning.form-input(
+                          type="number"
+                          name="priceMorning"
+                          min="0"
+                          step="1000"
+                          value="0"
+                          placeholder="150000"
+                          style="padding-right: 64px"
+                        )
+                        span(class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 pointer-events-none") VNĐ
+
+                    div
+                      label(for="priceEvening" class="block text-sm font-semibold text-slate-700 mb-2")
+                        i(class="fa-regular fa-moon text-indigo-500 mr-1.5")
+                        | Giá buổi tối
+                      div.relative
+                        input#priceEvening.form-input(
+                          type="number"
+                          name="priceEvening"
+                          min="0"
+                          step="1000"
+                          value="0"
+                          placeholder="250000"
+                          style="padding-right: 64px"
+                        )
+                        span(class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 pointer-events-none") VNĐ
+
+                    //- GIỜ MỞ
+                    div
+                      label(
+                        for="openingTimeButton"
+                        class="block text-sm font-semibold text-slate-700 mb-2"
+                      )
+                        | Giờ mở cửa
+
+                      div.time-picker(data-time-picker="opening")
+                        button#openingTimeButton.time-picker-button(
+                          type="button"
+                          aria-haspopup="listbox"
+                          aria-expanded="false"
+                        )
+                          span.time-picker-value
+                            i.fa-regular.fa-clock
+                            span#openingTimeDisplay 06:00
+
+                          i(class="fa-solid fa-chevron-down text-xs text-slate-400")
+
+                        input#openingTime(
+                          type="hidden"
+                          name="openingTime"
+                          value="06:00"
+                          required
+                        )
+
+                        div#openingTimeMenu.time-picker-menu(
+                          role="listbox"
+                          aria-label="Chọn giờ mở cửa"
+                        )
+                          div.time-picker-header
+                            span.time-picker-header-title Giờ mở cửa
+                            span#openingTimeHeaderValue.time-picker-header-value 06:00
+
+                          div#openingTimeGrid.time-picker-grid
+
+                          div.time-picker-hint
+                            | Giờ mở cửa có thể từ
+                            strong(class="text-slate-600") 00:00
+                            |  đến
+                            strong(class="text-slate-600") 23:30
+                            | . Chỉ chọn theo mốc 30 phút.
+
+                    //- GIỜ ĐÓNG
+                    div
+                      label(
+                        for="closingTimeButton"
+                        class="block text-sm font-semibold text-slate-700 mb-2"
+                      )
+                        | Giờ đóng cửa
+
+                      div.time-picker(data-time-picker="closing")
+                        button#closingTimeButton.time-picker-button(
+                          type="button"
+                          aria-haspopup="listbox"
+                          aria-expanded="false"
+                        )
+                          span.time-picker-value
+                            i.fa-regular.fa-clock
+                            span#closingTimeDisplay 23:00
+
+                          i(class="fa-solid fa-chevron-down text-xs text-slate-400")
+
+                        input#closingTime(
+                          type="hidden"
+                          name="closingTime"
+                          value="23:00"
+                          required
+                        )
+
+                        div#closingTimeMenu.time-picker-menu(
+                          role="listbox"
+                          aria-label="Chọn giờ đóng cửa"
+                        )
+                          div.time-picker-header
+                            span.time-picker-header-title Giờ đóng cửa
+                            span#closingTimeHeaderValue.time-picker-header-value 23:00
+
+                          div#closingTimeGrid.time-picker-grid
+
+                          div.time-picker-hint
+                            | Giờ đóng cửa có thể từ
+                            strong(class="text-slate-600") 00:30
+                            |  đến
+                            strong(class="text-violet-600") 24:00
+                            | . 
+                            strong(class="text-violet-600") 24:00
+                            | là mốc kết thúc ngày, không phải giờ bắt đầu.
+
+            //- ============ CỘT PHẢI ============
+            div(class="space-y-6")
+
+              //- Trạng thái
+              section.form-card
+                div.form-card-header
+                  div(class="flex items-center gap-3")
+                    div(class="w-10 h-10 shrink-0 rounded-xl bg-slate-100 flex items-center justify-center")
+                      i(class="fa-solid fa-toggle-on text-slate-600")
+                    div
+                      h2(class="text-base font-bold text-slate-900") Trạng thái cơ sở
+                      p(class="text-sm text-slate-500 mt-0.5") Có thể hoạt động ngay sau khi tạo
+
+                div.form-card-body
+                  label(class="flex items-center justify-between gap-4 p-4 rounded-2xl border border-slate-200 bg-slate-50 cursor-pointer")
+                    div
+                      p(class="text-sm font-semibold text-slate-800") Hoạt động
+                      p(class="text-xs text-slate-500 mt-1") Cho phép hiển thị và nhận đặt sân
+                    div(class="relative inline-flex items-center shrink-0")
+                      input#statusToggle(
+                        type="checkbox"
+                        checked
+                        class="sr-only peer"
+                      )
+                      div(class="switch-track w-11 h-6 bg-slate-300 rounded-full peer-checked:bg-blue-600 peer-focus-visible:ring-4 peer-focus-visible:ring-blue-100")
+                      div(class="switch-thumb absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow peer-checked:translate-x-5")
+                      input#status(
+                        type="hidden"
+                        name="status"
+                        value="active"
+                      )
+
+              //- Hình ảnh
+              section.form-card
+                div.form-card-header
+                  div(class="flex items-center gap-3")
+                    div(class="w-10 h-10 shrink-0 rounded-xl bg-purple-50 flex items-center justify-center")
+                      i(class="fa-solid fa-images text-purple-600")
+                    div
+                      h2(class="text-base font-bold text-slate-900") Hình ảnh
+                      p(class="text-sm text-slate-500 mt-0.5") Ảnh đại diện và ảnh phụ
+
+                div.form-card-body
+
+                  div(class="mb-7")
+                    p(class="text-sm font-semibold text-slate-700 mb-3") Ảnh đại diện
+
+                    input#image.hidden(
+                      type="file"
+                      name="image"
+                      accept="image/jpeg,image/png,image/webp,image/jpg"
+                    )
+
+                    label(
+                      for="image"
+                      class="upload-box block border-2 border-dashed border-slate-300 rounded-2xl p-3 cursor-pointer bg-slate-50"
+                    )
+                      div#mainImagePreview(
+                        class="aspect-video rounded-xl bg-white border border-slate-100 flex flex-col items-center justify-center overflow-hidden"
+                      )
+                        div(class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center mb-3")
+                          i(class="fa-solid fa-cloud-arrow-up text-xl text-slate-300")
+                        span(class="text-sm font-semibold text-slate-500") Chọn ảnh đại diện
+                        span(class="text-xs text-slate-400 mt-1") PNG, JPG, WEBP
+
+                  div
+                    div(class="flex items-center justify-between mb-3")
+                      p(class="text-sm font-semibold text-slate-700") Ảnh phụ
+                      span#subImageCount(class="text-xs font-semibold text-slate-400") 0 ảnh
+
+                    input#subImages.hidden(
+                      type="file"
+                      name="subImages"
+                      accept="image/jpeg,image/png,image/webp,image/jpg"
+                      multiple
+                    )
+
+                    label(
+                      for="subImages"
+                      class="upload-box block border-2 border-dashed border-slate-300 rounded-2xl p-3 cursor-pointer bg-slate-50"
+                    )
+                      div#subImagesPreview(
+                        class="min-h-[200px] rounded-xl bg-white border border-slate-100 p-3"
+                      )
+                        div(class="min-h-[190px] flex flex-col items-center justify-center")
+                          div(class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center mb-3")
+                            i(class="fa-solid fa-images text-xl text-slate-300")
+                          span(class="text-sm font-semibold text-slate-500") Chọn nhiều ảnh
+                          span(class="text-xs text-slate-400 mt-1 text-center")
+                            | Có thể chọn nhiều ảnh cùng lúc hoặc chọn bổ sung nhiều lần.
+
+          //- Thanh hành động cố định
+          div(class="action-bar -mx-3 sm:-mx-0 mt-6 rounded-none sm:rounded-2xl sm:border")
+            div(class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center sm:justify-between gap-3 p-4")
+              div(class="hidden sm:flex items-center gap-2 text-xs text-slate-400")
+                i.fa-solid.fa-circle-info
+                | Kiểm tra đầy đủ thông tin trước khi tạo.
+
+              div(class="flex flex-col-reverse sm:flex-row gap-3 sm:justify-end")
+                a(
+                  href="/owner-fields"
+                  class="w-full sm:w-auto px-6 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold text-center transition"
+                ) Hủy
+
+                button#submitBtn(
+                  type="submit"
+                  class="w-full sm:w-auto px-7 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold transition flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
+                )
+                  i#submitIcon.fa-solid.fa-plus
+                  span#submitText Tạo cơ sở sân
+
+      include owner-footer.pug
+
+    script.
+      (() => {
+        'use strict';
+
+        // =====================================================
+        // ELEMENTS
+        // =====================================================
+
+        const form = document.getElementById('createFieldForm');
+
+        const nameInput =
+          document.getElementById('name');
+
+        const categorySelect =
+          document.getElementById('categoryId');
+
+        const areaSelect =
+          document.getElementById('areaId');
+
+        const locationInput =
+          document.getElementById('location');
+
+        const descriptionInput =
+          document.getElementById('description');
+
+        const priceMorningInput =
+          document.getElementById('priceMorning');
+
+        const priceEveningInput =
+          document.getElementById('priceEvening');
+
+        const openingTimeInput =
+          document.getElementById('openingTime');
+
+        const closingTimeInput =
+          document.getElementById('closingTime');
+
+        const openingTimeButton =
+          document.getElementById('openingTimeButton');
+
+        const closingTimeButton =
+          document.getElementById('closingTimeButton');
+
+        const openingTimeDisplay =
+          document.getElementById('openingTimeDisplay');
+
+        const closingTimeDisplay =
+          document.getElementById('closingTimeDisplay');
+
+        const openingTimeHeaderValue =
+          document.getElementById('openingTimeHeaderValue');
+
+        const closingTimeHeaderValue =
+          document.getElementById('closingTimeHeaderValue');
+
+        const openingTimeMenu =
+          document.getElementById('openingTimeMenu');
+
+        const closingTimeMenu =
+          document.getElementById('closingTimeMenu');
+
+        const openingTimeGrid =
+          document.getElementById('openingTimeGrid');
+
+        const closingTimeGrid =
+          document.getElementById('closingTimeGrid');
+
+        const statusToggle =
+          document.getElementById('statusToggle');
+
+        const statusInput =
+          document.getElementById('status');
+
+        const addSubFieldBtn =
+          document.getElementById('addSubFieldBtn');
+
+        const addFirstSubField =
+          document.getElementById('addFirstSubField');
+
+        const subFieldsList =
+          document.getElementById('subFieldsList');
+
+        const subFieldsEmpty =
+          document.getElementById('subFieldsEmpty');
+
+        const subFieldsInput =
+          document.getElementById('subFieldsInput');
+
+        const submitBtn =
+          document.getElementById('submitBtn');
+
+        const submitText =
+          document.getElementById('submitText');
+
+        const submitIcon =
+          document.getElementById('submitIcon');
+
+        const mainImageInput =
+          document.getElementById('image');
+
+        const subImagesInput =
+          document.getElementById('subImages');
+
+        const mainImagePreview =
+          document.getElementById('mainImagePreview');
+
+        const subImagesPreview =
+          document.getElementById('subImagesPreview');
+
+        const subImageCount =
+          document.getElementById('subImageCount');
+
+
+        // =====================================================
+        // DATA
+        // =====================================================
+
+        let categories = [];
+
+        let areas = [];
+
+        let typeYards = [];
+
+        let subFields = [];
+
+        let nextSubFieldNumber = 1;
+
+        let selectedSubImageFiles = [];
+
+
+        // =====================================================
+        // TIME HELPER
+        // =====================================================
+
+        function timeToMinutes(
+          time,
+          allow24 = true
+        ) {
+
+          const value =
+            String(time || '').trim();
+
+
+          if (
+            allow24 &&
+            value === '24:00'
+          ) {
+
+            return 24 * 60;
+          }
+
+
+          const match =
+            /^([01]\d|2[0-3]):([0-5]\d)$/
+              .exec(value);
+
+
+          if (!match) {
+            return null;
+          }
+
+
+          return (
+            Number(match[1]) * 60 +
+            Number(match[2])
+          );
+        }
+
+
+        function minutesToTime(
+          minutes
+        ) {
+
+          if (
+            minutes === 24 * 60
+          ) {
+
+            return '24:00';
+          }
+
+
+          const hour =
+            Math.floor(
+              minutes / 60
+            );
+
+          const minute =
+            minutes % 60;
+
+
+          return (
+            `${String(hour).padStart(2, '0')}:` +
+            `${String(minute).padStart(2, '0')}`
+          );
+        }
+
+
+        // =====================================================
+        // BUILD TIME OPTIONS
+        // =====================================================
+
+        function buildTimeOptions(
+          grid,
+          input,
+          display,
+          headerValue,
+          mode
+        ) {
+
+          if (!grid) {
+            return;
+          }
+
+
+          grid.innerHTML = '';
+
+
+          /*
+           * opening:
+           * 00:00 -> 23:30
+           *
+           * closing:
+           * 00:30 -> 24:00
+           */
+
+          const start =
+            mode === 'opening'
+              ? 0
+              : 30;
+
+          const end =
+            24 * 60;
+
+
+          for (
+            let minutes = start;
+            minutes <= end;
+            minutes += 30
+          ) {
+
+            /*
+             * 24:00 không được phép
+             * làm giờ mở cửa.
+             */
+
+            if (
+              mode === 'opening' &&
+              minutes === 24 * 60
+            ) {
+              continue;
+            }
+
+
+            const time =
+              minutesToTime(minutes);
+
+
+            const button =
+              document.createElement('button');
+
+
+            button.type =
+              'button';
+
+
+            button.className =
+              'time-option';
+
+
+            if (
+              mode === 'closing' &&
+              time === '24:00'
+            ) {
+
+              button.classList.add(
+                'end-of-day'
+              );
+
+            }
+
+
+            if (
+              String(input.value) ===
+              String(time)
+            ) {
+
+              button.classList.add(
+                'selected'
+              );
+
+            }
+
+
+            button.textContent =
+              time;
+
+
+            button.dataset.time =
+              time;
+
+
+            button.setAttribute(
+              'role',
+              'option'
+            );
+
+
+            button.setAttribute(
+              'aria-selected',
+              String(
+                input.value === time
+              )
+            );
+
+
+            button.addEventListener(
+              'click',
+              event => {
+
+                event.preventDefault();
+
+                event.stopPropagation();
+
+
+                selectTime(
+                  input,
+                  display,
+                  headerValue,
+                  grid,
+                  time
+                );
+
+
+                closeTimePickers();
+
+              }
+            );
+
+
+            grid.appendChild(
+              button
+            );
+          }
+        }
+
+
+        // =====================================================
+        // SELECT TIME
+        // =====================================================
+
+        function selectTime(
+          input,
+          display,
+          headerValue,
+          grid,
+          time
+        ) {
+
+          input.value =
+            time;
+
+          display.textContent =
+            time;
+
+          headerValue.textContent =
+            time;
+
+
+          grid
+            .querySelectorAll('.time-option')
+            .forEach(
+              option => {
+
+                const selected =
+                  option.dataset.time ===
+                  time;
+
+
+                option.classList.toggle(
+                  'selected',
+                  selected
+                );
+
+
+                option.setAttribute(
+                  'aria-selected',
+                  String(selected)
+                );
+
+              }
+            );
+        }
+
+
+        // =====================================================
+        // OPEN TIME PICKER
+        // =====================================================
+
+        function openTimePicker(
+          button,
+          menu
+        ) {
+
+          closeTimePickers();
+
+
+          button.classList.add(
+            'is-open'
+          );
+
+          button.closest('.time-picker')?.classList.add('is-open');
+
+          menu.classList.add(
+            'is-open'
+          );
+
+          button.setAttribute(
+            'aria-expanded',
+            'true'
+          );
+        }
+
+
+        // =====================================================
+        // CLOSE TIME PICKERS
+        // =====================================================
+
+        function closeTimePickers() {
+
+          [
+            {
+              button: openingTimeButton,
+              menu: openingTimeMenu
+            },
+            {
+              button: closingTimeButton,
+              menu: closingTimeMenu
+            }
+          ].forEach(
+            item => {
+
+              item.button.classList.remove(
+                'is-open'
+              );
+
+              item.button.closest('.time-picker')?.classList.remove('is-open');
+
+              item.menu.classList.remove(
+                'is-open'
+              );
+
+              item.button.setAttribute(
+                'aria-expanded',
+                'false'
+              );
+
+            }
+          );
+        }
+
+
+        // =====================================================
+        // INIT TIME PICKERS
+        // =====================================================
+
+        function initTimePickers() {
+
+          buildTimeOptions(
+            openingTimeGrid,
+            openingTimeInput,
+            openingTimeDisplay,
+            openingTimeHeaderValue,
+            'opening'
+          );
+
+
+          buildTimeOptions(
+            closingTimeGrid,
+            closingTimeInput,
+            closingTimeDisplay,
+            closingTimeHeaderValue,
+            'closing'
+          );
+
+
+          openingTimeButton.addEventListener(
+            'click',
+            event => {
+
+              event.preventDefault();
+
+              event.stopPropagation();
+
+
+              const isOpen =
+                openingTimeMenu.classList.contains(
+                  'is-open'
+                );
+
+
+              if (isOpen) {
+
+                closeTimePickers();
+
+              } else {
+
+                openTimePicker(
+                  openingTimeButton,
+                  openingTimeMenu
+                );
+
+              }
+            }
+          );
+
+
+          closingTimeButton.addEventListener(
+            'click',
+            event => {
+
+              event.preventDefault();
+
+              event.stopPropagation();
+
+
+              const isOpen =
+                closingTimeMenu.classList.contains(
+                  'is-open'
+                );
+
+
+              if (isOpen) {
+
+                closeTimePickers();
+
+              } else {
+
+                openTimePicker(
+                  closingTimeButton,
+                  closingTimeMenu
+                );
+
+              }
+            }
+          );
+
+
+          openingTimeMenu.addEventListener(
+            'click',
+            event => {
+
+              event.stopPropagation();
+
+            }
+          );
+
+
+          closingTimeMenu.addEventListener(
+            'click',
+            event => {
+
+              event.stopPropagation();
+
+            }
+          );
+        }
+
+
+        // =====================================================
+        // OUTSIDE CLICK / ESCAPE
+        // =====================================================
+
+        document.addEventListener(
+          'click',
+          () => {
+
+            closeTimePickers();
+
+          }
+        );
+
+
+        document.addEventListener(
+          'keydown',
+          event => {
+
+            if (
+              event.key === 'Escape'
+            ) {
+
+              closeTimePickers();
+
+            }
+
+          }
+        );
+
+
+        // =====================================================
+        // GET ID
+        // =====================================================
+
+        function getId(item) {
+
+          if (!item) {
+            return '';
+          }
+
+
+          return String(
+            item._id ??
+            item.id ??
+            ''
+          ).trim();
+        }
+
+
+        // =====================================================
+        // GET ARRAY
+        // =====================================================
+
+        function getArrayFromResponse(
+          result
+        ) {
+
+          if (
+            Array.isArray(result)
+          ) {
+
+            return result;
+          }
+
+
+          if (
+            !result ||
+            typeof result !== 'object'
+          ) {
+
+            return [];
+          }
+
+
+          if (
+            Array.isArray(result.data)
+          ) {
+
+            return result.data;
+          }
+
+
+          if (
+            Array.isArray(result.items)
+          ) {
+
+            return result.items;
+          }
+
+
+          if (
+            Array.isArray(result.categories)
+          ) {
+
+            return result.categories;
+          }
+
+
+          if (
+            Array.isArray(result.areas)
+          ) {
+
+            return result.areas;
+          }
+
+
+          if (
+            Array.isArray(result.typeYards)
+          ) {
+
+            return result.typeYards;
+          }
+
+
+          return [];
+        }
+
+
+        // =====================================================
+        // FETCH JSON
+        // =====================================================
+
+        async function fetchJson(
+          url,
+          options = {}
+        ) {
+
+          const response =
+            await fetch(
+              url,
+              {
+                credentials: 'include',
+                ...options,
+                headers: {
+                  Accept: 'application/json',
+                  ...(options.headers || {})
+                }
+              }
+            );
+
+
+          let result = null;
+
+
+          try {
+
+            result =
+              await response.json();
+
+          } catch (error) {
+
+            result = null;
+
+          }
+
+
+          if (!response.ok) {
+
+            throw new Error(
+              result?.message ||
+              `HTTP ${response.status}`
+            );
+
+          }
+
+
+          if (
+            result &&
+            result.success === false
+          ) {
+
+            throw new Error(
+              result.message ||
+              'Thao tác không thành công.'
+            );
+
+          }
+
+
+          return result;
+        }
+
+
+        // =====================================================
+        // ERROR
+        // =====================================================
+
+        function showError(
+          message
+        ) {
+
+          alert(
+            message ||
+            'Có lỗi xảy ra.'
+          );
+        }
+
+
+        // =====================================================
+        // LOAD CATEGORIES
+        // =====================================================
+
+        async function loadCategories() {
+
+          categorySelect.innerHTML = `
+            <option value="">
+              Đang tải danh mục...
+            </option>
+          `;
+
+
+          try {
+
+            const result =
+              await fetchJson(
+                '/api/owner/categories'
+              );
+
+
+            categories =
+              getArrayFromResponse(
+                result
+              );
+
+
+            categorySelect.innerHTML = `
+              <option value="">
+                Chọn danh mục
+              </option>
+            `;
+
+
+            if (
+              categories.length === 0
+            ) {
+
+              categorySelect.innerHTML = `
+                <option value="">
+                  Chưa có danh mục
+                </option>
+              `;
+
+              return;
+            }
+
+
+            categories.forEach(
+              category => {
+
+                const id =
+                  getId(category);
+
+
+                if (!id) {
+                  return;
+                }
+
+
+                const option =
+                  document.createElement(
+                    'option'
+                  );
+
+
+                option.value =
+                  id;
+
+
+                option.textContent =
+                  category.name ||
+                  category.ten ||
+                  category.categoryName ||
+                  'Không có tên';
+
+
+                categorySelect.appendChild(
+                  option
+                );
+
+              }
+            );
+
+          } catch (error) {
+
+            console.error(
+              'LOAD CATEGORIES ERROR:',
+              error
+            );
+
+
+            categorySelect.innerHTML = `
+              <option value="">
+                Không thể tải danh mục
+              </option>
+            `;
+
+
+            showError(
+              error.message ||
+              'Không thể tải danh mục.'
+            );
+          }
+        }
+
+
+        // =====================================================
+        // LOAD AREAS
+        // =====================================================
+
+        async function loadAreas() {
+
+          areaSelect.innerHTML = `
+            <option value="">
+              Đang tải khu vực...
+            </option>
+          `;
+
+
+          try {
+
+            const result =
+              await fetchJson(
+                '/api/owner/areas'
+              );
+
+
+            areas =
+              getArrayFromResponse(
+                result
+              );
+
+
+            areaSelect.innerHTML = `
+              <option value="">
+                Chọn thành phố
+              </option>
+            `;
+
+
+            if (
+              areas.length === 0
+            ) {
+
+              areaSelect.innerHTML = `
+                <option value="">
+                  Chưa có thành phố
+                </option>
+              `;
+
+              return;
+            }
+
+
+            areas.forEach(
+              area => {
+
+                const id =
+                  String(
+                    area._id ??
+                    area.id ??
+                    ''
+                  ).trim();
+
+
+                const city =
+                  String(
+                    area.city ??
+                    ''
+                  ).trim();
+
+
+                if (
+                  !id ||
+                  !city
+                ) {
+
+                  return;
+                }
+
+
+                const option =
+                  document.createElement(
+                    'option'
+                  );
+
+
+                option.value =
+                  id;
+
+
+                option.textContent =
+                  city;
+
+
+                areaSelect.appendChild(
+                  option
+                );
+
+              }
+            );
+
+          } catch (error) {
+
+            console.error(
+              'LOAD AREAS ERROR:',
+              error
+            );
+
+
+            areaSelect.innerHTML = `
+              <option value="">
+                Không thể tải khu vực
+              </option>
+            `;
+
+
+            showError(
+              error.message ||
+              'Không thể tải danh sách khu vực.'
+            );
+          }
+        }
+
+
+        // =====================================================
+        // LOAD TYPE YARDS
+        // =====================================================
+
+        async function loadTypeYards() {
+
+          const categoryId =
+            String(
+              categorySelect.value ||
+              ''
+            ).trim();
+
+
+          typeYards = [];
+
+
+          refreshAllTypeYardSelects();
+
+
+          if (!categoryId) {
+            return;
+          }
+
+
+          try {
+
+            const result =
+              await fetchJson(
+                `/api/owner/type-yards?categoryId=${encodeURIComponent(categoryId)}`
+              );
+
+
+            typeYards =
+              getArrayFromResponse(
+                result
+              );
+
+
+            refreshAllTypeYardSelects();
+
+          } catch (error) {
+
+            console.error(
+              'LOAD TYPE YARDS ERROR:',
+              error
+            );
+
+
+            typeYards = [];
+
+
+            refreshAllTypeYardSelects();
+
+
+            showError(
+              error.message ||
+              'Không thể tải loại sân.'
+            );
+          }
+        }
+
+
+        // =====================================================
+        // ESCAPE HTML
+        // =====================================================
+
+        function escapeHtml(
+          value
+        ) {
+
+          return String(
+            value ?? ''
+          )
+            .replace(
+              /&/g,
+              '&amp;'
+            )
+            .replace(
+              /</g,
+              '&lt;'
+            )
+            .replace(
+              />/g,
+              '&gt;'
+            )
+            .replace(
+              /"/g,
+              '&quot;'
+            )
+            .replace(
+              /'/g,
+              '&#039;'
+            );
+        }
+
+
+        // =====================================================
+        // TYPE YARD OPTIONS
+        // =====================================================
+
+        function buildTypeYardOptions(
+          selectedId = ''
+        ) {
+
+          if (
+            !categorySelect.value
+          ) {
+
+            return `
+              <option value="">
+                Hãy chọn danh mục trước
+              </option>
+            `;
+          }
+
+
+          if (
+            typeYards.length === 0
+          ) {
+
+            return `
+              <option value="">
+                Danh mục này chưa có loại sân
+              </option>
+            `;
+          }
+
+
+          let html = `
+            <option value="">
+              Chọn loại sân
+            </option>
+          `;
+
+
+          typeYards.forEach(
+            typeYard => {
+
+              const id =
+                getId(typeYard);
+
+
+              if (!id) {
+                return;
+              }
+
+
+              const name =
+                typeYard.name ||
+                typeYard.ten ||
+                typeYard.typeName ||
+                'Không có tên';
+
+
+              const selected =
+                String(id) ===
+                String(selectedId)
+                  ? 'selected'
+                  : '';
+
+
+              html += `
+                <option
+                  value="${escapeHtml(id)}"
+                  ${selected}
+                >
+                  ${escapeHtml(name)}
+                </option>
+              `;
+            }
+          );
+
+
+          return html;
+        }
+
+
+        // =====================================================
+        // CATEGORY NAME
+        // =====================================================
+
+        function getSelectedCategoryName() {
+
+          const selected =
+            categorySelect.options[
+              categorySelect.selectedIndex
+            ];
+
+
+          if (
+            !selected ||
+            !categorySelect.value
+          ) {
+
+            return 'chưa chọn';
+          }
+
+
+          return selected.textContent.trim();
+        }
+
+
+        // =====================================================
+        // ADD SUB FIELD
+        // =====================================================
+
+        function addSubField() {
+
+          const number =
+            nextSubFieldNumber++;
+
+
+          subFields.push({
+
+            name:
+              `Sân ${number}`,
+
+            typeYardId:
+              '',
+
+            status:
+              'active'
+
+          });
+
+
+          renderSubFields();
+
+
+          setTimeout(
+            () => {
+
+              const cards =
+                subFieldsList.querySelectorAll(
+                  '[data-sub-field-index]'
+                );
+
+
+              const lastCard =
+                cards[
+                  cards.length - 1
+                ];
+
+
+              if (lastCard) {
+
+                lastCard.scrollIntoView({
+                  behavior: 'smooth',
+                  block: 'center'
+                });
+
+              }
+
+            },
+            50
+          );
+        }
+
+
+        // =====================================================
+        // REMOVE SUB FIELD
+        // =====================================================
+
+        function removeSubField(
+          index
+        ) {
+
+          if (
+            index < 0 ||
+            index >= subFields.length
+          ) {
+
+            return;
+          }
+
+
+          subFields.splice(
+            index,
+            1
+          );
+
+
+          renderSubFields();
+        }
+
+
+        // =====================================================
+        // UPDATE SUB FIELD
+        // =====================================================
+
+        function updateSubField(
+          index,
+          field,
+          value
+        ) {
+
+          if (
+            !subFields[index]
+          ) {
+
+            return;
+          }
+
+
+          subFields[index][field] =
+            value;
+
+
+          syncSubFieldsInput();
+        }
+
+
+        // =====================================================
+        // RENDER SUB FIELDS
+        // =====================================================
+
+        function renderSubFields() {
+
+          if (
+            subFields.length === 0
+          ) {
+
+            subFieldsList.classList.add(
+              'hidden'
+            );
+
+
+            subFieldsEmpty.classList.remove(
+              'hidden'
+            );
+
+
+            syncSubFieldsInput();
+
+
+            return;
+          }
+
+
+          subFieldsEmpty.classList.add(
+            'hidden'
+          );
+
+
+          subFieldsList.classList.remove(
+            'hidden'
+          );
+
+
+          subFieldsList.innerHTML =
+            subFields.map(
+              (
+                subField,
+                index
+              ) => {
+
+                const typeOptions =
+                  buildTypeYardOptions(
+                    subField.typeYardId
+                  );
+
+
+                return `
+                  <div
+                    class="sub-field-card border border-slate-200 rounded-2xl bg-white overflow-hidden"
+                    data-sub-field-index="${index}"
+                  >
+
+                    <div
+                      class="px-5 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between gap-4"
+                    >
+
+                      <div
+                        class="flex items-center gap-3"
+                      >
+
+                        <div
+                          class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center"
+                        >
+                          <i class="fa-solid fa-futbol"></i>
+                        </div>
+
+                        <div>
+
+                          <div
+                            class="flex items-center gap-2"
+                          >
+
+                            <h3
+                              class="font-bold text-slate-900"
+                            >
+                              Sân con ${index + 1}
+                            </h3>
+
+                            <span
+                              class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10px] font-bold text-slate-500"
+                            >
+                              #${String(index + 1).padStart(2, '0')}
+                            </span>
+
+                          </div>
+
+                          <p
+                            class="text-xs text-slate-400 mt-0.5"
+                          >
+                            Cấu hình tên và loại sân
+                          </p>
+
+                        </div>
+
+                      </div>
+
+
+                      <button
+                        type="button"
+                        class="remove-sub-field w-9 h-9 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition"
+                        data-index="${index}"
+                        title="Xóa sân"
+                      >
+                        <i class="fa-solid fa-trash-can"></i>
+                      </button>
+
+                    </div>
+
+
+                    <div
+                      class="p-5"
+                    >
+
+                      <div
+                        class="grid grid-cols-1 md:grid-cols-2 gap-5"
+                      >
+
+                        <div>
+
+                          <label
+                            class="block text-sm font-semibold text-slate-700 mb-2"
+                          >
+                            Tên sân
+
+                            <span
+                              class="text-red-500 ml-1"
+                            >
+                              *
+                            </span>
+
+                          </label>
+
+                          <input
+                            type="text"
+                            value="${escapeHtml(subField.name)}"
+                            data-field="name"
+                            data-index="${index}"
+                            class="sub-field-input form-input"
+                            placeholder="Ví dụ: Sân 1"
+                          />
+
+                        </div>
+
+
+                        <div>
+
+                          <label
+                            class="block text-sm font-semibold text-slate-700 mb-2"
+                          >
+                            Loại sân
+
+                            <span
+                              class="text-red-500 ml-1"
+                            >
+                              *
+                            </span>
+
+                          </label>
+
+                          <div
+                            class="relative"
+                          >
+
+                            <select
+                              data-field="typeYardId"
+                              data-index="${index}"
+                              class="sub-field-input form-input"
+                            >
+                              ${typeOptions}
+                            </select>
+
+                            <i
+                              class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none"
+                            ></i>
+
+                          </div>
+
+                        </div>
+
+                      </div>
+
+
+                      <div
+                        class="mt-4 flex items-center gap-2 px-4 py-3 rounded-xl bg-blue-50 border border-blue-100"
+                      >
+
+                        <i
+                          class="fa-solid fa-circle-info text-blue-500 text-xs"
+                        ></i>
+
+                        <span
+                          class="text-xs text-blue-700"
+                        >
+                          Loại sân thuộc danh mục:
+
+                          <strong>
+                            ${escapeHtml(
+                              getSelectedCategoryName()
+                            )}
+                          </strong>
+                        </span>
+
+                      </div>
+
+                    </div>
+
+                  </div>
+                `;
+              }
+            ).join('');
+
+
+          bindSubFieldEvents();
+
+
+          syncSubFieldsInput();
+        }
+
+
+        // =====================================================
+        // REFRESH TYPE YARD SELECT
+        // =====================================================
+
+        function refreshAllTypeYardSelects() {
+
+          subFields.forEach(
+            (
+              subField,
+              index
+            ) => {
+
+              const select =
+                subFieldsList.querySelector(
+                  `select[data-index="${index}"][data-field="typeYardId"]`
+                );
+
+
+              if (!select) {
+                return;
+              }
+
+
+              select.innerHTML =
+                buildTypeYardOptions(
+                  subField.typeYardId
+                );
+            }
+          );
+        }
+
+
+        // =====================================================
+        // EVENTS SUB FIELD
+        // =====================================================
+
+        function bindSubFieldEvents() {
+
+          subFieldsList
+            .querySelectorAll(
+              '.remove-sub-field'
+            )
+            .forEach(
+              button => {
+
+                button.addEventListener(
+                  'click',
+                  () => {
+
+                    const index =
+                      Number(
+                        button.dataset.index
+                      );
+
+
+                    removeSubField(
+                      index
+                    );
+                  }
+                );
+              }
+            );
+
+
+          subFieldsList
+            .querySelectorAll(
+              '.sub-field-input'
+            )
+            .forEach(
+              input => {
+
+                input.addEventListener(
+                  'input',
+                  () => {
+
+                    const index =
+                      Number(
+                        input.dataset.index
+                      );
+
+
+                    const field =
+                      input.dataset.field;
+
+
+                    updateSubField(
+                      index,
+                      field,
+                      input.value
+                    );
+                  }
+                );
+
+
+                input.addEventListener(
+                  'change',
+                  () => {
+
+                    const index =
+                      Number(
+                        input.dataset.index
+                      );
+
+
+                    const field =
+                      input.dataset.field;
+
+
+                    updateSubField(
+                      index,
+                      field,
+                      input.value
+                    );
+                  }
+                );
+              }
+            );
+        }
+
+
+        // =====================================================
+        // SYNC SUBFIELDS
+        // =====================================================
+
+        function syncSubFieldsInput() {
+
+          const cleanData =
+            subFields.map(
+              subField => ({
+
+                name:
+                  String(
+                    subField.name || ''
+                  ).trim(),
+
+                typeYardId:
+                  String(
+                    subField.typeYardId || ''
+                  ).trim(),
+
+                status:
+                  subField.status === 'inactive'
+                    ? 'inactive'
+                    : 'active'
+
+              })
+            );
+
+
+          subFieldsInput.value =
+            JSON.stringify(
+              cleanData
+            );
+        }
+
+
+        // =====================================================
+        // VALIDATE SUBFIELDS
+        // =====================================================
+
+        function validateSubFields() {
+
+          if (
+            subFields.length === 0
+          ) {
+
+            return {
+              valid: false,
+              message:
+                'Vui lòng thêm ít nhất một sân con.'
+            };
+          }
+
+
+          for (
+            let i = 0;
+            i < subFields.length;
+            i++
+          ) {
+
+            const subField =
+              subFields[i];
+
+
+            const name =
+              String(
+                subField.name || ''
+              ).trim();
+
+
+            const typeYardId =
+              String(
+                subField.typeYardId || ''
+              ).trim();
+
+
+            if (!name) {
+
+              return {
+                valid: false,
+                message:
+                  `Vui lòng nhập tên sân con thứ ${i + 1}.`
+              };
+            }
+
+
+            if (!typeYardId) {
+
+              return {
+                valid: false,
+                message:
+                  `Vui lòng chọn loại sân cho "${name}".`
+              };
+            }
+
+
+            const validTypeYard =
+              typeYards.some(
+                typeYard =>
+                  getId(typeYard) ===
+                  typeYardId
+              );
+
+
+            if (!validTypeYard) {
+
+              return {
+                valid: false,
+                message:
+                  `Loại sân của "${name}" không thuộc danh mục hiện tại.`
+              };
+            }
+          }
+
+
+          return {
+            valid: true
+          };
+        }
+
+
+        // =====================================================
+        // VALIDATE FORM
+        // =====================================================
+
+        function validateForm() {
+
+          const name =
+            nameInput.value.trim();
+
+
+          const categoryId =
+            categorySelect.value;
+
+
+          const areaId =
+            areaSelect.value;
+
+
+          const location =
+            locationInput.value.trim();
+
+
+          const priceMorning =
+            Number(
+              priceMorningInput.value || 0
+            );
+
+
+          const priceEvening =
+            Number(
+              priceEveningInput.value || 0
+            );
+
+
+          const openingTime =
+            String(
+              openingTimeInput.value || ''
+            ).trim();
+
+
+          const closingTime =
+            String(
+              closingTimeInput.value || ''
+            ).trim();
+
+
+          // ================================================
+          // BASIC
+          // ================================================
+
+          if (!name) {
+
+            return {
+              valid: false,
+              message:
+                'Vui lòng nhập tên cơ sở sân.'
+            };
+          }
+
+
+          if (!categoryId) {
+
+            return {
+              valid: false,
+              message:
+                'Vui lòng chọn danh mục.'
+            };
+          }
+
+
+          if (!areaId) {
+
+            return {
+              valid: false,
+              message:
+                'Vui lòng chọn khu vực.'
+            };
+          }
+
+
+          if (!location) {
+
+            return {
+              valid: false,
+              message:
+                'Vui lòng nhập địa chỉ.'
+            };
+          }
+
+
+          if (
+            Number.isNaN(priceMorning) ||
+            priceMorning < 0
+          ) {
+
+            return {
+              valid: false,
+              message:
+                'Giá buổi sáng không hợp lệ.'
+            };
+          }
+
+
+          if (
+            Number.isNaN(priceEvening) ||
+            priceEvening < 0
+          ) {
+
+            return {
+              valid: false,
+              message:
+                'Giá buổi tối không hợp lệ.'
+            };
+          }
+
+
+          // ================================================
+          // TIME
+          // ================================================
+
+          if (
+            !openingTime ||
+            !closingTime
+          ) {
+
+            return {
+              valid: false,
+              message:
+                'Vui lòng chọn giờ mở cửa và giờ đóng cửa.'
+            };
+          }
+
+
+          /*
+           * Giờ mở:
+           * 00:00 -> 23:30
+           *
+           * Giờ đóng:
+           * 00:30 -> 24:00
+           */
+
+          const openingMinutes =
+            timeToMinutes(
+              openingTime,
+              false
+            );
+
+
+          const closingMinutes =
+            timeToMinutes(
+              closingTime,
+              true
+            );
+
+
+          if (
+            openingMinutes === null
+          ) {
+
+            return {
+              valid: false,
+              message:
+                'Giờ mở cửa không hợp lệ.'
+            };
+          }
+
+
+          if (
+            closingMinutes === null
+          ) {
+
+            return {
+              valid: false,
+              message:
+                'Giờ đóng cửa không hợp lệ.'
+            };
+          }
+
+
+          if (
+            openingMinutes % 30 !== 0
+          ) {
+
+            return {
+              valid: false,
+              message:
+                'Giờ mở cửa phải nằm trên mốc 00 hoặc 30 phút.'
+            };
+          }
+
+
+          if (
+            closingMinutes % 30 !== 0
+          ) {
+
+            return {
+              valid: false,
+              message:
+                'Giờ đóng cửa phải nằm trên mốc 00 hoặc 30 phút.'
+            };
+          }
+
+
+          /*
+           * Đóng phải lớn hơn mở.
+           *
+           * Ví dụ:
+           * 06:00 -> 24:00  OK
+           * 23:30 -> 24:00  OK
+           * 06:00 -> 06:00  KHÔNG
+           * 18:00 -> 17:00  KHÔNG
+           */
+
+          if (
+            closingMinutes <=
+            openingMinutes
+          ) {
+
+            return {
+              valid: false,
+              message:
+                'Giờ đóng cửa phải lớn hơn giờ mở cửa.'
+            };
+          }
+
+
+          /*
+           * 24:00 chỉ được phép
+           * xuất hiện ở giờ đóng.
+           */
+
+          if (
+            openingTime === '24:00'
+          ) {
+
+            return {
+              valid: false,
+              message:
+                'Giờ mở cửa không được chọn 24:00.'
+            };
+          }
+
+
+          /*
+           * Khoảng hoạt động phải đủ
+           * ít nhất 1 slot 30 phút.
+           */
+
+          if (
+            closingMinutes -
+            openingMinutes <
+            30
+          ) {
+
+            return {
+              valid: false,
+              message:
+                'Khung giờ hoạt động phải có ít nhất 30 phút.'
+            };
+          }
+
+
+          return validateSubFields();
+        }
+
+
+        // =====================================================
+        // STATUS
+        // =====================================================
+
+        statusToggle.addEventListener(
+          'change',
+          () => {
+
+            statusInput.value =
+              statusToggle.checked
+                ? 'active'
+                : 'inactive';
+
+          }
+        );
+
+
+        // =====================================================
+        // CATEGORY CHANGE
+        // =====================================================
+
+        categorySelect.addEventListener(
+          'change',
+          async () => {
+
+            typeYards = [];
+
+
+            subFields.forEach(
+              subField => {
+
+                subField.typeYardId =
+                  '';
+
+              }
+            );
+
+
+            renderSubFields();
+
+
+            await loadTypeYards();
+          }
+        );
+
+
+        // =====================================================
+        // ADD SUB FIELD
+        // =====================================================
+
+        addSubFieldBtn.addEventListener(
+          'click',
+          () => {
+
+            if (
+              !categorySelect.value
+            ) {
+
+              alert(
+                'Vui lòng chọn danh mục trước khi thêm sân con.'
+              );
+
+
+              categorySelect.focus();
+
+
+              return;
+            }
+
+
+            if (
+              typeYards.length === 0
+            ) {
+
+              alert(
+                'Danh mục hiện tại chưa có loại sân để chọn.'
+              );
+
+
+              return;
+            }
+
+
+            addSubField();
+          }
+        );
+
+
+        addFirstSubField.addEventListener(
+          'click',
+          () => {
+
+            addSubFieldBtn.click();
+
+          }
+        );
+
+
+        // =====================================================
+        // MAIN IMAGE
+        // =====================================================
+
+        mainImageInput.addEventListener(
+          'change',
+          () => {
+
+            const file =
+              mainImageInput.files &&
+              mainImageInput.files[0];
+
+
+            if (!file) {
+
+              mainImagePreview.innerHTML = `
+                <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center mb-3">
+                  <i class="fa-solid fa-cloud-arrow-up text-xl text-slate-300"></i>
+                </div>
+
+                <span class="text-sm font-semibold text-slate-500">
+                  Chọn ảnh đại diện
+                </span>
+
+                <span class="text-xs text-slate-400 mt-1">
+                  PNG, JPG, WEBP
+                </span>
+              `;
+
+
+              return;
+            }
+
+
+            if (
+              !file.type.startsWith('image/')
+            ) {
+
+              mainImageInput.value = '';
+
+
+              alert(
+                'File ảnh đại diện không hợp lệ.'
+              );
+
+
+              return;
+            }
+
+
+            const url =
+              URL.createObjectURL(file);
+
+
+            mainImagePreview.innerHTML = `
+              <img
+                src="${url}"
+                alt="Ảnh đại diện"
+                class="w-full h-full object-cover"
+              />
+            `;
+          }
+        );
+
+
+        // =====================================================
+        // SUB IMAGES
+        // =====================================================
+
+        function syncSubImageInput() {
+
+          const dataTransfer =
+            new DataTransfer();
+
+
+          selectedSubImageFiles.forEach(
+            file => {
+
+              dataTransfer.items.add(
+                file
+              );
+            }
+          );
+
+
+          subImagesInput.files =
+            dataTransfer.files;
+
+
+          subImageCount.textContent =
+            `${selectedSubImageFiles.length} ảnh`;
+        }
+
+
+        function renderSubImagePreview() {
+
+          subImageCount.textContent =
+            `${selectedSubImageFiles.length} ảnh`;
+
+
+          if (
+            selectedSubImageFiles.length === 0
+          ) {
+
+            subImagesPreview.innerHTML = `
+              <div class="min-h-[190px] flex flex-col items-center justify-center">
+
+                <div class="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center mb-3">
+                  <i class="fa-solid fa-images text-xl text-slate-300"></i>
+                </div>
+
+                <span class="text-sm font-semibold text-slate-500">
+                  Chọn nhiều ảnh
+                </span>
+
+                <span class="text-xs text-slate-400 mt-1 text-center">
+                  Có thể chọn nhiều ảnh cùng lúc hoặc chọn bổ sung nhiều lần.
+                </span>
+
+              </div>
+            `;
+
+
+            return;
+          }
+
+
+          const wrapper =
+            document.createElement('div');
+
+
+          wrapper.className =
+            'grid grid-cols-2 gap-3 w-full';
+
+
+          selectedSubImageFiles.forEach(
+            (
+              file,
+              index
+            ) => {
+
+              const url =
+                URL.createObjectURL(
+                  file
+                );
+
+
+              const item =
+                document.createElement(
+                  'div'
+                );
+
+
+              item.className =
+                'upload-preview-item';
+
+
+              item.innerHTML = `
+                <img
+                  src="${url}"
+                  alt="Ảnh phụ ${index + 1}"
+                >
+
+                <div
+                  class="absolute left-2 bottom-2 px-2 py-1 rounded-lg bg-blue-600/90 text-white text-[10px] font-bold"
+                >
+                  Ảnh ${index + 1}
+                </div>
+
+                <button
+                  type="button"
+                  class="upload-preview-remove"
+                  data-remove-image-index="${index}"
+                  title="Xóa ảnh"
+                >
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              `;
+
+
+              wrapper.appendChild(
+                item
+              );
+            }
+          );
+
+
+          subImagesPreview.innerHTML =
+            '';
+
+
+          subImagesPreview.appendChild(
+            wrapper
+          );
+
+
+          subImagesPreview
+            .querySelectorAll(
+              '[data-remove-image-index]'
+            )
+            .forEach(
+              button => {
+
+                button.addEventListener(
+                  'click',
+                  event => {
+
+                    event.preventDefault();
+
+                    event.stopPropagation();
+
+
+                    const index =
+                      Number(
+                        button.dataset.removeImageIndex
+                      );
+
+
+                    if (
+                      Number.isNaN(index)
+                    ) {
+
+                      return;
+                    }
+
+
+                    selectedSubImageFiles.splice(
+                      index,
+                      1
+                    );
+
+
+                    syncSubImageInput();
+
+
+                    renderSubImagePreview();
+
+                  }
+                );
+              }
+            );
+        }
+
+
+        subImagesInput.addEventListener(
+          'change',
+          () => {
+
+            const files =
+              Array.from(
+                subImagesInput.files || []
+              );
+
+
+            files.forEach(
+              file => {
+
+                if (
+                  !file.type.startsWith('image/')
+                ) {
+
+                  return;
+                }
+
+
+                const exists =
+                  selectedSubImageFiles.some(
+                    oldFile =>
+                      oldFile.name ===
+                        file.name &&
+                      oldFile.size ===
+                        file.size &&
+                      oldFile.lastModified ===
+                        file.lastModified
+                  );
+
+
+                if (!exists) {
+
+                  selectedSubImageFiles.push(
+                    file
+                  );
+                }
+              }
+            );
+
+
+            syncSubImageInput();
+
+
+            renderSubImagePreview();
+          }
+        );
+
+
+        // =====================================================
+        // SUBMIT
+        // =====================================================
+
+        form.addEventListener(
+          'submit',
+          async event => {
+
+            event.preventDefault();
+
+
+            closeTimePickers();
+
+
+            syncSubFieldsInput();
+
+            syncSubImageInput();
+
+
+            const validation =
+              validateForm();
+
+
+            if (
+              !validation.valid
+            ) {
+
+              alert(
+                validation.message
+              );
+
+
+              return;
+            }
+
+
+            // ===============================================
+            // DUPLICATE SUB FIELD NAME
+            // ===============================================
+
+            const names =
+              subFields.map(
+                subField =>
+                  String(
+                    subField.name || ''
+                  )
+                    .trim()
+                    .toLowerCase()
+              );
+
+
+            const duplicate =
+              names.find(
+                (
+                  name,
+                  index
+                ) =>
+                  name &&
+                  names.indexOf(name) !==
+                    index
+              );
+
+
+            if (duplicate) {
+
+              alert(
+                `Tên sân con "${duplicate}" đang bị trùng.`
+              );
+
+
+              return;
+            }
+
+
+            // ===============================================
+            // LOADING
+            // ===============================================
+
+            submitBtn.disabled =
+              true;
+
+
+            submitIcon.className =
+              'fa-solid fa-spinner fa-spin';
+
+
+            submitText.textContent =
+              'Đang tạo cơ sở...';
+
+
+            try {
+
+              const formData =
+                new FormData(form);
+
+
+              // =============================================
+              // SUBFIELDS
+              // =============================================
+
+              const cleanSubFields =
+                subFields.map(
+                  subField => ({
+
+                    /*
+                     * KHÔNG gửi _id khi CREATE.
+                     */
+
+                    name:
+                      String(
+                        subField.name || ''
+                      ).trim(),
+
+                    typeYardId:
+                      String(
+                        subField.typeYardId || ''
+                      ).trim(),
+
+                    status:
+                      subField.status === 'inactive'
+                        ? 'inactive'
+                        : 'active'
+
+                  })
+                );
+
+
+              formData.set(
+                'subFields',
+                JSON.stringify(
+                  cleanSubFields
+                )
+              );
+
+
+              // =============================================
+              // KHÔNG GỬI YARD TYPE Ở CẤP CHA
+              // =============================================
+
+              formData.delete(
+                'yardTypeId'
+              );
+
+
+              formData.delete(
+                'typeYardId'
+              );
+
+
+              // =============================================
+              // TIME LOG
+              // =============================================
+
+              console.log(
+                '========== CREATE YARD =========='
+              );
+
+
+              console.log(
+                'name:',
+                formData.get('name')
+              );
+
+
+              console.log(
+                'owner:',
+                'lấy từ authentication middleware'
+              );
+
+
+              console.log(
+                'categoryId:',
+                formData.get('categoryId')
+              );
+
+
+              console.log(
+                'areaId:',
+                formData.get('areaId')
+              );
+
+
+              console.log(
+                'location:',
+                formData.get('location')
+              );
+
+
+              console.log(
+                'priceMorning:',
+                formData.get('priceMorning')
+              );
+
+
+              console.log(
+                'priceEvening:',
+                formData.get('priceEvening')
+              );
+
+
+              console.log(
+                'openingTime:',
+                formData.get('openingTime')
+              );
+
+
+              console.log(
+                'closingTime:',
+                formData.get('closingTime')
+              );
+
+
+              console.log(
+                'status:',
+                formData.get('status')
+              );
+
+
+              console.log(
+                'subFields:',
+                formData.get('subFields')
+              );
+
+
+              console.log(
+                'main image:',
+                mainImageInput.files.length
+              );
+
+
+              console.log(
+                'sub images:',
+                selectedSubImageFiles.map(
+                  file => file.name
+                )
+              );
+
+
+              // =============================================
+              // POST
+              // =============================================
+
+              const controller =
+                new AbortController();
+
+
+              const timeoutId =
+                setTimeout(
+                  () => {
+                    controller.abort();
+                  },
+                  30000
+                );
+
+
+              let response;
+
+
+              try {
+
+                response =
+                  await fetch(
+                    '/api/owner-fields',
+                    {
+                      method: 'POST',
+                      credentials: 'include',
+                      body: formData,
+                      signal: controller.signal
+                    }
+                  );
+
+              } finally {
+
+                clearTimeout(
+                  timeoutId
+                );
+
+              }
+
+
+              let result = null;
+
+
+              try {
+
+                result =
+                  await response.json();
+
+              } catch (error) {
+
+                result = null;
+
+              }
+
+
+              if (!response.ok) {
+
+                throw new Error(
+                  result?.message ||
+                  `Không thể tạo cơ sở. HTTP ${response.status}`
+                );
+              }
+
+
+              if (
+                result &&
+                result.success === false
+              ) {
+
+                throw new Error(
+                  result.message ||
+                  'Không thể tạo cơ sở.'
+                );
+              }
+
+
+              // =============================================
+              // SUCCESS
+              // =============================================
+
+              submitIcon.className =
+                'fa-solid fa-check';
+
+
+              submitText.textContent =
+                'Tạo thành công';
+
+
+              alert(
+                result?.message ||
+                'Tạo cơ sở sân thành công.'
+              );
+
+
+              window.location.href =
+                '/owner-fields';
+
+
+            } catch (error) {
+
+              console.error(
+                'CREATE FIELD ERROR:',
+                error
+              );
+
+              if (
+                error.name ===
+                'AbortError'
+              ) {
+
+                alert(
+                  'Server không phản hồi sau 30 giây. Có thể backend đang bị treo ở bước xử lý multipart hoặc upload ảnh.'
+                );
+
+              } else {
+
+                alert(
+                  error.message ||
+                  'Không thể tạo cơ sở sân.'
+                );
+
+              }
+
+              submitBtn.disabled =
+                false;
+
+              submitIcon.className =
+                'fa-solid fa-plus';
+
+              submitText.textContent =
+                'Tạo cơ sở sân';
+            }
+
+          }
+        );
+
+        async function initPage() {
+
+          initTimePickers();
+
+
+          await Promise.allSettled([
+            loadCategories(),
+            loadAreas()
+          ]);
+
+        }
+        initPage();
+
+      })();

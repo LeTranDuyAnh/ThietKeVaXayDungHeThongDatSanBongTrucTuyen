@@ -1,0 +1,176 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content="Danh sách sân thể thao yêu thích của bạn")
+    title= title || 'Sân yêu thích - SportHub'
+    script(src="https://cdn.tailwindcss.com")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css")
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet")
+    style.
+      body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  body(class="min-h-screen bg-slate-50 text-slate-800")
+    include header.pug
+
+    main(class="mx-auto min-h-[70vh] max-w-7xl px-4 py-8 sm:px-6 lg:px-8")
+      div(class="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between")
+        div
+          p(class="text-sm font-semibold text-rose-600") Danh sách của bạn
+          h1(class="mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl") Sân yêu thích
+          p(class="mt-2 text-sm text-slate-500") Những sân bạn đã lưu từ trang chủ hoặc trang tìm kiếm.
+        a(href="/search" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700")
+          i(class="fa-solid fa-magnifying-glass")
+          | Khám phá sân
+
+      div(id="favoritesCount" class="mb-4 text-sm font-semibold text-slate-500") Đang tải danh sách...
+      div(id="favoritesLoading" class="rounded-2xl border border-slate-200 bg-white py-16 text-center")
+        div(class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-rose-500")
+        p(class="mt-4 text-sm font-semibold text-slate-500") Đang tải sân yêu thích...
+      div(id="favoritesError" class="hidden mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert")
+      div(id="favoritesGrid" class="hidden grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3")
+      div(id="favoritesEmpty" class="hidden rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center")
+        div(class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-50 text-rose-500")
+          i(class="fa-regular fa-heart text-2xl")
+        h2(class="mt-4 text-lg font-extrabold text-slate-900") Bạn chưa lưu sân nào
+        p(class="mt-2 text-sm text-slate-500") Nhấn biểu tượng trái tim trên sân bạn thích để lưu lại tại đây.
+        a(href="/search" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-emerald-700") Tìm sân ngay
+
+    include footer.pug
+
+    script.
+      (() => {
+        const grid = document.getElementById('favoritesGrid');
+        const loading = document.getElementById('favoritesLoading');
+        const empty = document.getElementById('favoritesEmpty');
+        const count = document.getElementById('favoritesCount');
+        const errorBox = document.getElementById('favoritesError');
+
+        function getFavorites() {
+          try {
+            const value = JSON.parse(localStorage.getItem('favoriteYards') || '[]');
+            return Array.isArray(value) ? [...new Set(value.map(String))] : [];
+          } catch (error) {
+            return [];
+          }
+        }
+
+        function saveFavorites(ids) {
+          localStorage.setItem('favoriteYards', JSON.stringify(ids));
+          fetch('/api/customer/favorites', {
+            method: 'PUT',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ favoriteYards: ids })
+          }).catch(() => {});
+        }
+
+        function escapeHtml(value) {
+          return String(value ?? '').replace(/[&<>"']/g, character => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+          })[character]);
+        }
+
+        function priceText(value) {
+          const amount = Number(value || 0);
+          return amount > 0 ? amount.toLocaleString('vi-VN') + ' ₫/giờ' : 'Liên hệ';
+        }
+
+        function renderCard(yard) {
+          const id = String(yard._id || yard.id || '');
+          const name = yard.name || yard.title || 'Sân thể thao';
+          const image = yard.image || (Array.isArray(yard.images) && yard.images[0]) || '/uploads/default-yard.jpg';
+          const location = yard.areaName || yard.city || yard.location || 'Chưa cập nhật khu vực';
+          const address = yard.address || yard.location || 'Chưa cập nhật địa chỉ';
+          const category = yard.categoryName || yard.category?.name || yard.type || 'Thể thao';
+          const price = yard.priceMorning || yard.priceEvening || 0;
+          const card = document.createElement('article');
+          card.className = 'overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg';
+          card.innerHTML = `
+            <div class="relative h-48 bg-slate-100">
+              <img src="${escapeHtml(image)}" alt="${escapeHtml(name)}" class="h-full w-full object-cover" loading="lazy" onerror="this.onerror=null;this.src='/uploads/default-yard.jpg'">
+              <span class="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-emerald-700 shadow-sm">${escapeHtml(category)}</span>
+              <button type="button" data-remove="${escapeHtml(id)}" class="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-rose-500 shadow-sm transition hover:bg-rose-50" aria-label="Bỏ sân khỏi yêu thích">
+                <i class="fa-solid fa-heart"></i>
+              </button>
+            </div>
+            <div class="p-5">
+              <h2 class="truncate text-lg font-extrabold text-slate-900">${escapeHtml(name)}</h2>
+              <p class="mt-2 flex items-start gap-2 text-sm text-slate-500"><i class="fa-solid fa-location-dot mt-1 text-emerald-600"></i><span>${escapeHtml(location)} · ${escapeHtml(address)}</span></p>
+              <div class="mt-4 flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
+                <span class="text-sm font-extrabold text-emerald-700">${escapeHtml(priceText(price))}</span>
+                <a href="/booking/${encodeURIComponent(id)}" class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700">Đặt sân <i class="fa-solid fa-arrow-right text-xs"></i></a>
+              </div>
+            </div>`;
+
+          card.querySelector('[data-remove]').addEventListener('click', () => {
+            const remaining = getFavorites().filter(favoriteId => favoriteId !== id);
+            saveFavorites(remaining);
+            card.remove();
+            updateCount();
+            if (!grid.children.length) showEmpty();
+          });
+          return card;
+        }
+
+        function updateCount() {
+          const total = grid.children.length;
+          count.textContent = total === 1 ? '1 sân yêu thích' : total + ' sân yêu thích';
+        }
+
+        function showEmpty() {
+          grid.classList.add('hidden');
+          empty.classList.remove('hidden');
+          count.textContent = '0 sân yêu thích';
+        }
+
+        async function loadFavorites() {
+          let ids = getFavorites();
+          try {
+            const response = await fetch('/api/customer/favorites', {
+              credentials: 'include',
+              headers: { Accept: 'application/json' }
+            });
+            if (response.ok) {
+              const result = await response.json();
+              ids = Array.isArray(result.favoriteYards) ? result.favoriteYards.map(String) : [];
+              localStorage.setItem('favoriteYards', JSON.stringify(ids));
+            }
+          } catch (error) {
+            // Use cached favorites if temporarily offline.
+          }
+          if (!ids.length) {
+            loading.classList.add('hidden');
+            showEmpty();
+            return;
+          }
+
+          try {
+            const yards = await Promise.all(ids.map(async id => {
+              const response = await fetch('/api/yards/' + encodeURIComponent(id), { headers: { Accept: 'application/json' } });
+              if (!response.ok) return null;
+              const result = await response.json();
+              return result?.data || null;
+            }));
+
+            const validYards = yards.filter(Boolean);
+            loading.classList.add('hidden');
+            grid.replaceChildren(...validYards.map(renderCard));
+            if (!validYards.length) {
+              saveFavorites([]);
+              showEmpty();
+              return;
+            }
+            grid.classList.remove('hidden');
+            updateCount();
+          } catch (error) {
+            loading.classList.add('hidden');
+            errorBox.textContent = 'Không thể tải danh sách sân yêu thích. Vui lòng thử lại.';
+            errorBox.classList.remove('hidden');
+            count.textContent = '';
+          }
+        }
+
+        loadFavorites();
+      })();

@@ -1,0 +1,141 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title= title
+    script(src="https://cdn.tailwindcss.com")
+    script(src="https://cdn.jsdelivr.net/npm/chart.js")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css")
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap")
+    style.
+      * { box-sizing: border-box; font-family: "Be Vietnam Pro", Arial, sans-serif; }
+      .scrollbar-thin::-webkit-scrollbar { width: 5px; }
+      .scrollbar-thin::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 999px; }
+      .chart-container { height: 340px; position: relative; }
+      @media(max-width:640px) { .chart-container { height: 260px; } }
+  body(class="bg-gray-50 text-gray-900")
+    div(class="flex h-screen overflow-hidden")
+      include owner-sidebar.pug
+      div(class="flex flex-1 flex-col min-w-0 overflow-hidden")
+        include owner-header.pug
+        main(class="flex-1 overflow-y-auto scrollbar-thin")
+          div(class="max-w-[1500px] mx-auto w-full p-4 sm:p-6 lg:p-8")
+            div(class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6")
+              div
+                h1(class="text-2xl sm:text-3xl font-bold") Báo cáo doanh thu
+                p(class="text-sm text-gray-500 mt-1") Theo dõi doanh thu và lượt đặt sân theo thời gian.
+              button#exportCsv(type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold hover:bg-gray-50")
+                i(class="fa-solid fa-download text-emerald-600" aria-hidden="true")
+                span Xuất CSV
+            div(class="bg-white border border-gray-200 rounded-xl p-4 sm:p-5 mb-6")
+              div(class="flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Chọn chu kỳ báo cáo")
+                button.period-tab(data-period="day" class="px-4 py-2 rounded-lg text-sm font-medium bg-emerald-600 text-white") Theo ngày
+                button.period-tab(data-period="month" class="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200") Theo tháng
+                button.period-tab(data-period="quarter" class="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200") Theo quý
+                button.period-tab(data-period="year" class="px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-600 hover:bg-gray-200") Theo năm
+              form#filterForm(class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end")
+                div#dayField
+                  label(for="day" class="block text-xs font-semibold text-gray-500 mb-1.5") Ngày
+                  input#day(type="number" min="1" max="31" class="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm")
+                div#monthField
+                  label(for="month" class="block text-xs font-semibold text-gray-500 mb-1.5") Tháng
+                  select#month(class="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm")
+                    each name, i in ['Tháng 1','Tháng 2','Tháng 3','Tháng 4','Tháng 5','Tháng 6','Tháng 7','Tháng 8','Tháng 9','Tháng 10','Tháng 11','Tháng 12']
+                      option(value=i + 1)= name
+                div#quarterField(class="hidden")
+                  label(for="quarter" class="block text-xs font-semibold text-gray-500 mb-1.5") Quý
+                  select#quarter(class="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm")
+                    option(value="1") Quý 1
+                    option(value="2") Quý 2
+                    option(value="3") Quý 3
+                    option(value="4") Quý 4
+                div
+                  label(for="year" class="block text-xs font-semibold text-gray-500 mb-1.5") Năm
+                  input#year(type="number" min="2000" max="2100" class="w-full rounded-lg border border-gray-200 px-3 py-2.5 text-sm")
+                button(type="submit" class="sm:col-span-2 lg:col-span-4 justify-self-start inline-flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold")
+                  i(class="fa-solid fa-filter" aria-hidden="true")
+                  span Áp dụng bộ lọc
+            div#reportError(class="hidden bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-700 mb-5")
+            div(class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6")
+              div(class="bg-white border border-gray-200 rounded-xl p-5")
+                div(class="flex items-center justify-between")
+                  p(class="text-sm text-gray-500") Tổng doanh thu
+                  span(class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center")
+                    i(class="fa-solid fa-wallet")
+                p#totalRevenue(class="text-2xl font-bold mt-3") --
+                p#periodTitle(class="text-xs text-gray-400 mt-1") Đang tải...
+              div(class="bg-white border border-gray-200 rounded-xl p-5")
+                div(class="flex items-center justify-between")
+                  p(class="text-sm text-gray-500") Đơn đã thanh toán
+                  span(class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center")
+                    i(class="fa-solid fa-receipt")
+                p#bookingCount(class="text-2xl font-bold mt-3") --
+                p(class="text-xs text-gray-400 mt-1") Đơn trong kỳ báo cáo
+              div(class="bg-white border border-gray-200 rounded-xl p-5")
+                div(class="flex items-center justify-between")
+                  p(class="text-sm text-gray-500") Doanh thu trung bình / đơn
+                  span(class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center")
+                    i(class="fa-solid fa-chart-line")
+                p#averageRevenue(class="text-2xl font-bold mt-3") --
+                p(class="text-xs text-gray-400 mt-1") Tính trên đơn đã thanh toán
+            div(class="grid grid-cols-1 xl:grid-cols-3 gap-6")
+              section(class="xl:col-span-2 bg-white border border-gray-200 rounded-xl p-5")
+                div(class="mb-5")
+                  h2(class="font-semibold") Biến động doanh thu
+                  p(class="text-xs text-gray-400 mt-1") Tổng hợp theo khung thời gian đã chọn
+                div.chart-container
+                  canvas#reportChart
+              section(class="bg-white border border-gray-200 rounded-xl p-5")
+                h2(class="font-semibold") Doanh thu theo cơ sở sân
+                p(class="text-xs text-gray-400 mt-1 mb-4") Xếp theo doanh thu trong kỳ
+                div#yardList(class="space-y-3")
+        include owner-footer.pug
+    script.
+      (() => {
+        const $ = (id) => document.getElementById(id);
+        const today = new Date();
+        const state = { period: 'day', report: null, chart: null };
+        $('day').value = today.getDate();
+        $('month').value = today.getMonth() + 1;
+        $('quarter').value = Math.floor(today.getMonth() / 3) + 1;
+        $('year').value = today.getFullYear();
+        const money = (n) => Number(n || 0).toLocaleString('vi-VN') + ' đ';
+        function updateControls() {
+          $('dayField').classList.toggle('hidden', state.period !== 'day');
+          $('monthField').classList.toggle('hidden', !['day', 'month'].includes(state.period));
+          $('quarterField').classList.toggle('hidden', state.period !== 'quarter');
+          document.querySelectorAll('.period-tab').forEach((button) => {
+            const selected = button.dataset.period === state.period;
+            button.className = `period-tab px-4 py-2 rounded-lg text-sm font-medium ${selected ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`;
+          });
+        }
+        async function loadReport() {
+          $('reportError').classList.add('hidden');
+          const params = new URLSearchParams({ period: state.period, day: $('day').value, month: $('month').value, quarter: $('quarter').value, year: $('year').value });
+          try {
+            const token = localStorage.getItem('token') || localStorage.getItem('accessToken') || '';
+            const response = await fetch('/api/owner/report?' + params, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' } });
+            const result = await response.json();
+            if (!response.ok || result.success !== true) throw new Error(result.message || 'Không tải được báo cáo.');
+            const data = state.report = result.data;
+            $('totalRevenue').textContent = money(data.totalRevenue);
+            $('periodTitle').textContent = data.title;
+            $('bookingCount').textContent = Number(data.bookingCount).toLocaleString('vi-VN');
+            $('averageRevenue').textContent = money(data.average);
+            if (state.chart) state.chart.destroy();
+            state.chart = new Chart($('reportChart'), { type: 'bar', data: { labels: data.series.map((x) => x.label), datasets: [{ label: 'Doanh thu', data: data.series.map((x) => x.revenue), backgroundColor: 'rgba(16,185,129,.72)', borderRadius: 5, maxBarThickness: 32 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => money(c.parsed.y) } } }, scales: { y: { beginAtZero: true, ticks: { callback: (v) => Number(v).toLocaleString('vi-VN') } }, x: { grid: { display: false } } } } });
+            $('yardList').innerHTML = data.yardStats.length ? data.yardStats.map((y) => `<div class="p-3 bg-gray-50 rounded-lg"><div class="flex justify-between gap-3"><span class="text-sm font-medium truncate">${y.name.replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</span><b class="text-sm text-emerald-700 whitespace-nowrap">${money(y.revenue)}</b></div><p class="text-xs text-gray-400 mt-1">${y.bookings} đơn đã thanh toán</p></div>`).join('') : '<p class="text-sm text-gray-400 py-6 text-center">Chưa có cơ sở sân.</p>';
+          } catch (error) { $('reportError').textContent = error.message; $('reportError').classList.remove('hidden'); }
+        }
+        document.querySelectorAll('.period-tab').forEach((button) => button.addEventListener('click', () => { state.period = button.dataset.period; updateControls(); loadReport(); }));
+        $('filterForm').addEventListener('submit', (event) => { event.preventDefault(); loadReport(); });
+        $('exportCsv').addEventListener('click', () => {
+          if (!state.report) return;
+          const rows = [['Thời gian', 'Doanh thu (VND)', 'Số đơn'], ...state.report.series.map((x) => [x.label, x.revenue, x.bookings])];
+          const csv = '\uFEFF' + rows.map((row) => row.map((value) => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+          const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); link.download = `bao-cao-${state.period}-${Date.now()}.csv`; link.click(); URL.revokeObjectURL(link.href);
+        });
+        updateControls(); loadReport();
+      })();

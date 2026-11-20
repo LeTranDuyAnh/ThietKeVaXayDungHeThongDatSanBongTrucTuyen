@@ -1,0 +1,67 @@
+header(
+  class="relative z-30 h-16 shrink-0 bg-white border-b border-gray-200 flex items-center justify-between px-6"
+)
+  //- Left
+  div(class="flex items-center gap-4")
+    button(
+      type="button"
+      id="mobileMenuBtn"
+      class="lg:hidden w-10 h-10 flex items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 transition-colors"
+      aria-label="Mở menu"
+    )
+      i(class="fa-solid fa-bars")
+
+  //- Right
+  div(class="flex items-center gap-3")
+    div(class="hidden sm:block w-px h-7 bg-gray-200")
+
+    //- User profile
+    div(class="flex items-center gap-3")
+      div(class="w-9 h-9 rounded-full bg-emerald-100 flex items-center justify-center overflow-hidden shrink-0")
+        if (user && user.avatar) || (settingsUser && settingsUser.avatar)
+          img(
+            src=(user && user.avatar) || (settingsUser && settingsUser.avatar)
+            alt="Ảnh đại diện chủ sân"
+            class="w-full h-full object-cover"
+          )
+        else
+          i(class="fa-solid fa-user text-emerald-600")
+
+      div(class="hidden sm:block max-w-32 lg:max-w-44")
+        p(
+          class="text-sm font-semibold text-gray-800 truncate"
+          title=(settingsUser && settingsUser.name) || (user && user.name) || 'Chủ sân'
+        )
+          = (settingsUser && settingsUser.name) || (user && user.name) || 'Chủ sân'
+
+        p(class="text-xs text-gray-500 truncate")
+          = (settingsUser && (settingsUser.venueName || settingsUser.businessName)) || (user && (user.venueName || user.businessName)) || 'SportHub Owner'
+
+    //- User dropdown
+    div(
+      id="userDropdown"
+      class="hidden absolute right-6 top-14 z-50 w-52 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden"
+    )
+      a(
+        href="/thong-tin-ca-nhan"
+        class="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50"
+      )
+        i(class="fa-regular fa-user w-4 text-center text-gray-400")
+        span Thông tin cá nhân
+
+      a(
+        href="/owner/settings"
+        class="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50"
+      )
+        i(class="fa-solid fa-gear w-4 text-center text-gray-400")
+        span Cài đặt
+
+      div(class="border-t border-gray-100")
+
+      button(
+        type="button"
+        id="headerLogoutBtn"
+        class="w-full flex items-center gap-3 px-4 py-3 text-sm text-red-600 hover:bg-red-50"
+      )
+        i(class="fa-solid fa-right-from-bracket w-4 text-center")
+        span Đăng xuất

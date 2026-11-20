@@ -1,0 +1,2262 @@
+html(lang="vi")
+head
+meta(charset="UTF-8")
+meta(
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+)
+meta(
+name="description"
+content="Quản lý voucher - SportHub"
+)
+
+title= title || 'Quản lý voucher - SportHub'
+
+script(src="https://cdn.tailwindcss.com")
+
+link(
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+)
+
+link(
+  rel="preconnect"
+  href="https://fonts.googleapis.com"
+)
+
+link(
+  rel="preconnect"
+  href="https://fonts.gstatic.com"
+  crossorigin
+)
+
+link(
+  href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+  rel="stylesheet"
+)
+
+style.
+  * {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  .sidebar {
+    width: 260px;
+  }
+
+  .main-content {
+    margin-left: 260px;
+  }
+
+  .voucher-code {
+    letter-spacing: 0.5px;
+  }
+
+  @media (max-width: 1024px) {
+    .sidebar {
+      width: 80px;
+    }
+
+    .main-content {
+      margin-left: 80px;
+    }
+
+    .sidebar-text {
+      display: none;
+    }
+  }
+
+body(class="bg-gray-50 text-gray-800")
+div(class="flex h-screen overflow-hidden")
+
+  include owner-sidebar.pug
+
+  div(class="flex-1 flex flex-col min-w-0 overflow-hidden")
+
+    include owner-header.pug
+
+    main(class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8")
+      section(class="p-0 sm:p-2 lg:p-4")
+
+        // ==================================================
+        // HEADER
+        // ==================================================
+
+        div(
+          class="flex flex-col gap-4 mb-7 md:flex-row md:items-center md:justify-between"
+        )
+          div
+            div(class="flex items-center gap-3")
+              div(
+                class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"
+              )
+                i(class="fa-solid fa-ticket")
+
+              div
+                h2(
+                  class="text-2xl font-bold text-gray-900"
+                )
+                  | Quản lý voucher
+
+                p(
+                  class="text-sm text-gray-500 mt-1"
+                )
+                  | Tạo và quản lý mã giảm giá cho khách hàng.
+
+          button#createVoucherBtn(
+            type="button"
+            class="inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-semibold text-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
+          )
+            i(class="fa-solid fa-plus")
+            span Tạo voucher
+
+        // ==================================================
+        // STATISTICS
+        // ==================================================
+
+        div(
+          class="grid grid-cols-1 gap-5 mb-7 sm:grid-cols-2 xl:grid-cols-4"
+        )
+
+          div(
+            class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm"
+          )
+            div(class="flex items-center justify-between")
+              div
+                p(class="text-sm text-gray-500")
+                  | Tổng voucher
+
+                p#totalVouchers(
+                  class="text-2xl font-bold text-gray-900 mt-2"
+                )
+                  | 0
+
+              div(
+                class="w-11 h-11 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"
+              )
+                i(class="fa-solid fa-ticket")
+
+          div(
+            class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm"
+          )
+            div(class="flex items-center justify-between")
+              div
+                p(class="text-sm text-gray-500")
+                  | Đang hoạt động
+
+                p#activeVouchers(
+                  class="text-2xl font-bold text-emerald-600 mt-2"
+                )
+                  | 0
+
+              div(
+                class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"
+              )
+                i(class="fa-solid fa-circle-check")
+
+          div(
+            class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm"
+          )
+            div(class="flex items-center justify-between")
+              div
+                p(class="text-sm text-gray-500")
+                  | Hết hạn
+
+                p#expiredVouchers(
+                  class="text-2xl font-bold text-orange-600 mt-2"
+                )
+                  | 0
+
+              div(
+                class="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center"
+              )
+                i(class="fa-solid fa-clock")
+
+          div(
+            class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm"
+          )
+            div(class="flex items-center justify-between")
+              div
+                p(class="text-sm text-gray-500")
+                  | Lượt sử dụng
+
+                p#usedVouchers(
+                  class="text-2xl font-bold text-purple-600 mt-2"
+                )
+                  | 0
+
+              div(
+                class="w-11 h-11 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"
+              )
+                i(class="fa-solid fa-users")
+
+        // ==================================================
+        // TABLE
+        // ==================================================
+
+        div(
+          class="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden"
+        )
+
+          div(
+            class="p-5 border-b border-gray-200 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
+          )
+
+            div(class="relative flex-1 max-w-md")
+              i(
+                class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+              )
+
+              input#searchInput(
+                type="text"
+                placeholder="Tìm theo mã voucher hoặc sân..."
+                autocomplete="off"
+                class="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 text-sm"
+              )
+
+            select#statusFilter(
+              class="px-4 py-3 border border-gray-200 rounded-xl text-sm outline-none focus:ring-2 focus:ring-emerald-500"
+            )
+              option(value="all") Tất cả trạng thái
+              option(value="active") Đang hoạt động
+              option(value="upcoming") Chưa bắt đầu
+              option(value="expired") Hết hạn
+              option(value="out_of_stock") Hết lượt
+              option(value="disabled") Đã vô hiệu hóa
+
+          div(class="overflow-x-auto")
+            table(
+              class="w-full min-w-[1400px]"
+            )
+              thead(
+                class="bg-gray-50 border-b border-gray-200"
+              )
+                tr
+                  th(
+                    class="text-left px-6 py-4 text-xs font-bold text-gray-500 uppercase"
+                  )
+                    | Mã voucher
+
+                  th(
+                    class="text-left px-6 py-4 text-xs font-bold text-gray-500 uppercase"
+                  )
+                    | Sân áp dụng
+
+                  th(
+                    class="text-left px-6 py-4 text-xs font-bold text-gray-500 uppercase"
+                  )
+                    | Giảm giá
+
+                  th(
+                    class="text-left px-6 py-4 text-xs font-bold text-gray-500 uppercase"
+                  )
+                    | Số lượng
+
+                  th(
+                    class="text-left px-6 py-4 text-xs font-bold text-gray-500 uppercase"
+                  )
+                    | Đã dùng
+
+                  th(
+                    class="text-left px-6 py-4 text-xs font-bold text-gray-500 uppercase"
+                  )
+                    | Thời gian
+
+                  th(
+                    class="text-left px-6 py-4 text-xs font-bold text-gray-500 uppercase"
+                  )
+                    | Trạng thái
+
+                  th(
+                    class="text-right px-6 py-4 text-xs font-bold text-gray-500 uppercase"
+                  )
+                    | Thao tác
+
+              tbody#voucherTableBody
+                tr
+                  td(
+                    colspan="8"
+                    class="px-6 py-12 text-center text-gray-500"
+                  )
+                    i(
+                      class="fa-solid fa-spinner fa-spin text-xl mb-3"
+                    )
+                    p Đang tải dữ liệu...
+
+    include owner-footer.pug
+
+// ==================================================
+// VOUCHER MODAL
+// ==================================================
+
+div#voucherModal(
+  class="hidden fixed inset-0 z-50"
+)
+  // Overlay
+  div(
+    class="absolute inset-0 bg-black/40"
+    onclick="closeVoucherModal()"
+  )
+
+  // Modal wrapper
+  div(
+    class="relative z-10 min-h-screen flex items-center justify-center p-4"
+  )
+    div(
+      class="bg-white rounded-2xl shadow-xl w-full max-w-xl overflow-hidden max-h-[90vh] overflow-y-auto"
+    )
+
+      // Modal header
+      div(
+        class="px-6 py-5 border-b border-gray-200 flex items-center justify-between sticky top-0 bg-white z-10"
+      )
+        div
+          h3#modalTitle(
+            class="text-lg font-bold text-gray-900"
+          )
+            | Tạo voucher
+
+          p(
+            class="text-sm text-gray-500 mt-1"
+          )
+            | Thiết lập thông tin mã giảm giá.
+
+        button(
+          type="button"
+          onclick="closeVoucherModal()"
+          class="w-9 h-9 rounded-lg hover:bg-gray-100 text-gray-500 flex items-center justify-center"
+        )
+          i(class="fa-solid fa-xmark")
+
+      // Form
+      form#voucherForm(
+        class="p-6 space-y-5"
+      )
+
+        input#voucherId(
+          type="hidden"
+        )
+
+        // ==================================================
+        // YARD
+        // ==================================================
+
+        div
+          label(
+            class="block text-sm font-semibold text-gray-700 mb-2"
+            for="yardId"
+          )
+            | Sân áp dụng
+
+          select#yardId(
+            required
+            class="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500 bg-white"
+          )
+            option(value="") -- Chọn sân áp dụng --
+
+            each yard in (yards || [])
+              option(
+                value=yard._id
+              )= String(yard.name || '')
+
+          p(
+            class="text-xs text-gray-400 mt-1"
+          )
+            | Voucher chỉ được sử dụng cho đúng sân được chọn.
+
+        // ==================================================
+        // CODE
+        // ==================================================
+
+        div
+          label(
+            class="block text-sm font-semibold text-gray-700 mb-2"
+            for="voucherCode"
+          )
+            | Mã voucher
+
+          input#voucherCode(
+            type="text"
+            required
+            maxlength="30"
+            placeholder="VD: GIAM100K"
+            autocomplete="off"
+            class="w-full px-4 py-3 border border-gray-200 rounded-xl uppercase outline-none focus:ring-2 focus:ring-emerald-500"
+          )
+
+          p(
+            class="text-xs text-gray-400 mt-1"
+          )
+            | Mã sẽ được tự động chuyển thành chữ in hoa.
+
+        // ==================================================
+        // DISCOUNT
+        // ==================================================
+
+        div
+          label(
+            class="block text-sm font-semibold text-gray-700 mb-2"
+            for="discountValue"
+          )
+            | Giá trị giảm
+
+          div(class="relative")
+            input#discountValue(
+              type="number"
+              min="0"
+              step="1000"
+              required
+              placeholder="100000"
+              class="w-full px-4 py-3 pr-16 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500"
+            )
+
+            span(
+              class="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-gray-500"
+            )
+              | ₫
+
+          p(
+            class="text-xs text-gray-400 mt-1"
+          )
+            | Đây là số tiền được giảm trực tiếp, ví dụ 100000 = giảm 100.000đ.
+
+        // ==================================================
+        // QUANTITY
+        // ==================================================
+
+        div
+          label(
+            class="block text-sm font-semibold text-gray-700 mb-2"
+            for="quantity"
+          )
+            | Số lượng sử dụng
+
+          input#quantity(
+            type="number"
+            min="1"
+            required
+            placeholder="10"
+            class="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500"
+          )
+
+          p#quantityHelp(
+            class="text-xs text-gray-400 mt-1"
+          )
+            | Tổng số lượt voucher có thể được sử dụng.
+
+        // ==================================================
+        // START DATE
+        // ==================================================
+
+        div
+          label(
+            class="block text-sm font-semibold text-gray-700 mb-2"
+            for="startDate"
+          )
+            | Ngày bắt đầu
+
+          input#startDate(
+            type="datetime-local"
+            required
+            class="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500"
+          )
+
+          p(
+            class="text-xs text-gray-400 mt-1"
+          )
+            | Voucher chỉ có thể áp dụng từ thời điểm này.
+
+        // ==================================================
+        // END DATE
+        // ==================================================
+
+        div
+          label(
+            class="block text-sm font-semibold text-gray-700 mb-2"
+            for="endDate"
+          )
+            | Ngày hết hạn
+
+          input#endDate(
+            type="datetime-local"
+            required
+            class="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500"
+          )
+
+          p(
+            class="text-xs text-gray-400 mt-1"
+          )
+            | Phải sau ngày bắt đầu.
+
+        // ==================================================
+        // STATUS
+        // ==================================================
+
+        div#statusContainer(
+          class="hidden"
+        )
+          label(
+            class="block text-sm font-semibold text-gray-700 mb-2"
+            for="voucherStatus"
+          )
+            | Trạng thái
+
+          select#voucherStatus(
+            class="w-full px-4 py-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500"
+          )
+            option(value="active") Đang hoạt động
+            option(value="disabled") Đã vô hiệu hóa
+            option(value="expired") Hết hạn
+
+        // ==================================================
+        // NOTE
+        // ==================================================
+
+        div(
+          class="bg-amber-50 border border-amber-100 rounded-xl p-4"
+        )
+          div(
+            class="flex items-start gap-3"
+          )
+            i(
+              class="fa-solid fa-circle-info text-amber-600 mt-0.5"
+            )
+
+            div
+              p(
+                class="text-xs font-bold text-amber-700"
+              )
+                | Lưu ý
+
+              p(
+                class="text-xs mt-1 leading-relaxed text-amber-700/80"
+              )
+                | Voucher chỉ được tính là đã sử dụng khi booking chuyển sang trạng thái paid. Việc khách hàng lưu hoặc áp dụng voucher chưa làm tăng usedCount.
+
+        // ==================================================
+        // BUTTONS
+        // ==================================================
+
+        div(
+          class="flex justify-end gap-3 pt-3"
+        )
+          button(
+            type="button"
+            onclick="closeVoucherModal()"
+            class="px-5 py-3 rounded-xl border border-gray-200 text-gray-700 font-semibold text-sm hover:bg-gray-50"
+          )
+            | Hủy
+
+          button#saveButton(
+            type="submit"
+            class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm disabled:opacity-50"
+          )
+            | Lưu voucher
+
+// ==================================================
+// TOAST
+// ==================================================
+
+div#toast(
+  class="fixed top-6 right-6 z-[100] hidden"
+)
+
+// ==================================================
+// JAVASCRIPT
+// ==================================================
+
+script.
+  let vouchers = [];
+  let editingId = null;
+  let editingUsedCount = 0;
+  let toastTimer = null;
+
+  // ==================================================
+  // AUTH
+  // ==================================================
+
+  function getAuthHeaders(includeJson = false) {
+    const token =
+      localStorage.getItem('token') ||
+      localStorage.getItem('accessToken') ||
+      '';
+
+    const headers = {
+      Accept: 'application/json'
+    };
+
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    if (includeJson) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    return headers;
+  }
+
+  // ==================================================
+  // SAFE JSON
+  // ==================================================
+
+  async function readJsonSafe(response) {
+    const contentType =
+      response.headers.get('content-type') || '';
+
+    if (!contentType.includes('application/json')) {
+      return {};
+    }
+
+    try {
+      return await response.json();
+    } catch (error) {
+      return {};
+    }
+  }
+
+  // ==================================================
+  // ESCAPE HTML
+  // ==================================================
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // ==================================================
+  // ESCAPE JS
+  // ==================================================
+
+  function escapeJs(value) {
+    return String(value ?? '')
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'");
+  }
+
+  // ==================================================
+  // CURRENCY
+  // ==================================================
+
+  function formatCurrency(value) {
+    return Number(value || 0).toLocaleString('vi-VN') + ' ₫';
+  }
+
+  // ==================================================
+  // DATE
+  // ==================================================
+
+  function formatDate(value) {
+    if (!value) {
+      return '-';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return '-';
+    }
+
+    return date.toLocaleString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  }
+
+  // ==================================================
+  // DATETIME LOCAL
+  // ==================================================
+
+  function formatDateTimeLocal(value) {
+    if (!value) {
+      return '';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return '';
+    }
+
+    const year = date.getFullYear();
+
+    const month =
+      String(date.getMonth() + 1).padStart(2, '0');
+
+    const day =
+      String(date.getDate()).padStart(2, '0');
+
+    const hours =
+      String(date.getHours()).padStart(2, '0');
+
+    const minutes =
+      String(date.getMinutes()).padStart(2, '0');
+
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+  }
+
+  // ==================================================
+  // DISPLAY STATUS
+  // ==================================================
+
+  function getDisplayStatus(voucher) {
+    const now = new Date();
+
+    const start =
+      new Date(voucher.startDate);
+
+    const end =
+      new Date(voucher.endDate);
+
+    const quantity =
+      Number(voucher.quantity || 0);
+
+    const usedCount =
+      Number(voucher.usedCount || 0);
+
+    if (voucher.status === 'disabled') {
+      return 'disabled';
+    }
+
+    if (voucher.status === 'expired') {
+      return 'expired';
+    }
+
+    if (
+      !Number.isNaN(end.getTime()) &&
+      now >= end
+    ) {
+      return 'expired';
+    }
+
+    if (
+      !Number.isNaN(start.getTime()) &&
+      now < start
+    ) {
+      return 'upcoming';
+    }
+
+    if (
+      quantity > 0 &&
+      usedCount >= quantity
+    ) {
+      return 'out_of_stock';
+    }
+
+    return 'active';
+  }
+
+  // ==================================================
+  // STATUS LABEL
+  // ==================================================
+
+  function getStatusLabel(status) {
+    const statusMap = {
+      active: {
+        text: 'Đang hoạt động',
+        className: 'bg-emerald-50 text-emerald-700'
+      },
+
+      upcoming: {
+        text: 'Chưa bắt đầu',
+        className: 'bg-blue-50 text-blue-700'
+      },
+
+      expired: {
+        text: 'Hết hạn',
+        className: 'bg-orange-50 text-orange-700'
+      },
+
+      out_of_stock: {
+        text: 'Hết lượt',
+        className: 'bg-purple-50 text-purple-700'
+      },
+
+      disabled: {
+        text: 'Đã vô hiệu hóa',
+        className: 'bg-gray-100 text-gray-600'
+      }
+    };
+
+    return (
+      statusMap[status] || {
+        text: 'Không xác định',
+        className: 'bg-gray-100 text-gray-600'
+      }
+    );
+  }
+
+  // ==================================================
+  // CREATE BUTTON
+  // ==================================================
+
+  function setCreateVoucherButtonState(
+    disabled,
+    label = 'Tạo voucher'
+  ) {
+    const button =
+      document.getElementById('createVoucherBtn');
+
+    if (!button) {
+      return;
+    }
+
+    button.disabled = Boolean(disabled);
+
+    const span =
+      button.querySelector('span');
+
+    if (span) {
+      span.textContent = label;
+    }
+  }
+
+  // ==================================================
+  // ACCESS DENIED
+  // ==================================================
+
+  function showAccessDeniedState(
+    message =
+      'Bạn không có quyền truy cập quản lý voucher.'
+  ) {
+    const tbody =
+      document.getElementById('voucherTableBody');
+
+    if (tbody) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="8" class="px-6 py-16 text-center">
+            <div class="w-14 h-14 mx-auto rounded-full bg-red-50 flex items-center justify-center text-red-500 mb-4">
+              <i class="fa-solid fa-shield-halved text-xl"></i>
+            </div>
+
+            <p class="font-semibold text-gray-700">
+              Không có quyền truy cập
+            </p>
+
+            <p class="text-sm text-gray-400 mt-1">
+              ${escapeHtml(message)}
+            </p>
+          </td>
+        </tr>
+      `;
+    }
+
+    setCreateVoucherButtonState(
+      true,
+      'Không có quyền'
+    );
+  }
+
+  // ==================================================
+  // LOAD VOUCHERS
+  // ==================================================
+
+  async function loadVouchers() {
+    try {
+      const response =
+        await fetch(
+          '/api/owner/vouchers',
+          {
+            method: 'GET',
+            headers: getAuthHeaders()
+          }
+        );
+
+      const result =
+        await readJsonSafe(response);
+
+      if (
+        response.status === 401 ||
+        response.status === 403
+      ) {
+        showAccessDeniedState(
+          result.message ||
+          result.error ||
+          'Phiên đăng nhập đã hết hoặc bạn không có quyền truy cập.'
+        );
+
+        return;
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          result.message ||
+          result.error ||
+          'Không thể tải voucher'
+        );
+      }
+
+      if (Array.isArray(result.data)) {
+        vouchers = result.data;
+      } else if (
+        Array.isArray(result.vouchers)
+      ) {
+        vouchers = result.vouchers;
+      } else if (
+        result.data &&
+        Array.isArray(result.data.vouchers)
+      ) {
+        vouchers = result.data.vouchers;
+      } else {
+        vouchers = [];
+      }
+
+      setCreateVoucherButtonState(
+        false,
+        'Tạo voucher'
+      );
+
+      updateStatistics();
+      renderVouchers();
+
+    } catch (error) {
+      console.error(
+        'LOAD VOUCHERS ERROR:',
+        error
+      );
+
+      const tbody =
+        document.getElementById(
+          'voucherTableBody'
+        );
+
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="px-6 py-16 text-center">
+              <div class="w-14 h-14 mx-auto rounded-full bg-red-50 flex items-center justify-center text-red-500 mb-4">
+                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+              </div>
+
+              <p class="font-semibold text-gray-700">
+                Không thể tải voucher
+              </p>
+
+              <p class="text-sm text-gray-400 mt-1">
+                ${escapeHtml(error.message)}
+              </p>
+
+              <button
+                type="button"
+                onclick="loadVouchers()"
+                class="mt-4 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
+              >
+                <i class="fa-solid fa-rotate-right mr-1"></i>
+                Thử lại
+              </button>
+            </td>
+          </tr>
+        `;
+      }
+
+      showToast(
+        error.message ||
+        'Không thể tải voucher',
+        'error'
+      );
+    }
+  }
+
+  // ==================================================
+  // STATISTICS
+  // ==================================================
+
+  function updateStatistics() {
+    const total =
+      vouchers.length;
+
+    const active =
+      vouchers.filter(
+        voucher =>
+          getDisplayStatus(voucher) === 'active'
+      ).length;
+
+    const expired =
+      vouchers.filter(
+        voucher =>
+          getDisplayStatus(voucher) === 'expired'
+      ).length;
+
+    const used =
+      vouchers.reduce(
+        (sum, voucher) =>
+          sum + Number(voucher.usedCount || 0),
+        0
+      );
+
+    const totalElement =
+      document.getElementById('totalVouchers');
+
+    const activeElement =
+      document.getElementById('activeVouchers');
+
+    const expiredElement =
+      document.getElementById('expiredVouchers');
+
+    const usedElement =
+      document.getElementById('usedVouchers');
+
+    if (totalElement) {
+      totalElement.textContent = total;
+    }
+
+    if (activeElement) {
+      activeElement.textContent = active;
+    }
+
+    if (expiredElement) {
+      expiredElement.textContent = expired;
+    }
+
+    if (usedElement) {
+      usedElement.textContent = used;
+    }
+  }
+
+  // ==================================================
+  // RENDER
+  // ==================================================
+
+  function renderVouchers() {
+    const tbody =
+      document.getElementById(
+        'voucherTableBody'
+      );
+
+    if (!tbody) {
+      return;
+    }
+
+    const searchElement =
+      document.getElementById(
+        'searchInput'
+      );
+
+    const statusElement =
+      document.getElementById(
+        'statusFilter'
+      );
+
+    const keyword =
+      String(
+        searchElement?.value || ''
+      )
+        .trim()
+        .toUpperCase();
+
+    const selectedStatus =
+      statusElement?.value || 'all';
+
+    const filtered =
+      vouchers.filter(
+        voucher => {
+          const code =
+            String(
+              voucher.code || ''
+            ).toUpperCase();
+
+          const yardName =
+            String(
+              voucher.yardName ||
+              voucher.yard?.name ||
+              voucher.yardId || ''
+            )
+              .toUpperCase();
+
+          const matchSearch =
+            !keyword ||
+            code.includes(keyword) ||
+            yardName.includes(keyword);
+
+          const displayStatus =
+            getDisplayStatus(voucher);
+
+          const matchStatus =
+            selectedStatus === 'all' ||
+            displayStatus === selectedStatus;
+
+          return (
+            matchSearch &&
+            matchStatus
+          );
+        }
+      );
+
+    if (!filtered.length) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="8" class="px-6 py-16 text-center">
+            <div class="w-14 h-14 mx-auto rounded-full bg-gray-100 flex items-center justify-center text-gray-400 mb-4">
+              <i class="fa-solid fa-ticket text-xl"></i>
+            </div>
+
+            <p class="font-semibold text-gray-700">
+              Không có voucher
+            </p>
+
+            <p class="text-sm text-gray-400 mt-1">
+              Chưa có voucher phù hợp với điều kiện tìm kiếm.
+            </p>
+          </td>
+        </tr>
+      `;
+
+      return;
+    }
+
+    tbody.innerHTML =
+      filtered.map(
+        voucher => {
+          const displayStatus =
+            getDisplayStatus(voucher);
+
+          const statusInfo =
+            getStatusLabel(
+              displayStatus
+            );
+
+          const quantity =
+            Number(
+              voucher.quantity || 0
+            );
+
+          const usedCount =
+            Number(
+              voucher.usedCount || 0
+            );
+
+          const remaining =
+            Math.max(
+              quantity - usedCount,
+              0
+            );
+
+          const progress =
+            quantity > 0
+              ? Math.min(
+                  100,
+                  (usedCount / quantity) * 100
+                )
+              : 0;
+
+          const voucherCode =
+            escapeHtml(
+              voucher.code || ''
+            );
+
+          const yardName =
+            escapeHtml(
+              String(
+                voucher.yardName ||
+                voucher.yard?.name ||
+                voucher.yardId || '-'
+              )
+            );
+
+          const startDate =
+            formatDate(
+              voucher.startDate
+            );
+
+          const endDate =
+            formatDate(
+              voucher.endDate
+            );
+
+          const rawId =
+            String(
+              voucher._id || ''
+            );
+
+          const canDisable =
+            voucher.status === 'active' &&
+            displayStatus === 'active';
+
+          const canEnable =
+            voucher.status === 'disabled';
+
+          const canDelete =
+            usedCount === 0;
+
+          let actionButtons = `
+            <button
+              type="button"
+              onclick="editVoucher('${escapeJs(rawId)}')"
+              class="w-9 h-9 rounded-lg border border-gray-200 text-gray-500 hover:text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50 transition"
+              title="Chỉnh sửa"
+            >
+              <i class="fa-solid fa-pen"></i>
+            </button>
+          `;
+
+          if (canDisable) {
+            actionButtons += `
+              <button
+                type="button"
+                onclick="disableVoucher('${escapeJs(rawId)}')"
+                class="w-9 h-9 rounded-lg border border-gray-200 text-gray-500 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition"
+                title="Vô hiệu hóa"
+              >
+                <i class="fa-solid fa-ban"></i>
+              </button>
+            `;
+          }
+
+          if (canEnable) {
+            actionButtons += `
+              <button
+                type="button"
+                onclick="enableVoucher('${escapeJs(rawId)}')"
+                class="w-9 h-9 rounded-lg border border-gray-200 text-gray-500 hover:text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50 transition"
+                title="Kích hoạt"
+              >
+                <i class="fa-solid fa-check"></i>
+              </button>
+            `;
+          }
+
+          if (canDelete) {
+            actionButtons += `
+              <button
+                type="button"
+                onclick="deleteVoucher('${escapeJs(rawId)}')"
+                class="w-9 h-9 rounded-lg border border-gray-200 text-gray-500 hover:text-red-600 hover:border-red-200 hover:bg-red-50 transition"
+                title="Xóa voucher"
+              >
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            `;
+          }
+
+          return `
+            <tr class="border-b border-gray-100 hover:bg-gray-50 transition">
+
+              <td class="px-6 py-5">
+                <div class="flex items-center gap-3">
+
+                  <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <i class="fa-solid fa-ticket"></i>
+                  </div>
+
+                  <div>
+                    <p class="font-bold text-gray-900 voucher-code">
+                      ${voucherCode}
+                    </p>
+                  </div>
+
+                </div>
+              </td>
+
+              <td class="px-6 py-5">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold">
+                  <i class="fa-solid fa-futbol"></i>
+                  ${yardName}
+                </span>
+              </td>
+
+              <td class="px-6 py-5">
+                <span class="font-semibold text-gray-900">
+                  ${formatCurrency(voucher.discountValue)}
+                </span>
+              </td>
+
+              <td class="px-6 py-5">
+                <span class="text-gray-700">
+                  ${quantity.toLocaleString('vi-VN')}
+                </span>
+              </td>
+
+              <td class="px-6 py-5">
+                <div class="min-w-[150px]">
+
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="text-gray-500">
+                      ${usedCount} / ${quantity} lượt
+                    </span>
+
+                    <span class="text-gray-400">
+                      ${Math.round(progress)}%
+                    </span>
+                  </div>
+
+                  <div class="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                    <div
+                      class="h-full bg-emerald-500 rounded-full"
+                      style="width: ${progress}%"
+                    ></div>
+                  </div>
+
+                  <p class="text-xs text-gray-400 mt-1">
+                    Còn ${remaining} lượt
+                  </p>
+
+                </div>
+              </td>
+
+              <td class="px-6 py-5">
+                <div class="space-y-1">
+
+                  <p class="text-xs text-gray-500">
+                    <span class="font-semibold text-gray-700">
+                      Bắt đầu:
+                    </span>
+                    ${startDate}
+                  </p>
+
+                  <p class="text-xs text-gray-500">
+                    <span class="font-semibold text-gray-700">
+                      Kết thúc:
+                    </span>
+                    ${endDate}
+                  </p>
+
+                </div>
+              </td>
+
+              <td class="px-6 py-5">
+                <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold ${statusInfo.className}">
+                  ${statusInfo.text}
+                </span>
+              </td>
+
+              <td class="px-6 py-5">
+                <div class="flex items-center justify-end gap-2">
+                  ${actionButtons}
+                </div>
+              </td>
+
+            </tr>
+          `;
+        }
+      ).join('');
+  }
+
+  // ==================================================
+  // OPEN CREATE MODAL
+  // ==================================================
+
+  function openCreateModal() {
+    editingId = null;
+    editingUsedCount = 0;
+
+    const form =
+      document.getElementById(
+        'voucherForm'
+      );
+
+    const modal =
+      document.getElementById(
+        'voucherModal'
+      );
+
+    if (!form || !modal) {
+      console.error(
+        'Không tìm thấy voucherForm hoặc voucherModal'
+      );
+
+      return;
+    }
+
+    form.reset();
+
+    document.getElementById(
+      'modalTitle'
+    ).textContent =
+      'Tạo voucher';
+
+    document.getElementById(
+      'voucherId'
+    ).value = '';
+
+    document.getElementById(
+      'statusContainer'
+    ).classList.add('hidden');
+
+    document.getElementById(
+      'quantity'
+    ).setAttribute(
+      'min',
+      '1'
+    );
+
+    document.getElementById(
+      'quantityHelp'
+    ).textContent =
+      'Tổng số lượt voucher có thể được sử dụng.';
+
+    document.getElementById(
+      'saveButton'
+    ).textContent =
+      'Lưu voucher';
+
+    modal.classList.remove('hidden');
+
+    setTimeout(
+      function() {
+        const yard =
+          document.getElementById(
+            'yardId'
+          );
+
+        if (yard) {
+          yard.focus();
+        }
+      },
+      50
+    );
+  }
+
+  // ==================================================
+  // CLOSE MODAL
+  // ==================================================
+
+  function closeVoucherModal() {
+    const modal =
+      document.getElementById(
+        'voucherModal'
+      );
+
+    if (modal) {
+      modal.classList.add('hidden');
+    }
+  }
+
+  // ==================================================
+  // EDIT VOUCHER
+  // ==================================================
+
+  async function editVoucher(id) {
+    try {
+      const response =
+        await fetch(
+          `/api/owner/vouchers/${encodeURIComponent(id)}`,
+          {
+            method: 'GET',
+            headers: getAuthHeaders()
+          }
+        );
+
+      const result =
+        await readJsonSafe(response);
+
+      if (!response.ok) {
+        throw new Error(
+          result.message ||
+          result.error ||
+          'Không thể lấy voucher'
+        );
+      }
+
+      const voucher =
+        result.data?.voucher ||
+        result.data ||
+        result.voucher;
+
+      if (!voucher) {
+        throw new Error(
+          'Không tìm thấy dữ liệu voucher'
+        );
+      }
+
+      editingId =
+        voucher._id;
+
+      editingUsedCount =
+        Number(
+          voucher.usedCount || 0
+        );
+
+      document.getElementById(
+        'modalTitle'
+      ).textContent =
+        'Chỉnh sửa voucher';
+
+      document.getElementById(
+        'voucherId'
+      ).value =
+        voucher._id || '';
+
+      document.getElementById(
+        'yardId'
+      ).value =
+        voucher.yardId || '';
+
+      document.getElementById(
+        'voucherCode'
+      ).value =
+        voucher.code || '';
+
+      document.getElementById(
+        'discountValue'
+      ).value =
+        voucher.discountValue ?? '';
+
+      document.getElementById(
+        'quantity'
+      ).value =
+        voucher.quantity ?? '';
+
+      document.getElementById(
+        'quantity'
+      ).setAttribute(
+        'min',
+        String(
+          Math.max(
+            1,
+            editingUsedCount
+          )
+        )
+      );
+
+      document.getElementById(
+        'quantityHelp'
+      ).textContent =
+        editingUsedCount > 0
+          ? `Voucher đã sử dụng ${editingUsedCount} lượt. Số lượng không được nhỏ hơn ${editingUsedCount}.`
+          : 'Tổng số lượt voucher có thể được sử dụng.';
+
+      document.getElementById(
+        'startDate'
+      ).value =
+        formatDateTimeLocal(
+          voucher.startDate
+        );
+
+      document.getElementById(
+        'endDate'
+      ).value =
+        formatDateTimeLocal(
+          voucher.endDate
+        );
+
+      const editableStatus =
+        [
+          'active',
+          'disabled',
+          'expired'
+        ].includes(
+          voucher.status
+        )
+          ? voucher.status
+          : 'active';
+
+      document.getElementById(
+        'voucherStatus'
+      ).value =
+        editableStatus;
+
+      document.getElementById(
+        'statusContainer'
+      ).classList.remove(
+        'hidden'
+      );
+
+      document.getElementById(
+        'saveButton'
+      ).textContent =
+        'Cập nhật';
+
+      document.getElementById(
+        'voucherModal'
+      ).classList.remove(
+        'hidden'
+      );
+
+    } catch (error) {
+      console.error(
+        'EDIT VOUCHER ERROR:',
+        error
+      );
+
+      showToast(
+        error.message ||
+        'Không thể chỉnh sửa voucher',
+        'error'
+      );
+    }
+  }
+
+  // ==================================================
+  // SAVE VOUCHER
+  // ==================================================
+
+  async function saveVoucher(event) {
+    event.preventDefault();
+
+    const yardElement =
+      document.getElementById(
+        'yardId'
+      );
+
+    const codeElement =
+      document.getElementById(
+        'voucherCode'
+      );
+
+    const discountElement =
+      document.getElementById(
+        'discountValue'
+      );
+
+    const quantityElement =
+      document.getElementById(
+        'quantity'
+      );
+
+    const startDateElement =
+      document.getElementById(
+        'startDate'
+      );
+
+    const endDateElement =
+      document.getElementById(
+        'endDate'
+      );
+
+    const yardId =
+      yardElement.value
+        .trim()
+        .toUpperCase();
+
+    const code =
+      codeElement.value
+        .trim()
+        .toUpperCase();
+
+    const discountValue =
+      Number(
+        discountElement.value
+      );
+
+    const quantity =
+      Number(
+        quantityElement.value
+      );
+
+    const startDate =
+      startDateElement.value;
+
+    const endDate =
+      endDateElement.value;
+
+    if (!yardId) {
+      showToast(
+        'Vui lòng chọn sân áp dụng.',
+        'error'
+      );
+
+      yardElement.focus();
+
+      return;
+    }
+
+    if (!code) {
+      showToast(
+        'Vui lòng nhập mã voucher.',
+        'error'
+      );
+
+      codeElement.focus();
+
+      return;
+    }
+
+    if (
+      !Number.isFinite(
+        discountValue
+      ) ||
+      discountValue < 0
+    ) {
+      showToast(
+        'Giá trị giảm phải lớn hơn hoặc bằng 0.',
+        'error'
+      );
+
+      discountElement.focus();
+
+      return;
+    }
+
+    if (
+      !Number.isInteger(
+        quantity
+      ) ||
+      quantity < 1
+    ) {
+      showToast(
+        'Số lượng voucher phải từ 1 trở lên.',
+        'error'
+      );
+
+      quantityElement.focus();
+
+      return;
+    }
+
+    if (
+      editingId &&
+      quantity < editingUsedCount
+    ) {
+      showToast(
+        `Số lượng không được nhỏ hơn số đã sử dụng (${editingUsedCount}).`,
+        'error'
+      );
+
+      quantityElement.focus();
+
+      return;
+    }
+
+    if (!startDate) {
+      showToast(
+        'Vui lòng chọn ngày bắt đầu.',
+        'error'
+      );
+
+      return;
+    }
+
+    if (!endDate) {
+      showToast(
+        'Vui lòng chọn ngày hết hạn.',
+        'error'
+      );
+
+      return;
+    }
+
+    const start =
+      new Date(startDate);
+
+    const end =
+      new Date(endDate);
+
+    if (
+      Number.isNaN(
+        start.getTime()
+      )
+    ) {
+      showToast(
+        'Ngày bắt đầu không hợp lệ.',
+        'error'
+      );
+
+      return;
+    }
+
+    if (
+      Number.isNaN(
+        end.getTime()
+      )
+    ) {
+      showToast(
+        'Ngày hết hạn không hợp lệ.',
+        'error'
+      );
+
+      return;
+    }
+
+    if (start >= end) {
+      showToast(
+        'Ngày bắt đầu phải trước ngày kết thúc.',
+        'error'
+      );
+
+      return;
+    }
+
+    const payload = {
+      yardId,
+      code,
+      discountValue,
+      quantity,
+      startDate,
+      endDate
+    };
+
+    if (editingId) {
+      payload.status =
+        document.getElementById(
+          'voucherStatus'
+        ).value;
+    }
+
+    try {
+      const url =
+        editingId
+          ? `/api/owner/vouchers/${encodeURIComponent(editingId)}`
+          : '/api/owner/vouchers';
+
+      const method =
+        editingId
+          ? 'PUT'
+          : 'POST';
+
+      const saveButton =
+        document.getElementById(
+          'saveButton'
+        );
+
+      saveButton.disabled = true;
+
+      saveButton.textContent =
+        editingId
+          ? 'Đang cập nhật...'
+          : 'Đang tạo...';
+
+      const response =
+        await fetch(
+          url,
+          {
+            method,
+            headers:
+              getAuthHeaders(true),
+            body:
+              JSON.stringify(
+                payload
+              )
+          }
+        );
+
+      const result =
+        await readJsonSafe(
+          response
+        );
+
+      if (!response.ok) {
+        throw new Error(
+          result.message ||
+          result.error ||
+          'Không thể lưu voucher'
+        );
+      }
+
+      showToast(
+        result.message ||
+        (
+          editingId
+            ? 'Cập nhật voucher thành công.'
+            : 'Tạo voucher thành công.'
+        ),
+        'success'
+      );
+
+      closeVoucherModal();
+
+      await loadVouchers();
+
+    } catch (error) {
+      console.error(
+        'SAVE VOUCHER ERROR:',
+        error
+      );
+
+      showToast(
+        error.message ||
+        'Không thể lưu voucher',
+        'error'
+      );
+
+    } finally {
+      const saveButton =
+        document.getElementById(
+          'saveButton'
+        );
+
+      saveButton.disabled = false;
+
+      saveButton.textContent =
+        editingId
+          ? 'Cập nhật'
+          : 'Lưu voucher';
+    }
+  }
+
+  // ==================================================
+  // CHANGE STATUS
+  // ==================================================
+
+  async function changeVoucherStatus(
+    id,
+    status
+  ) {
+    const allowedStatuses = [
+      'active',
+      'disabled',
+      'expired'
+    ];
+
+    if (
+      !allowedStatuses.includes(
+        status
+      )
+    ) {
+      showToast(
+        'Trạng thái voucher không hợp lệ.',
+        'error'
+      );
+
+      return;
+    }
+
+    try {
+      const response =
+        await fetch(
+          `/api/owner/vouchers/${encodeURIComponent(id)}/status`,
+          {
+            method: 'PATCH',
+            headers:
+              getAuthHeaders(true),
+            body:
+              JSON.stringify({
+                status
+              })
+          }
+        );
+
+      const result =
+        await readJsonSafe(
+          response
+        );
+
+      if (!response.ok) {
+        throw new Error(
+          result.message ||
+          result.error ||
+          'Không thể thay đổi trạng thái voucher'
+        );
+      }
+
+      showToast(
+        result.message ||
+        'Cập nhật trạng thái thành công.',
+        'success'
+      );
+
+      await loadVouchers();
+
+    } catch (error) {
+      console.error(
+        'CHANGE VOUCHER STATUS ERROR:',
+        error
+      );
+
+      showToast(
+        error.message ||
+        'Không thể thay đổi trạng thái voucher',
+        'error'
+      );
+    }
+  }
+
+  // ==================================================
+  // DISABLE
+  // ==================================================
+
+  async function disableVoucher(id) {
+    const confirmed =
+      confirm(
+        'Bạn có chắc muốn vô hiệu hóa voucher này?'
+      );
+
+    if (!confirmed) {
+      return;
+    }
+
+    await changeVoucherStatus(
+      id,
+      'disabled'
+    );
+  }
+
+  // ==================================================
+  // ENABLE
+  // ==================================================
+
+  async function enableVoucher(id) {
+    const confirmed =
+      confirm(
+        'Bạn có chắc muốn kích hoạt lại voucher này?'
+      );
+
+    if (!confirmed) {
+      return;
+    }
+
+    await changeVoucherStatus(
+      id,
+      'active'
+    );
+  }
+
+  // ==================================================
+  // DELETE
+  // ==================================================
+
+  async function deleteVoucher(id) {
+    const voucher =
+      vouchers.find(
+        item =>
+          String(item._id) ===
+          String(id)
+      );
+
+    if (!voucher) {
+      showToast(
+        'Không tìm thấy voucher.',
+        'error'
+      );
+
+      return;
+    }
+
+    const usedCount =
+      Number(
+        voucher.usedCount || 0
+      );
+
+    if (usedCount > 0) {
+      showToast(
+        `Không thể xóa voucher đã được sử dụng ${usedCount} lần.`,
+        'error'
+      );
+
+      return;
+    }
+
+    const confirmed =
+      confirm(
+        `Bạn có chắc muốn xóa voucher "${voucher.code}"?`
+      );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      const response =
+        await fetch(
+          `/api/owner/vouchers/${encodeURIComponent(id)}`,
+          {
+            method: 'DELETE',
+            headers:
+              getAuthHeaders()
+          }
+        );
+
+      const result =
+        await readJsonSafe(
+          response
+        );
+
+      if (!response.ok) {
+        throw new Error(
+          result.message ||
+          result.error ||
+          'Không thể xóa voucher'
+        );
+      }
+
+      showToast(
+        result.message ||
+        'Xóa voucher thành công.',
+        'success'
+      );
+
+      await loadVouchers();
+
+    } catch (error) {
+      console.error(
+        'DELETE VOUCHER ERROR:',
+        error
+      );
+
+      showToast(
+        error.message ||
+        'Không thể xóa voucher',
+        'error'
+      );
+    }
+  }
+
+  // ==================================================
+  // TOAST
+  // ==================================================
+
+  function showToast(
+    message,
+    type = 'success'
+  ) {
+    const toast =
+      document.getElementById(
+        'toast'
+      );
+
+    if (!toast) {
+      return;
+    }
+
+    const isError =
+      type === 'error';
+
+    const backgroundClass =
+      isError
+        ? 'bg-red-50 border-red-200 text-red-700'
+        : 'bg-emerald-50 border-emerald-200 text-emerald-700';
+
+    const iconClass =
+      isError
+        ? 'fa-circle-exclamation'
+        : 'fa-circle-check';
+
+    toast.innerHTML = `
+      <div
+        class="flex items-center gap-3 px-5 py-4 rounded-xl shadow-xl border ${backgroundClass}"
+      >
+        <i class="fa-solid ${iconClass}"></i>
+
+        <span class="text-sm font-medium">
+          ${escapeHtml(message)}
+        </span>
+      </div>
+    `;
+
+    toast.classList.remove(
+      'hidden'
+    );
+
+    if (toastTimer) {
+      clearTimeout(
+        toastTimer
+      );
+    }
+
+    toastTimer =
+      setTimeout(
+        function() {
+          toast.classList.add(
+            'hidden'
+          );
+        },
+        3000
+      );
+  }
+
+  // ==================================================
+  // GLOBAL FUNCTIONS
+  // ==================================================
+
+  window.openCreateModal =
+    openCreateModal;
+
+  window.closeVoucherModal =
+    closeVoucherModal;
+
+  window.editVoucher =
+    editVoucher;
+
+  window.disableVoucher =
+    disableVoucher;
+
+  window.enableVoucher =
+    enableVoucher;
+
+  window.deleteVoucher =
+    deleteVoucher;
+
+  window.changeVoucherStatus =
+    changeVoucherStatus;
+
+  window.loadVouchers =
+    loadVouchers;
+
+  // ==================================================
+  // ESC
+  // ==================================================
+
+  document.addEventListener(
+    'keydown',
+    function(event) {
+      if (
+        event.key === 'Escape'
+      ) {
+        closeVoucherModal();
+      }
+    }
+  );
+
+  // ==================================================
+  // DOM READY
+  // ==================================================
+
+  document.addEventListener(
+    'DOMContentLoaded',
+    function() {
+      const createBtn =
+        document.getElementById(
+          'createVoucherBtn'
+        );
+
+      if (createBtn) {
+        createBtn.addEventListener(
+          'click',
+          function() {
+            openCreateModal();
+          }
+        );
+      }
+
+      const searchInput =
+        document.getElementById(
+          'searchInput'
+        );
+
+      const statusFilter =
+        document.getElementById(
+          'statusFilter'
+        );
+
+      const voucherForm =
+        document.getElementById(
+          'voucherForm'
+        );
+
+      if (searchInput) {
+        searchInput.addEventListener(
+          'input',
+          function() {
+            renderVouchers();
+          }
+        );
+      }
+
+      if (statusFilter) {
+        statusFilter.addEventListener(
+          'change',
+          function() {
+            renderVouchers();
+          }
+        );
+      }
+
+      if (voucherForm) {
+        voucherForm.addEventListener(
+          'submit',
+          function(event) {
+            saveVoucher(event);
+          }
+        );
+      }
+
+      loadVouchers();
+    }
+  );

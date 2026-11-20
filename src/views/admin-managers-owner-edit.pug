@@ -1,0 +1,849 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    )
+    title Chỉnh sửa chủ sân - Admin
+
+    link(
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    )
+
+    script(src="https://cdn.tailwindcss.com")
+
+  style.
+    .owner-edit-columns { align-items: start; }
+    @media (min-width: 1280px) {
+      .owner-edit-columns { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+    }
+    .owner-account-column, .owner-category-column { min-width: 0; }
+    .owner-category-column h2 { line-height: 1.3; }
+    .owner-account-column label { font-size: 16px; }
+    .owner-account-column input { font-size: 16px; }
+    .owner-account-column p.text-xs { font-size: 14px; }
+    .owner-category-column p { font-size: 16px; }
+    .owner-category-column .category-item { min-height: 72px; font-size: 16px; }
+    .owner-category-column .category-item .text-sm { font-size: 14px; }
+    @media (max-width: 1279px) {
+      .owner-edit-columns { grid-template-columns: minmax(0, 1fr); }
+    }
+
+  body.bg-gray-50
+
+    include admin-sidebar.pug
+
+    main.main-content
+
+      include admin-header.pug
+
+      style.
+        .main-content {
+          display: flex;
+          flex-direction: column;
+          min-height: 100vh;
+          width: calc(100% - 260px);
+          min-width: 0;
+          margin-left: 260px;
+        }
+        .owner-page-section { flex: 1; width: 100%; min-width: 0; }
+        .owner-page-container { width: 100%; }
+        @media (max-width: 1024px) {
+          .sidebar { width: 220px; }
+          .main-content { width: calc(100% - 220px); margin-left: 220px; }
+        }
+        @media (max-width: 768px) {
+          .sidebar { position: relative; width: 100%; height: auto; }
+          .main-content { width: 100%; margin-left: 0; }
+          .top-navbar { padding-right: 16px; padding-left: 16px; }
+          .owner-page-section { padding: 16px; }
+          .owner-page-container { max-width: 100%; }
+        }
+
+      section.owner-page-section(class="p-8")
+
+        div.owner-page-container(class="max-w-[1600px] mx-auto")
+
+          //- ==========================================
+          //- HEADER
+          //- ==========================================
+
+          div(class="mb-6")
+
+            a(
+              href="/admin/owners"
+              class="inline-flex items-center gap-2 text-gray-500 hover:text-gray-800 text-sm"
+            )
+              i.fas.fa-arrow-left
+              | Quay lại danh sách
+
+            h1(
+              class="text-2xl font-bold text-gray-800 mt-4"
+            )
+              | Chỉnh sửa chủ sân
+
+            p(class="text-gray-500 mt-1")
+              | Cập nhật thông tin tài khoản và danh mục được cấp
+
+
+          //- ==========================================
+          //- FORM
+          //- ==========================================
+
+          form#ownerEditForm(
+            class="bg-white rounded-xl border border-gray-100 shadow-sm p-7"
+          )
+
+            //- ID chủ sân
+
+            input#ownerId(
+              type="hidden"
+              value=owner._id
+            )
+
+
+            //- ==========================================
+            div.owner-edit-columns(class="grid grid-cols-1 xl:grid-cols-2 gap-8 items-start")
+              div.owner-account-column(class="min-w-0")
+                //- THÔNG TIN TÀI KHOẢN
+                //- ==========================================
+    
+                div(class="mb-6")
+    
+                  h2(
+                    class="text-xl font-bold text-gray-800"
+                  )
+                    | Thông tin tài khoản
+    
+                  p(
+                    class="text-base text-gray-600 mt-1"
+                  )
+                    | Cập nhật thông tin cơ bản của chủ sân
+    
+    
+                div(
+                  class="grid grid-cols-1 md:grid-cols-2 gap-6"
+                )
+
+                  //- Họ tên
+    
+                  div
+    
+                    label(
+                      for="name"
+                      class="block text-base font-semibold text-gray-700 mb-2"
+                    )
+                      | Họ và tên
+    
+                      span.text-red-500
+                        |  *
+    
+                    input#name(
+                      type="text"
+                      required
+                      value=owner.name || ''
+                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                      placeholder="Nhập họ và tên"
+                    )
+    
+    
+                  //- Email
+    
+                  div
+    
+                    label(
+                      for="email"
+                      class="block text-base font-semibold text-gray-700 mb-2"
+                    )
+                      | Email
+    
+                      span.text-red-500
+                        |  *
+    
+                    input#email(
+                      type="email"
+                      required
+                      value=owner.email || ''
+                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                      placeholder="example@gmail.com"
+                    )
+    
+    
+                  //- Số điện thoại
+    
+                  div
+    
+                    label(
+                      for="phone"
+                      class="block text-base font-semibold text-gray-700 mb-2"
+                    )
+                      | Số điện thoại
+    
+                      span.text-red-500
+                        |  *
+    
+                    input#phone(
+                      type="tel"
+                      required
+                      value=owner.phone || ''
+                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                      placeholder="0901234567"
+                    )
+    
+    
+                  //- Mật khẩu mới
+    
+                  div
+    
+                    label(
+                      for="password"
+                      class="block text-base font-semibold text-gray-700 mb-2"
+                    )
+                      | Mật khẩu mới
+    
+                    input#password(
+                      type="password"
+                      minlength="6"
+                      autocomplete="new-password"
+                      placeholder="Để trống nếu không đổi"
+                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    )
+    
+                    p(
+                      class="text-xs text-gray-400 mt-1"
+                    )
+                      | Chỉ nhập nếu muốn thay đổi mật khẩu.
+    
+    
+                  //- Xác nhận mật khẩu
+    
+                  div
+    
+                    label(
+                      for="confirmPassword"
+                      class="block text-base font-semibold text-gray-700 mb-2"
+                    )
+                      | Xác nhận mật khẩu mới
+    
+                    input#confirmPassword(
+                      type="password"
+                      minlength="6"
+                      autocomplete="new-password"
+                      placeholder="Nhập lại mật khẩu mới"
+                      class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                    )
+    
+    
+                  //- Vai trò
+    
+                  div
+    
+                    label(
+                      class="block text-base font-semibold text-gray-700 mb-2"
+                    )
+                      | Vai trò
+    
+                    input(
+                      type="text"
+                      value="Chủ sân"
+                      readonly
+                      class="w-full px-4 py-3 bg-gray-100 border border-gray-300 rounded-lg text-gray-600"
+                    )
+    
+    
+                //- ==========================================
+              div.owner-category-column(class="min-w-0 rounded-xl border border-gray-200 bg-gray-50 p-5")
+                //- DANH MỤC ĐƯỢC CẤP
+                //- ==========================================
+    
+                div(
+                  class="space-y-4"
+                )
+    
+                  div(
+                    class="flex items-start justify-between mb-4"
+                  )
+    
+                    div
+    
+                      h2(
+                        class="text-xl font-bold text-gray-800"
+                      )
+                        | Danh mục sân được cấp
+    
+                      p(
+                        class="text-base text-gray-600 mt-1"
+                      )
+                        | Chủ sân có thể quản lý nhiều loại sân.
+    
+    
+                    span(
+                      class="text-xs text-gray-400"
+                    )
+                      | Có thể chọn nhiều
+    
+    
+                  //- Danh sách danh mục
+    
+                  if categories && categories.length
+    
+                    div(
+                      id="categoryList"
+                      class="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                    )
+    
+                      each category in categories
+    
+                        - var isChecked = selectedCategoryIds && selectedCategoryIds.includes(String(category._id))
+    
+                        label(
+                          class="category-item flex items-center gap-3 p-4 border border-gray-200 rounded-lg cursor-pointer hover:border-green-400 hover:bg-green-50 transition"
+                        )
+    
+                          input.category-checkbox(
+                            type="checkbox"
+                            name="categories"
+                            value=category._id
+                            checked=isChecked
+                            class="w-5 h-5 text-green-600 border-gray-300 rounded focus:ring-green-500"
+                          )
+    
+                          div(class="flex-1")
+    
+                            div(
+                              class="font-medium text-gray-800"
+                            )
+                              | #{category.name}
+    
+                            div(
+                              class="text-xs text-gray-400 mt-0.5 font-mono"
+                            )
+                              | #{category._id}
+    
+                  else
+    
+                    div(
+                      class="p-5 rounded-lg border border-yellow-200 bg-yellow-50 text-yellow-700"
+                    )
+    
+                      div(
+                        class="flex items-center gap-2"
+                      )
+    
+                        i.fas.fa-triangle-exclamation
+    
+                        span(
+                          class="font-medium"
+                        )
+                          | Chưa có danh mục sân
+    
+                      p(
+                        class="text-sm mt-1"
+                      )
+                        | Vui lòng tạo danh mục trước khi cấp quyền.
+    
+    
+                //- ==========================================
+                //- SỐ DANH MỤC ĐÃ CHỌN
+                //- ==========================================
+    
+                div#categorySelectedInfo(
+                  class="mt-3 text-sm text-green-700 bg-green-50 border border-green-100 rounded-lg px-4 py-3"
+                )
+    
+                  i.fas.fa-circle-check.mr-1
+    
+                  span#categorySelectedText
+                    | Đã chọn 0 danh mục
+    
+    
+                //- ==========================================
+                //- CẢNH BÁO
+                //- ==========================================
+    
+                div(
+                  class="mt-4 p-4 rounded-lg bg-blue-50 border border-blue-100 text-blue-700"
+                )
+    
+                  div(
+                    class="flex items-start gap-3"
+                  )
+    
+                    i.fas.fa-circle-info.mt-0-5
+    
+                    div
+    
+                      p(
+                        class="font-medium"
+                      )
+                        | Lưu ý về quyền danh mục
+    
+                      p(
+                        class="text-sm mt-1"
+                      )
+                        | Bỏ chọn một danh mục sẽ khiến chủ sân không thể tạo sân mới thuộc danh mục đó.
+    
+    
+                //- ==========================================
+            //- BUTTONS
+            //- ==========================================
+
+            div(
+              class="mt-8 pt-6 border-t border-gray-200 flex items-center justify-end gap-3"
+            )
+
+              a(
+                href="/admin/owners"
+                class="px-5 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition"
+              )
+                | Hủy
+
+              button#submitBtn(
+                type="submit"
+                class="px-5 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition flex items-center gap-2"
+              )
+
+                i.fas.fa-save
+
+                span
+                  | Lưu thay đổi
+
+
+      include admin-footer.pug
+
+
+  //- ==========================================
+  //- JAVASCRIPT
+  //- ==========================================
+
+  script.
+
+    const ownerEditForm =
+      document.getElementById('ownerEditForm');
+
+    const categoryCheckboxes =
+      document.querySelectorAll('.category-checkbox');
+
+    const categorySelectedInfo =
+      document.getElementById('categorySelectedInfo');
+
+    const categorySelectedText =
+      document.getElementById('categorySelectedText');
+
+    const submitBtn =
+      document.getElementById('submitBtn');
+
+
+    //- ==========================================
+    //- CẬP NHẬT SỐ LƯỢNG DANH MỤC
+    //- ==========================================
+
+    function updateSelectedCategories() {
+
+      const selected =
+        Array.from(categoryCheckboxes)
+          .filter(function(checkbox) {
+            return checkbox.checked;
+          });
+
+      const count =
+        selected.length;
+
+
+      categorySelectedText.textContent =
+        `Đã chọn ${count} danh mục`;
+
+
+      if (count === 0) {
+
+        categorySelectedInfo.classList.remove(
+          'text-green-700',
+          'bg-green-50',
+          'border-green-100'
+        );
+
+        categorySelectedInfo.classList.add(
+          'text-red-700',
+          'bg-red-50',
+          'border-red-100'
+        );
+
+      } else {
+
+        categorySelectedInfo.classList.remove(
+          'text-red-700',
+          'bg-red-50',
+          'border-red-100'
+        );
+
+        categorySelectedInfo.classList.add(
+          'text-green-700',
+          'bg-green-50',
+          'border-green-100'
+        );
+
+      }
+
+    }
+
+
+    //- ==========================================
+    //- EVENT CHECKBOX
+    //- ==========================================
+
+    categoryCheckboxes.forEach(function(checkbox) {
+
+      checkbox.addEventListener(
+        'change',
+        updateSelectedCategories
+      );
+
+    });
+
+
+    //- ==========================================
+    //- KHỞI TẠO
+    //- ==========================================
+
+    updateSelectedCategories();
+
+
+    //- ==========================================
+    //- SUBMIT
+    //- ==========================================
+
+    ownerEditForm.addEventListener(
+      'submit',
+      async function(event) {
+
+        event.preventDefault();
+
+
+        //- ======================================
+        //- LẤY DỮ LIỆU
+        //- ======================================
+
+        const id =
+          document
+            .getElementById('ownerId')
+            .value
+            .trim();
+
+
+        const name =
+          document
+            .getElementById('name')
+            .value
+            .trim();
+
+
+        const email =
+          document
+            .getElementById('email')
+            .value
+            .trim();
+
+
+        const phone =
+          document
+            .getElementById('phone')
+            .value
+            .trim();
+
+
+        const password =
+          document
+            .getElementById('password')
+            .value;
+
+
+        const confirmPassword =
+          document
+            .getElementById('confirmPassword')
+            .value;
+
+
+        //- ======================================
+        //- LẤY DANH MỤC
+        //- ======================================
+
+        const categories =
+          Array.from(categoryCheckboxes)
+            .filter(function(checkbox) {
+              return checkbox.checked;
+            })
+            .map(function(checkbox) {
+              return checkbox.value;
+            });
+
+
+        //- ======================================
+        //- VALIDATE ID
+        //- ======================================
+
+        if (!id) {
+
+          alert(
+            'Không xác định được tài khoản chủ sân.'
+          );
+
+          return;
+
+        }
+
+
+        //- ======================================
+        //- VALIDATE NAME
+        //- ======================================
+
+        if (!name) {
+
+          alert(
+            'Vui lòng nhập họ và tên.'
+          );
+
+          document
+            .getElementById('name')
+            .focus();
+
+          return;
+
+        }
+
+
+        //- ======================================
+        //- VALIDATE EMAIL
+        //- ======================================
+
+        if (!email) {
+
+          alert(
+            'Vui lòng nhập email.'
+          );
+
+          document
+            .getElementById('email')
+            .focus();
+
+          return;
+
+        }
+
+
+        //- ======================================
+        //- VALIDATE PHONE
+        //- ======================================
+
+        if (!phone) {
+
+          alert(
+            'Vui lòng nhập số điện thoại.'
+          );
+
+          document
+            .getElementById('phone')
+            .focus();
+
+          return;
+
+        }
+
+
+        //- ======================================
+        //- VALIDATE PASSWORD
+        //- ======================================
+
+        if (
+          password &&
+          password !== confirmPassword
+        ) {
+
+          alert(
+            'Mật khẩu xác nhận không khớp.'
+          );
+
+          document
+            .getElementById('confirmPassword')
+            .focus();
+
+          return;
+
+        }
+
+
+        if (
+          password &&
+          password.length < 6
+        ) {
+
+          alert(
+            'Mật khẩu mới phải có ít nhất 6 ký tự.'
+          );
+
+          document
+            .getElementById('password')
+            .focus();
+
+          return;
+
+        }
+
+
+        //- ======================================
+        //- VALIDATE CATEGORY
+        //- ======================================
+
+        if (categories.length === 0) {
+
+          alert(
+            'Vui lòng chọn ít nhất một danh mục sân.'
+          );
+
+          return;
+
+        }
+
+
+        //- ======================================
+        //- DISABLE BUTTON
+        //- ======================================
+
+        submitBtn.disabled = true;
+
+        submitBtn.classList.add(
+          'opacity-70',
+          'cursor-not-allowed'
+        );
+
+        submitBtn.innerHTML = `
+          <i class="fas fa-spinner fa-spin"></i>
+          <span>Đang lưu...</span>
+        `;
+
+
+        try {
+
+          //- ====================================
+          //- DATA
+          //- ====================================
+
+          const data = {
+
+            name,
+
+            email,
+
+            phone,
+
+            categories
+
+          };
+
+
+          //- Chỉ gửi password nếu muốn đổi
+
+          if (password) {
+
+            data.password =
+              password;
+
+          }
+
+
+          //- ====================================
+          //- REQUEST
+          //- ====================================
+
+          const response =
+            await fetch(
+              `/api/admin/owners/${encodeURIComponent(id)}`,
+              {
+                method: 'PUT',
+
+                headers: {
+                  'Content-Type':
+                    'application/json'
+                },
+
+                credentials: 'include',
+
+                body:
+                  JSON.stringify(data)
+
+              }
+            );
+
+
+          const result =
+            await response
+              .json()
+              .catch(function() {
+                return {};
+              });
+
+
+          //- ====================================
+          //- ERROR
+          //- ====================================
+
+          if (!response.ok) {
+
+            throw new Error(
+              result.message ||
+              result.error ||
+              'Không thể cập nhật tài khoản.'
+            );
+
+          }
+
+
+          //- ====================================
+          //- SUCCESS
+          //- ====================================
+
+          alert(
+            'Cập nhật chủ sân thành công.'
+          );
+
+
+          window.location.href =
+            '/admin/owners';
+
+
+        } catch (error) {
+
+          console.error(
+            'UPDATE OWNER ERROR:',
+            error
+          );
+
+
+          alert(
+            error.message ||
+            'Có lỗi xảy ra khi cập nhật tài khoản.'
+          );
+
+
+          //- Khôi phục button
+
+          submitBtn.disabled =
+            false;
+
+
+          submitBtn.classList.remove(
+            'opacity-70',
+            'cursor-not-allowed'
+          );
+
+
+          submitBtn.innerHTML = `
+            <i class="fas fa-save"></i>
+            <span>Lưu thay đổi</span>
+          `;
+
+        }
+
+      }
+    );

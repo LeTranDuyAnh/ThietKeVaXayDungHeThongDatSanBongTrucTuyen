@@ -1,0 +1,1570 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content="Quản lý chủ sân - Admin")
+    title Quản lý chủ sân - Admin
+
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css")
+    script(src="https://cdn.tailwindcss.com")
+
+    style.
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f5f7fb;
+        color: #1f2937;
+      }
+
+      button, input {
+        font: inherit;
+      }
+
+      .main-content {
+        margin-left: 260px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .page-content {
+        flex: 1;
+        padding: 32px;
+      }
+
+      .page-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 24px;
+      }
+
+      .page-title h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1.3;
+        color: #111827;
+      }
+
+      .page-title p {
+        margin: 6px 0 0;
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .page-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .btn-primary,
+      .btn-refresh {
+        height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all .2s ease;
+      }
+
+      .btn-primary {
+        border: none;
+        background: #16a34a;
+        color: #fff;
+      }
+
+      .btn-primary:hover {
+        background: #15803d;
+        transform: translateY(-1px);
+      }
+
+      .btn-refresh {
+        border: 1px solid #d1d5db;
+        background: #fff;
+        color: #374151;
+      }
+
+      .btn-refresh:hover {
+        background: #f9fafb;
+        border-color: #9ca3af;
+      }
+
+      .btn-refresh.loading {
+        pointer-events: none;
+        opacity: .65;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 24px;
+      }
+
+      .stat-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .stat-label {
+        margin: 0;
+        color: #6b7280;
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .stat-value {
+        margin: 7px 0 0;
+        color: #111827;
+        font-size: 28px;
+        line-height: 1;
+        font-weight: 700;
+      }
+
+      .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+      }
+
+      .stat-icon.blue {
+        background: #dbeafe;
+        color: #2563eb;
+      }
+
+      .stat-icon.green {
+        background: #dcfce7;
+        color: #16a34a;
+      }
+
+      .stat-icon.gray {
+        background: #f3f4f6;
+        color: #6b7280;
+      }
+
+      .filter-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 18px 20px;
+        margin-bottom: 20px;
+      }
+
+      .filter-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 10px;
+      }
+
+      .search-group {
+        width: 420px;
+        max-width: 100%;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #374151;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .search-wrapper {
+        position: relative;
+        width: 100%;
+      }
+
+      .search-input {
+        width: 100%;
+        height: 40px;
+        padding: 0 40px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #fff;
+        color: #111827;
+        font-size: 14px;
+        outline: none;
+        transition: all .2s ease;
+      }
+
+      .search-input:focus {
+        border-color: #16a34a;
+        box-shadow: 0 0 0 3px rgba(22, 163, 74, .08);
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        pointer-events: none;
+      }
+
+      .clear-search {
+        position: absolute;
+        right: 7px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 27px;
+        height: 27px;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 50%;
+        background: transparent;
+        color: #9ca3af;
+        cursor: pointer;
+      }
+
+      .clear-search.show {
+        display: flex;
+      }
+
+      .clear-search:hover {
+        background: #f3f4f6;
+        color: #374151;
+      }
+
+      .search-result-info {
+        margin-top: 7px;
+        color: #9ca3af;
+        font-size: 12px;
+      }
+
+      .table-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .table-header {
+        min-height: 64px;
+        padding: 16px 22px;
+        border-bottom: 1px solid #e5e7eb;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+      }
+
+      .table-title {
+        margin: 0;
+        color: #111827;
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .table-count {
+        color: #6b7280;
+        font-size: 13px;
+        white-space: nowrap;
+      }
+
+      .owner-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .owner-table th {
+        padding: 13px 20px;
+        background: #f9fafb;
+        color: #6b7280;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: left;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .owner-table td {
+        padding: 15px 20px;
+        border-top: 1px solid #f0f0f0;
+        color: #374151;
+        font-size: 14px;
+        vertical-align: middle;
+      }
+
+      .owner-table .text-center {
+        text-align: center;
+      }
+
+      .owner-table .text-right {
+        text-align: right;
+      }
+
+      .owner-table tbody tr:hover {
+        background: #fafafa;
+      }
+
+      .owner-avatar {
+        width: 40px;
+        height: 40px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #dcfce7;
+        color: #15803d;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .owner-name {
+        color: #111827;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .owner-role {
+        margin-top: 3px;
+        color: #9ca3af;
+        font-size: 11px;
+      }
+
+      .owner-email {
+        overflow-wrap: anywhere;
+      }
+
+      .owner-phone {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+      }
+
+      .owner-phone i {
+        color: #9ca3af;
+        font-size: 12px;
+      }
+
+      .role-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #dcfce7;
+        color: #15803d;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .status-active {
+        background: #dcfce7;
+        color: #15803d;
+      }
+
+      .status-pending {
+        background: #fef3c7;
+        color: #92400e;
+      }
+
+      .status-blocked,
+      .status-rejected {
+        background: #fee2e2;
+        color: #b91c1c;
+      }
+
+      .status-unknown {
+        background: #f3f4f6;
+        color: #4b5563;
+      }
+
+      .action-group {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 7px;
+      }
+
+      .action-btn {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: all .2s ease;
+      }
+
+      .action-view {
+        background: #eff6ff;
+        color: #2563eb;
+      }
+
+      .action-view:hover {
+        background: #dbeafe;
+      }
+
+      .action-edit {
+        background: #fef3c7;
+        color: #d97706;
+      }
+
+      .action-edit:hover {
+        background: #fde68a;
+      }
+
+      .action-delete {
+        background: #fee2e2;
+        color: #dc2626;
+      }
+
+      .action-delete:hover {
+        background: #fecaca;
+      }
+
+      .empty-state,
+      .loading-row {
+        padding: 60px 20px !important;
+        text-align: center;
+        color: #9ca3af;
+      }
+
+      .empty-state i,
+      .loading-row i {
+        display: inline-block;
+        margin-bottom: 12px;
+        font-size: 30px;
+      }
+
+      .empty-state p {
+        margin: 0;
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .empty-state small {
+        display: block;
+        margin-top: 6px;
+        color: #9ca3af;
+      }
+
+      .toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 10000;
+        min-width: 280px;
+        max-width: 420px;
+        padding: 14px 16px;
+        border-radius: 10px;
+        background: #111827;
+        color: #fff;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
+        display: none;
+      }
+
+      .toast.show {
+        display: block;
+        animation: toastIn .2s ease;
+      }
+
+      .toast.success {
+        background: #15803d;
+      }
+
+      .toast.error {
+        background: #dc2626;
+      }
+
+      .toast-content {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* OWNER DETAIL MODAL */
+
+      .owner-modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 9998;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(15, 23, 42, .58);
+        backdrop-filter: blur(3px);
+      }
+
+      .owner-modal-overlay.show {
+        display: flex;
+        animation: modalFadeIn .18s ease;
+      }
+
+      .owner-modal {
+        width: 100%;
+        max-width: 680px;
+        max-height: 90vh;
+        overflow-y: auto;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 25px 70px rgba(0, 0, 0, .22);
+        animation: modalSlideIn .2s ease;
+      }
+
+      .owner-modal-header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 20px 24px;
+        background: #fff;
+        border-bottom: 1px solid #e5e7eb;
+      }
+
+      .owner-modal-heading {
+        margin: 0;
+        color: #111827;
+        font-size: 19px;
+        font-weight: 700;
+      }
+
+      .owner-modal-subheading {
+        margin: 5px 0 0;
+        color: #6b7280;
+        font-size: 12px;
+      }
+
+      .owner-modal-close {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: none;
+        border-radius: 9px;
+        background: #f3f4f6;
+        color: #4b5563;
+        cursor: pointer;
+      }
+
+      .owner-modal-close:hover {
+        background: #e5e7eb;
+      }
+
+      .owner-modal-body {
+        padding: 24px;
+      }
+
+      .owner-modal-profile {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px;
+        margin-bottom: 24px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        background: #f9fafb;
+      }
+
+      .owner-modal-avatar {
+        width: 62px;
+        height: 62px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #dcfce7;
+        color: #15803d;
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .owner-modal-profile-name {
+        margin: 0 0 7px;
+        color: #111827;
+        font-size: 18px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+
+      .owner-modal-profile-id {
+        color: #6b7280;
+        font-family: monospace;
+        font-size: 12px;
+      }
+
+      .owner-modal-section-title {
+        margin: 0 0 14px;
+        color: #111827;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .owner-modal-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .owner-modal-field {
+        min-width: 0;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .owner-modal-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #9ca3af;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .owner-modal-value {
+        color: #374151;
+        font-size: 14px;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+      }
+
+      .owner-modal-categories {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .owner-category-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        background: #ecfdf5;
+        color: #047857;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .owner-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 16px 24px;
+        border-top: 1px solid #e5e7eb;
+        background: #f9fafb;
+      }
+
+      .modal-btn {
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 15px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #fff;
+        color: #374151;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .modal-btn-primary {
+        border-color: #16a34a;
+        background: #16a34a;
+        color: #fff;
+      }
+
+      .modal-btn-primary:hover {
+        background: #15803d;
+      }
+
+      .modal-loading,
+      .modal-error {
+        padding: 45px 15px;
+        text-align: center;
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .modal-loading i,
+      .modal-error i {
+        display: block;
+        margin-bottom: 12px;
+        font-size: 28px;
+      }
+
+      .modal-error {
+        color: #dc2626;
+      }
+
+      @keyframes toastIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes modalFadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+
+      @keyframes modalSlideIn {
+        from { opacity: 0; transform: translateY(12px) scale(.99); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      @media (max-width: 1100px) {
+        .stats-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .search-group {
+          width: 100%;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .main-content {
+          margin-left: 0;
+        }
+
+        .page-content {
+          padding: 20px;
+        }
+
+        .page-header {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .page-actions {
+          width: 100%;
+        }
+
+        .btn-primary,
+        .btn-refresh {
+          flex: 1;
+        }
+
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .filter-row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .search-group {
+          width: 100%;
+        }
+
+        .owner-table {
+          min-width: 1000px;
+        }
+
+        .owner-modal-overlay {
+          padding: 10px;
+        }
+
+        .owner-modal {
+          max-height: 94vh;
+          border-radius: 12px;
+        }
+
+        .owner-modal-header,
+        .owner-modal-body {
+          padding: 18px;
+        }
+
+        .owner-modal-footer {
+          padding: 14px 18px;
+        }
+
+        .owner-modal-grid {
+          grid-template-columns: 1fr;
+          gap: 14px;
+        }
+      }
+
+  body
+    include admin-sidebar.pug
+
+    main.main-content
+      include admin-header.pug
+
+      section.page-content
+        div.page-header
+          div.page-title
+            h1 Quản lý chủ sân
+            p Quản lý các tài khoản chủ sân trên hệ thống
+
+          div.page-actions
+            a.btn-primary.admin-add-button(href="/admin/owners/create" title="Thêm chủ sân")
+              i.fa-solid.fa-plus
+              |  Thêm chủ sân
+
+
+        div.stats-grid
+          div.stat-card
+            div
+              p.stat-label Tổng chủ sân
+              h2#totalOwners.stat-value 0
+            div.stat-icon.blue
+              i.fa-solid.fa-user-tie
+
+          div.stat-card
+            div
+              p.stat-label Đang hoạt động
+              h2#activeOwners.stat-value 0
+            div.stat-icon.green
+              i.fa-solid.fa-user-check
+
+          div.stat-card
+            div
+              p.stat-label Tổng cơ sở sân quản lý
+              h2#totalYards.stat-value 0
+            div.stat-icon.gray
+              i.fa-solid.fa-futbol
+
+        div.filter-card
+          div.filter-row
+            div.search-group
+              label.form-label(for="searchOwner") Tìm kiếm chủ sân
+
+              div.search-wrapper
+                i.fa-solid.fa-magnifying-glass.search-icon
+
+                input#searchOwner.search-input(
+                  type="text"
+                  placeholder="Tìm theo tên, email, số điện thoại hoặc mã..."
+                  autocomplete="off"
+                )
+
+                button#clearSearchBtn.clear-search(
+                  type="button"
+                  title="Xóa tìm kiếm"
+                  aria-label="Xóa tìm kiếm"
+                )
+                  i.fa-solid.fa-xmark
+
+            button#refreshBtn.btn-refresh(type="button" onclick="refreshOwners()" title="Làm mới danh sách" aria-label="Làm mới danh sách chủ sân")
+              i#refreshIcon.fa-solid.fa-rotate-right
+              |  Làm mới
+
+        div.table-card
+          div.table-header
+            div
+              h2.table-title Danh sách chủ sân
+            span#ownerResult.table-count 0 chủ sân
+
+          div(style="overflow-x: auto;")
+            table.owner-table
+              thead
+                tr
+                  th.text-center STT
+                  th Chủ sân
+                  th Email
+                  th Số điện thoại
+                  th Ngày tạo
+                  th.text-center Trạng thái
+                  th.text-right Thao tác
+
+              tbody#ownerTable
+                tr
+                  td.loading-row(colspan="7")
+                    i.fa-solid.fa-spinner.fa-spin
+                    br
+                    | Đang tải dữ liệu...
+
+      include admin-footer.pug
+
+    // Modal xem chi tiết chủ sân
+    div#ownerModalOverlay.owner-modal-overlay(
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="ownerModalTitle"
+      aria-hidden="true"
+    )
+      div.owner-modal
+        div.owner-modal-header
+          div
+            h2#ownerModalTitle.owner-modal-heading Thông tin chủ sân
+            p.owner-modal-subheading Chi tiết tài khoản chủ sân SportHub
+
+          button#closeOwnerModal.owner-modal-close(
+            type="button"
+            aria-label="Đóng cửa sổ"
+            title="Đóng"
+          )
+            i.fa-solid.fa-xmark
+
+        div#ownerModalBody.owner-modal-body
+          div.modal-loading
+            i.fa-solid.fa-spinner.fa-spin
+            | Đang tải thông tin...
+
+        div.owner-modal-footer
+          button#cancelOwnerModal.modal-btn(type="button")
+            i.fa-solid.fa-xmark
+            | Đóng
+
+          a#editOwnerFromModal.modal-btn.modal-btn-primary(href="#" style="display:none;")
+            i.fa-solid.fa-pen
+            | Chỉnh sửa
+
+    div#toast.toast
+      div.toast-content
+        i#toastIcon.fa-solid.fa-circle-info
+        span#toastMessage Thông báo
+
+    script.
+      'use strict';
+
+      let owners = [];
+      let filteredOwners = [];
+      let modalOwnerId = null;
+
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function formatDate(value) {
+        if (!value) return '-';
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) return '-';
+
+        return date.toLocaleDateString('vi-VN', {
+          day: '2-digit',
+          month: '2-digit',
+          year: 'numeric'
+        });
+      }
+
+      function formatStatus(status) {
+        const value = String(status || '').toLowerCase();
+
+        const statuses = {
+          active: {
+            label: 'Đang hoạt động',
+            className: 'status-active'
+          },
+          pending: {
+            label: 'Chờ xử lý',
+            className: 'status-pending'
+          },
+          blocked: {
+            label: 'Đã khóa',
+            className: 'status-blocked'
+          },
+          rejected: {
+            label: 'Đã từ chối',
+            className: 'status-rejected'
+          }
+        };
+
+        return statuses[value] || {
+          label: value || 'Chưa xác định',
+          className: 'status-unknown'
+        };
+      }
+
+      function showToast(type, message) {
+        const toast = document.getElementById('toast');
+        const icon = document.getElementById('toastIcon');
+        const messageElement = document.getElementById('toastMessage');
+
+        if (!toast || !messageElement) return;
+
+        toast.className = 'toast show ' + (type || '');
+        messageElement.textContent = message || 'Đã hoàn tất';
+
+        if (icon) {
+          icon.className = type === 'success'
+            ? 'fa-solid fa-circle-check'
+            : type === 'error'
+              ? 'fa-solid fa-circle-exclamation'
+              : 'fa-solid fa-circle-info';
+        }
+
+        window.clearTimeout(showToast.timer);
+
+        showToast.timer = window.setTimeout(() => {
+          toast.classList.remove('show');
+        }, 3000);
+      }
+
+      function setRefreshLoading(loading) {
+        const button = document.getElementById('refreshBtn');
+        const icon = document.getElementById('refreshIcon');
+
+        if (!button || !icon) return;
+
+        button.disabled = loading;
+        button.classList.toggle('loading', loading);
+
+        icon.className = loading
+          ? 'fa-solid fa-spinner fa-spin'
+          : 'fa-solid fa-rotate-right';
+      }
+
+      async function loadOwners() {
+        const table = document.getElementById('ownerTable');
+
+        if (!table) return;
+
+        table.innerHTML = `
+          <tr>
+            <td colspan="7" class="loading-row">
+              <i class="fa-solid fa-spinner fa-spin"></i>
+              <br>
+              Đang tải dữ liệu...
+            </td>
+          </tr>
+        `;
+
+        setRefreshLoading(true);
+
+        try {
+          const response = await fetch('/api/admin/owners', {
+            method: 'GET',
+            headers: {
+              Accept: 'application/json'
+            },
+            credentials: 'include'
+          });
+
+          const result = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            throw new Error(
+              result.message || `Không thể tải danh sách (${response.status})`
+            );
+          }
+
+          if (Array.isArray(result)) {
+            owners = result;
+          } else if (Array.isArray(result.data)) {
+            owners = result.data;
+          } else if (Array.isArray(result.owners)) {
+            owners = result.owners;
+          } else {
+            owners = [];
+          }
+
+          owners = owners.filter(owner =>
+            String(owner.role || '').toLowerCase() === 'owner'
+          );
+
+          filteredOwners = [...owners];
+          renderOwners();
+
+        } catch (error) {
+          console.error('LOAD OWNERS ERROR:', error);
+
+          owners = [];
+          filteredOwners = [];
+
+          table.innerHTML = `
+            <tr>
+              <td colspan="7" class="empty-state">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <p>Không thể tải danh sách chủ sân</p>
+                <small>${escapeHtml(error.message)}</small>
+              </td>
+            </tr>
+          `;
+
+          updateStatistics([]);
+          document.getElementById('ownerResult').textContent = '0 chủ sân';
+
+          showToast('error', error.message || 'Không thể tải danh sách chủ sân.');
+        } finally {
+          setRefreshLoading(false);
+        }
+      }
+
+      function renderOwners() {
+        const table = document.getElementById('ownerTable');
+        const resultCount = document.getElementById('ownerResult');
+
+        if (!table) return;
+
+        if (!filteredOwners.length) {
+          table.innerHTML = `
+            <tr>
+              <td colspan="7" class="empty-state">
+                <i class="fa-solid fa-user-tie"></i>
+                <p>Không tìm thấy tài khoản chủ sân</p>
+                <small>Hãy thử thay đổi từ khóa tìm kiếm.</small>
+              </td>
+            </tr>
+          `;
+        } else {
+          table.innerHTML = filteredOwners.map((owner, index) => {
+            const rawId = String(owner._id || '');
+            const encodedId = encodeURIComponent(rawId);
+            const name = escapeHtml(owner.name || 'Chưa cập nhật');
+            const email = escapeHtml(owner.email || '-');
+            const phone = escapeHtml(owner.phone || '-');
+            const firstLetter = escapeHtml(
+              String(owner.name || 'O').trim().charAt(0).toUpperCase() || 'O'
+            );
+
+            const status = formatStatus(owner.status);
+
+            return `
+              <tr class="owner-row">
+                <td class="text-center">${index + 1}</td>
+
+                <td>
+                  <div style="display:flex;align-items:center;gap:12px;">
+                    <div class="owner-avatar">${firstLetter}</div>
+                    <div>
+                      <div class="owner-name">${name}</div>
+                    </div>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="owner-email">${email}</span>
+                </td>
+
+                <td>
+                  <span class="owner-phone">
+                    <i class="fa-solid fa-phone"></i>
+                    ${phone}
+                  </span>
+                </td>
+
+                <td>${escapeHtml(formatDate(owner.createdAt))}</td>
+
+                <td class="text-center">
+                  <span class="status-badge ${status.className}">
+                    <i class="fa-solid fa-circle" style="font-size:6px;"></i>
+                    ${escapeHtml(status.label)}
+                  </span>
+                </td>
+
+                <td class="text-right">
+                  <div class="action-group">
+                    <button
+                      type="button"
+                      class="action-btn action-view"
+                      title="Xem thông tin chủ sân"
+                      aria-label="Xem thông tin chủ sân"
+                      data-owner-id="${escapeHtml(rawId)}"
+                      onclick="viewOwner(this.dataset.ownerId)"
+                    >
+                      <i class="fa-solid fa-eye"></i>
+                    </button>
+
+                    <a
+                      href="/admin/owners/${encodedId}/edit"
+                      class="action-btn action-edit"
+                      title="Chỉnh sửa chủ sân"
+                      aria-label="Chỉnh sửa chủ sân"
+                    >
+                      <i class="fa-solid fa-pen"></i>
+                    </a>
+
+                    <button
+                      type="button"
+                      class="action-btn action-delete"
+                      title="Xóa chủ sân"
+                      aria-label="Xóa chủ sân"
+                      data-owner-id="${escapeHtml(rawId)}"
+                      onclick="deleteOwner(this.dataset.ownerId)"
+                    >
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        if (resultCount) {
+          resultCount.textContent = `${filteredOwners.length} chủ sân`;
+        }
+
+        updateStatistics(owners);
+      }
+
+      function updateStatistics(data) {
+        const list = Array.isArray(data) ? data : [];
+        const total = list.length;
+
+        const active = list.filter(owner =>
+          String(owner.status || '').toLowerCase() === 'active'
+        ).length;
+
+        const totalYards = list.reduce((sum, owner) => {
+          const count = Number(owner.totalYards);
+          return sum + (Number.isFinite(count) && count > 0 ? count : 0);
+        }, 0);
+
+        document.getElementById('totalOwners').textContent = total;
+        document.getElementById('activeOwners').textContent = active;
+        document.getElementById('totalYards').textContent = totalYards;
+      }
+
+      function filterOwners() {
+        const input = document.getElementById('searchOwner');
+        const clearButton = document.getElementById('clearSearchBtn');
+
+        if (!input) return;
+
+        const keyword = input.value.toLowerCase().trim();
+
+        if (clearButton) {
+          clearButton.classList.toggle('show', Boolean(keyword));
+        }
+
+        if (!keyword) {
+          filteredOwners = [...owners];
+        } else {
+          filteredOwners = owners.filter(owner => {
+            const searchable = [
+              owner.name,
+              owner.email,
+              owner.phone,
+              owner._id
+            ].map(value => String(value || '').toLowerCase());
+
+            return searchable.some(value => value.includes(keyword));
+          });
+        }
+
+        renderOwners();
+      }
+
+      function clearSearch() {
+        const input = document.getElementById('searchOwner');
+
+        if (!input) return;
+
+        input.value = '';
+        filterOwners();
+        input.focus();
+      }
+
+      function openOwnerModal() {
+        const overlay = document.getElementById('ownerModalOverlay');
+
+        overlay.classList.add('show');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeOwnerModal() {
+        const overlay = document.getElementById('ownerModalOverlay');
+
+        overlay.classList.remove('show');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        modalOwnerId = null;
+      }
+
+      function renderModalError(message) {
+        document.getElementById('ownerModalBody').innerHTML = `
+          <div class="modal-error">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            ${escapeHtml(message || 'Không thể tải thông tin chủ sân.')}
+          </div>
+        `;
+
+        document.getElementById('editOwnerFromModal').style.display = 'none';
+      }
+
+      function renderOwnerDetail(owner) {
+        const ownerId = String(owner._id || '');
+        const ownerName = String(owner.name || 'Chưa cập nhật');
+        const status = formatStatus(owner.status);
+        const categories = Array.isArray(owner.categories)
+          ? owner.categories
+          : [];
+
+        const categoryHtml = categories.length
+          ? categories.map(category => {
+              const categoryName = category.name ||
+                category.categoryName ||
+                category._id ||
+                'Danh mục';
+
+              return `
+                <span class="owner-category-chip">
+                  <i class="fa-solid fa-futbol"></i>
+                  ${escapeHtml(categoryName)}
+                </span>
+              `;
+            }).join('')
+          : '<span class="owner-modal-value">Chưa được gán danh mục sân.</span>';
+
+        document.getElementById('ownerModalTitle').textContent = 'Thông tin chủ sân';
+
+        document.getElementById('ownerModalBody').innerHTML = `
+          <div class="owner-modal-profile">
+            <div class="owner-modal-avatar">
+              ${escapeHtml(ownerName.trim().charAt(0).toUpperCase() || 'O')}
+            </div>
+
+            <div>
+              <h3 class="owner-modal-profile-name">${escapeHtml(ownerName)}</h3>
+              <div style="margin-top:9px;">
+                <span class="status-badge ${status.className}">
+                  ${escapeHtml(status.label)}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="owner-modal-section-title">Thông tin tài khoản</h3>
+
+          <div class="owner-modal-grid">
+            <div class="owner-modal-field">
+              <span class="owner-modal-label">Họ và tên</span>
+              <div class="owner-modal-value">${escapeHtml(ownerName)}</div>
+            </div>
+
+            <div class="owner-modal-field">
+              <span class="owner-modal-label">Email</span>
+              <div class="owner-modal-value">${escapeHtml(owner.email || '-')}</div>
+            </div>
+
+            <div class="owner-modal-field">
+              <span class="owner-modal-label">Số điện thoại</span>
+              <div class="owner-modal-value">${escapeHtml(owner.phone || '-')}</div>
+            </div>
+
+            <div class="owner-modal-field">
+              <span class="owner-modal-label">Vai trò</span>
+              <div class="owner-modal-value">Chủ sân (owner)</div>
+            </div>
+
+            <div class="owner-modal-field">
+              <span class="owner-modal-label">Ngày tạo tài khoản</span>
+              <div class="owner-modal-value">${escapeHtml(formatDate(owner.createdAt))}</div>
+            </div>
+
+            <div class="owner-modal-field">
+              <span class="owner-modal-label">Số sân đang quản lý</span>
+              <div class="owner-modal-value">
+                <strong>${Number(owner.totalYards) || 0}</strong> sân
+              </div>
+            </div>
+
+            <div class="owner-modal-field">
+              <span class="owner-modal-label">Cập nhật gần nhất</span>
+              <div class="owner-modal-value">${escapeHtml(formatDate(owner.updatedAt))}</div>
+            </div>
+          </div>
+
+          <div style="margin-top:24px;">
+            <h3 class="owner-modal-section-title">Danh mục sân được gán</h3>
+            <div class="owner-modal-categories">${categoryHtml}</div>
+          </div>
+        `;
+
+        const editLink = document.getElementById('editOwnerFromModal');
+        editLink.href = `/admin/owners/${encodeURIComponent(ownerId)}/edit`;
+        editLink.style.display = 'inline-flex';
+      }
+
+      async function viewOwner(id) {
+        const ownerId = String(id || '').trim();
+
+        if (!ownerId) {
+          showToast('error', 'Không xác định được mã chủ sân.');
+          return;
+        }
+
+        modalOwnerId = ownerId;
+        openOwnerModal();
+
+        document.getElementById('ownerModalBody').innerHTML = `
+          <div class="modal-loading">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            Đang tải thông tin chủ sân...
+          </div>
+        `;
+
+        document.getElementById('editOwnerFromModal').style.display = 'none';
+
+        try {
+          const response = await fetch(
+            `/api/admin/owners/${encodeURIComponent(ownerId)}`,
+            {
+              method: 'GET',
+              headers: {
+                Accept: 'application/json'
+              },
+              credentials: 'include'
+            }
+          );
+
+          const result = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            throw new Error(
+              result.message || `Không thể tải thông tin (${response.status})`
+            );
+          }
+
+          const owner = result.owner || result.data;
+
+          if (!result.success || !owner || !owner._id) {
+            throw new Error(
+              result.message || 'Dữ liệu chi tiết chủ sân không hợp lệ.'
+            );
+          }
+
+          // Bỏ qua kết quả cũ nếu modal đã chuyển sang chủ sân khác.
+          if (modalOwnerId !== ownerId) return;
+
+          renderOwnerDetail(owner);
+
+        } catch (error) {
+          console.error('GET OWNER DETAIL ERROR:', error);
+
+          if (modalOwnerId === ownerId) {
+            renderModalError(error.message);
+          }
+        }
+      }
+
+      async function deleteOwner(id) {
+        const ownerId = String(id || '').trim();
+
+        const owner = owners.find(item =>
+          String(item._id) === ownerId
+        );
+
+        const ownerName = owner ? owner.name : ownerId;
+
+        if (!ownerId) {
+          showToast('error', 'Không xác định được mã chủ sân.');
+          return;
+        }
+
+        const confirmed = window.confirm(
+          `Bạn có chắc muốn xóa tài khoản chủ sân "${ownerName}"?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+          const response = await fetch(
+            `/api/admin/owners/${encodeURIComponent(ownerId)}`,
+            {
+              method: 'DELETE',
+              headers: {
+                Accept: 'application/json'
+              },
+              credentials: 'include'
+            }
+          );
+
+          const result = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            throw new Error(
+              result.message || 'Không thể xóa tài khoản chủ sân.'
+            );
+          }
+
+          showToast('success', result.message || 'Xóa chủ sân thành công.');
+
+          owners = owners.filter(item =>
+            String(item._id) !== ownerId
+          );
+
+          filterOwners();
+        } catch (error) {
+          console.error('DELETE OWNER ERROR:', error);
+          showToast('error', error.message || 'Không thể xóa chủ sân.');
+        }
+      }
+
+      async function refreshOwners() {
+        await loadOwners();
+      }
+
+      document.getElementById('searchOwner')
+        .addEventListener('input', filterOwners);
+
+      document.getElementById('clearSearchBtn')
+        .addEventListener('click', clearSearch);
+
+      document.getElementById('closeOwnerModal')
+        .addEventListener('click', closeOwnerModal);
+
+      document.getElementById('cancelOwnerModal')
+        .addEventListener('click', closeOwnerModal);
+
+      document.getElementById('ownerModalOverlay')
+        .addEventListener('click', event => {
+          if (event.target.id === 'ownerModalOverlay') {
+            closeOwnerModal();
+          }
+        });
+
+      document.addEventListener('keydown', event => {
+        if (
+          event.key === 'Escape' &&
+          document.getElementById('ownerModalOverlay').classList.contains('show')
+        ) {
+          closeOwnerModal();
+        }
+      });
+
+      loadOwners();

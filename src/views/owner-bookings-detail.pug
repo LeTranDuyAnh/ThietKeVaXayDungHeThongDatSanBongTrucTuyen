@@ -1,0 +1,333 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content="Cơ sở của bạn - SportHub")
+    title= title || 'Cơ sở của tôi - SportHub'
+    script(src="https://cdn.tailwindcss.com")
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css")
+    style.
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; }
+      body { font-family: 'Plus Jakarta Sans', sans-serif; }
+      button, input, select, textarea { font-family: inherit; }
+      ::-webkit-scrollbar { width: 7px; height: 7px; }
+      ::-webkit-scrollbar-track { background: #f1f5f9; }
+      ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+      .toast-enter { animation: toastEnter .25s ease-out; }
+      @keyframes toastEnter { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+      .loading-spin { animation: loadingSpin .8s linear infinite; }
+      @keyframes loadingSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      .pulse-soft { animation: pulseSoft 1.8s ease-in-out infinite; }
+      @keyframes pulseSoft { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+
+  body(class="bg-gray-50 text-gray-800")
+    div(class="flex h-screen overflow-hidden")
+
+      include owner-sidebar.pug
+
+      div(class="flex-1 flex flex-col min-w-0 overflow-hidden")
+
+        include owner-header.pug
+
+        main(class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8")
+          div(class="max-w-[1400px] mx-auto w-full min-w-0")
+
+            //- ================= PAGE HEADER =================
+            div(class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6")
+              div(class="flex items-center gap-3 min-w-0")
+                div(class="w-11 h-11 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0")
+                  i(class="fa-solid fa-store text-lg")
+                div(class="min-w-0")
+                  h1(class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight") Cơ sở của tôi
+                  p(class="mt-1 text-sm text-slate-500") Chọn một cơ sở để xem lịch các sân và duyệt đơn đặt sân.
+              button(type="button" id="refreshBtn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition shadow-sm shrink-0")
+                i(class="fa-solid fa-rotate-right")
+                span Làm mới
+
+            //- ================= OVERVIEW =================
+            div(class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6")
+              div(class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm")
+                p(class="text-sm font-medium text-slate-500") Tổng cơ sở
+                p(id="ovYards" class="mt-2 text-2xl font-extrabold text-slate-900") 0
+              div(class="bg-white border border-blue-200 rounded-2xl p-5 shadow-sm")
+                p(class="text-sm font-medium text-blue-600") Chờ duyệt
+                p(id="ovPending" class="mt-2 text-2xl font-extrabold text-blue-700") 0
+              div(class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm")
+                p(class="text-sm font-medium text-slate-500") Đơn hôm nay
+                p(id="ovToday" class="mt-2 text-2xl font-extrabold text-slate-900") 0
+              div(class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm min-w-0")
+                p(class="text-sm font-medium text-slate-500") Doanh thu đã xác nhận
+                p(id="ovRevenue" class="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900 truncate") 0 ₫
+
+            //- ================= TOOLBAR =================
+            div(class="flex flex-col sm:flex-row sm:items-center gap-3 mb-5")
+              div(class="relative flex-1 max-w-md")
+                i(class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm")
+                input(type="text" id="searchInput" placeholder="Tìm tên cơ sở, địa chỉ..." autocomplete="off" class="w-full h-11 pl-9 pr-4 border border-slate-200 rounded-xl bg-white text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition")
+              label(class="inline-flex items-center gap-2 text-sm font-medium text-slate-600 cursor-pointer select-none")
+                input(type="checkbox" id="onlyPending" class="w-4 h-4 rounded border-slate-300 text-blue-600")
+                | Chỉ cơ sở có đơn chờ duyệt
+
+            //- ================= YARD GRID =================
+            div(id="yardGrid" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-5")
+
+            div(id="emptyState" class="hidden py-16 px-6 text-center bg-white border border-slate-200 rounded-2xl")
+              div(class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4")
+                i(class="fa-solid fa-store-slash text-2xl")
+              h3(class="text-base font-bold text-slate-800") Không có cơ sở nào
+              p(class="text-sm text-slate-500 mt-2") Chưa có cơ sở nào phù hợp hoặc chưa có đơn đặt sân.
+
+            div(id="initialLoading" class="py-16 px-6 text-center")
+              div(class="w-12 h-12 mx-auto rounded-full border-4 border-slate-200 border-t-blue-600 loading-spin mb-4")
+              p(class="text-sm font-medium text-slate-600") Đang tải danh sách cơ sở...
+
+            div(id="toastContainer" class="fixed top-5 right-5 z-[200] w-[calc(100vw-2rem)] max-w-sm space-y-3 pointer-events-none")
+
+    script.
+      (function () {
+        'use strict';
+
+        var DETAIL_URL = !{JSON.stringify(detailUrl || '/owner/bookings/yard')};
+
+        var state = { bookings: [], yards: [] };
+
+        var els = {
+          grid: document.getElementById('yardGrid'),
+          empty: document.getElementById('emptyState'),
+          loading: document.getElementById('initialLoading'),
+          search: document.getElementById('searchInput'),
+          onlyPending: document.getElementById('onlyPending'),
+          refresh: document.getElementById('refreshBtn'),
+          ovYards: document.getElementById('ovYards'),
+          ovPending: document.getElementById('ovPending'),
+          ovToday: document.getElementById('ovToday'),
+          ovRevenue: document.getElementById('ovRevenue'),
+          toast: document.getElementById('toastContainer')
+        };
+
+        function esc(v) {
+          if (v === null || v === undefined) return '';
+          return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        function norm(v) {
+          return String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        }
+
+        function money(v) {
+          return new Intl.NumberFormat('vi-VN').format(Number(v || 0)) + ' ₫';
+        }
+
+        function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+        function toISO(v) {
+          if (!v) return '';
+          var s = String(v).trim(), m;
+          m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+          if (m) return m[3] + '-' + m[2] + '-' + m[1];
+          m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          if (m) return s;
+          var d = new Date(s);
+          if (isNaN(d.getTime())) return '';
+          return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+        }
+
+        function todayISO() {
+          var d = new Date();
+          return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+        }
+
+        function bStatus(b) {
+          return String(b.statusNormalized || b.status || '').trim().toLowerCase();
+        }
+
+        function bPaymentStatus(b) {
+          var p = b.payment && typeof b.payment === 'object' ? b.payment : {};
+          return String(p.status || b.paymentStatus || '').trim().toLowerCase();
+        }
+
+        function getYardId(b) {
+          var y = b.yard;
+          var id = b.yardId || (y && typeof y === 'object' ? (y._id || y.id) : y) || b.yardName || '';
+          return String(id || '').trim();
+        }
+
+        function getYardName(b) {
+          if (b.yardName) return b.yardName;
+          if (b.yard && typeof b.yard === 'object') return b.yard.name || b.yard.yardName || '';
+          return b.yard || '--';
+        }
+
+        function getYardAddress(b) {
+          if (!b) return '';
+          if (b.yardAddress) return b.yardAddress;
+          if (b.yardLocation) return b.yardLocation;
+          if (b.address) return b.address;
+          var y = b.yard;
+          if (y && typeof y === 'object') {
+            if (typeof y.address === 'string') return y.address;
+            if (typeof y.location === 'string') return y.location;
+            if (y.location && typeof y.location === 'object') {
+              return [y.location.address, y.location.ward, y.location.district, y.location.city].filter(Boolean).join(', ');
+            }
+          }
+          return '';
+        }
+
+        function showToast(message, type) {
+          var cfg = {
+            success: { icon: 'fa-circle-check', cls: 'bg-emerald-600' },
+            error: { icon: 'fa-circle-exclamation', cls: 'bg-red-600' },
+            warning: { icon: 'fa-triangle-exclamation', cls: 'bg-yellow-500' },
+            info: { icon: 'fa-circle-info', cls: 'bg-blue-600' }
+          };
+          var c = cfg[type] || cfg.info;
+          var w = document.createElement('div');
+          w.className = 'toast-enter pointer-events-auto flex items-start gap-3 p-4 rounded-xl shadow-xl text-white ' + c.cls;
+          w.innerHTML = '<i class="fa-solid ' + c.icon + ' mt-0.5"></i><div class="flex-1 text-sm font-medium leading-5">' + esc(message) + '</div>';
+          els.toast.appendChild(w);
+          setTimeout(function () { if (w.parentNode) w.remove(); }, 3500);
+        }
+
+        // Gom các booking theo cơ sở
+        function groupYards(bookings) {
+          var map = {};
+          var today = todayISO();
+
+          bookings.forEach(function (b) {
+            var id = getYardId(b);
+            if (!id) return;
+
+            var y = map[id];
+            if (!y) {
+              y = map[id] = {
+                id: id, name: getYardName(b), address: getYardAddress(b),
+                subFields: {}, total: 0, holding: 0, pending: 0, paid: 0,
+                today: 0, revenue: 0
+              };
+            }
+            if (!y.address) y.address = getYardAddress(b);
+
+            var sub = b.subFieldId || b.subFieldName;
+            if (sub) y.subFields[sub] = true;
+
+            var st = bStatus(b);
+            y.total++;
+            if (st === 'holding') y.holding++;
+            if (st === 'pending_payment' && bPaymentStatus(b) === 'pending_payment') y.pending++;
+            if (st === 'paid') { y.paid++; y.revenue += Number(b.totalPrice || 0); }
+            if (st !== 'cancelled' && toISO(b.displayDate || b.date) === today) y.today++;
+          });
+
+          return Object.keys(map).map(function (k) {
+            var y = map[k];
+            y.subCount = Object.keys(y.subFields).length;
+            return y;
+          });
+        }
+
+        function renderOverview(yards) {
+          var pending = 0, today = 0, revenue = 0;
+          yards.forEach(function (y) { pending += y.pending; today += y.today; revenue += y.revenue; });
+          els.ovYards.textContent = yards.length;
+          els.ovPending.textContent = pending;
+          els.ovToday.textContent = today;
+          els.ovRevenue.textContent = money(revenue);
+        }
+
+        function renderYards() {
+          var q = norm(els.search.value);
+          var onlyPending = els.onlyPending.checked;
+
+          var list = state.yards.filter(function (y) {
+            if (onlyPending && !y.pending) return false;
+            if (q && norm(y.name + ' ' + y.address).indexOf(q) === -1) return false;
+            return true;
+          });
+
+          list.sort(function (a, b) {
+            if (b.pending !== a.pending) return b.pending - a.pending;
+            return String(a.name).localeCompare(String(b.name), 'vi');
+          });
+
+          els.grid.innerHTML = '';
+          if (!list.length) { els.empty.classList.remove('hidden'); return; }
+          els.empty.classList.add('hidden');
+
+          list.forEach(function (y) {
+            var a = document.createElement('a');
+            a.href = DETAIL_URL + '?yardId=' + encodeURIComponent(y.id);
+            a.className = 'group block bg-white border rounded-2xl shadow-sm p-5 hover:shadow-lg hover:-translate-y-0.5 transition ' +
+              (y.pending ? 'border-blue-300' : 'border-slate-200');
+
+            a.innerHTML =
+              '<div class="flex items-start justify-between gap-3">' +
+                '<div class="flex items-start gap-3 min-w-0">' +
+                  '<div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0"><i class="fa-solid fa-futbol text-lg"></i></div>' +
+                  '<div class="min-w-0">' +
+                    '<h3 class="text-base font-extrabold text-slate-900 truncate">' + esc(y.name) + '</h3>' +
+                    '<p class="mt-1 text-xs text-slate-500 line-clamp-2"><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i>' + esc(y.address || 'Chưa có địa chỉ') + '</p>' +
+                  '</div>' +
+                '</div>' +
+                (y.pending
+                  ? '<span class="pulse-soft shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-600 text-white text-xs font-bold"><i class="fa-solid fa-clock text-[10px]"></i>' + y.pending + ' chờ duyệt</span>'
+                  : '') +
+              '</div>' +
+
+              '<div class="mt-5 grid grid-cols-3 gap-3">' +
+                '<div class="rounded-xl bg-slate-50 p-3"><p class="text-[11px] text-slate-400">Sân con</p><p class="mt-1 text-lg font-extrabold text-slate-900">' + y.subCount + '</p></div>' +
+                '<div class="rounded-xl bg-slate-50 p-3"><p class="text-[11px] text-slate-400">Đơn hôm nay</p><p class="mt-1 text-lg font-extrabold text-slate-900">' + y.today + '</p></div>' +
+                '<div class="rounded-xl bg-slate-50 p-3 min-w-0"><p class="text-[11px] text-slate-400">Doanh thu</p><p class="mt-1 text-sm font-extrabold text-slate-900 truncate">' + money(y.revenue) + '</p></div>' +
+              '</div>' +
+
+              '<div class="mt-4 flex items-center justify-between gap-3">' +
+                '<div class="flex flex-wrap items-center gap-2 text-xs font-semibold">' +
+                  '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700">' + y.holding + ' đang giữ</span>' +
+                  '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">' + y.paid + ' đã xác nhận</span>' +
+                '</div>' +
+                '<span class="text-sm font-bold text-blue-600 group-hover:translate-x-0.5 transition whitespace-nowrap">Xem lịch sân <i class="fa-solid fa-arrow-right ml-1"></i></span>' +
+              '</div>';
+
+            els.grid.appendChild(a);
+          });
+        }
+
+        async function load() {
+          try {
+            var res = await fetch('/api/owner/bookings', {
+              method: 'GET',
+              headers: { 'Accept': 'application/json' },
+              credentials: 'same-origin'
+            });
+            var result = await res.json();
+
+            if (!res.ok || !result.success) {
+              throw new Error(result.message || result.error || 'Không thể tải danh sách cơ sở.');
+            }
+
+            state.bookings = Array.isArray(result.data) ? result.data : (Array.isArray(result.bookings) ? result.bookings : []);
+            state.yards = groupYards(state.bookings);
+
+            renderOverview(state.yards);
+            renderYards();
+          } catch (e) {
+            console.error('LOAD YARDS ERROR:', e);
+            state.yards = [];
+            renderOverview([]);
+            renderYards();
+            showToast(e.message || 'Không thể tải danh sách cơ sở.', 'error');
+          } finally {
+            els.loading.classList.add('hidden');
+          }
+        }
+
+        els.search.addEventListener('input', renderYards);
+        els.onlyPending.addEventListener('change', renderYards);
+        els.refresh.addEventListener('click', function () { load(); });
+
+        load();
+      })();

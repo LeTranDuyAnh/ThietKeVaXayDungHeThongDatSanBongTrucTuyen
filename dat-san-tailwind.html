@@ -1,0 +1,310 @@
+<title>Đặt sân trực quan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  /* Tailwind đọc màu từ biến CSS nên sáng/tối đổi theo :root bên dưới */
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Be Vietnam Pro"', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'] },
+        colors: {
+          brand: 'var(--brand)', brandfg: 'var(--brand-fg)', page: 'var(--bg)', board: 'var(--board)',
+          label: 'var(--label-bg)', labelfg: 'var(--label-fg)', timebg: 'var(--time-bg)', timefg: 'var(--time-fg)',
+          grid: 'var(--grid)', gridstrong: 'var(--grid-strong)', cell: 'var(--cell)', hover: 'var(--hover)',
+          sel: 'var(--sel)', selb: 'var(--sel-b)', booked: 'var(--booked)', locked: 'var(--locked)',
+          event: 'var(--event)', cta: 'var(--cta)', ctafg: 'var(--cta-fg)', muted: 'var(--muted)', warn: 'var(--warn)'
+        }
+      }
+    }
+  };
+</script>
+<style>
+  /* Chỉ giữ lại bảng màu (sáng/tối) và kích thước lưới; còn lại dùng class Tailwind */
+  :root {
+    --brand: #006b3d; --brand-fg: #ffffff; --bg: #f0faf4; --board: #ffffff;
+    --label-bg: #dff3e6; --label-fg: #17382a; --time-bg: #b9e6f5; --time-fg: #1b3945;
+    --grid: #cfd8d3; --grid-strong: #b3c0b8; --cell: #ffffff; --hover: #e6f5ec;
+    --sel: #c6eddb; --sel-b: #0d3a24; --booked: #ff6361; --locked: #a3a8a5; --event: #d985e6;
+    --cta: #e2ae27; --cta-fg: #2b1e00; --muted: #4c6357; --warn: #c63d0a;
+    --lw: 76px; --cw: 50px; --rh: 50px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --brand: #0a4f30; --brand-fg: #f1faf5; --bg: #0d1713; --board: #111b16;
+      --label-bg: #1a2d23; --label-fg: #cfe8d9; --time-bg: #16313c; --time-fg: #bfe3f1;
+      --grid: #2a3a32; --grid-strong: #3b4e44; --cell: #131e18; --hover: #1d3026;
+      --sel: #1f6b46; --sel-b: #8fe3b8; --booked: #d9514f; --locked: #49514d; --event: #a45bb0;
+      --cta: #d9a227; --cta-fg: #1d1500; --muted: #9db8a9; --warn: #ff9a73;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --brand: #0a4f30; --brand-fg: #f1faf5; --bg: #0d1713; --board: #111b16;
+    --label-bg: #1a2d23; --label-fg: #cfe8d9; --time-bg: #16313c; --time-fg: #bfe3f1;
+    --grid: #2a3a32; --grid-strong: #3b4e44; --cell: #131e18; --hover: #1d3026;
+    --sel: #1f6b46; --sel-b: #8fe3b8; --booked: #d9514f; --locked: #49514d; --event: #a45bb0;
+    --cta: #d9a227; --cta-fg: #1d1500; --muted: #9db8a9; --warn: #ff9a73;
+    color-scheme: dark;
+  }
+  @media (max-width: 560px) { :root { --lw: 62px; --cw: 44px; --rh: 46px; } }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--label-fg); }
+</style>
+
+<div class="flex h-full min-h-0 flex-col font-sans text-sm leading-snug">
+
+  <!-- Thanh trên -->
+  <header class="flex flex-col gap-2.5 bg-brand px-4 pb-3 pt-3.5 text-brandfg">
+    <h1 class="m-0 text-balance text-center text-base font-bold uppercase tracking-wide sm:text-xl">Đặt lịch theo sân - trực quan</h1>
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] font-semibold" aria-label="Chú thích">
+        <span class="inline-flex items-center gap-1.5"><i class="inline-block h-[22px] w-[22px] rounded bg-white"></i>Trống</span>
+        <span class="inline-flex items-center gap-1.5"><i class="inline-block h-[22px] w-[22px] rounded bg-sel shadow-[inset_0_0_0_2px_var(--sel-b)]"></i>Đang chọn</span>
+        <span class="inline-flex items-center gap-1.5"><i class="inline-block h-[22px] w-[22px] rounded bg-booked"></i>Đã đặt</span>
+        <span class="inline-flex items-center gap-1.5"><i class="inline-block h-[22px] w-[22px] rounded bg-locked"></i>Khoá</span>
+        <span class="inline-flex items-center gap-1.5"><i class="inline-grid h-[22px] w-[22px] place-items-center rounded bg-event text-xs font-bold not-italic text-white">!</i>Sự kiện</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <label for="zoom" class="inline-flex items-center gap-2 text-xs font-semibold">Thu phóng
+          <input id="zoom" type="range" min="30" max="80" step="2" value="50" class="w-[110px] accent-[#7be0a8] max-sm:w-[90px]">
+        </label>
+        <label for="date" class="inline-flex items-center rounded-lg bg-white/20 px-3 py-1.5 font-semibold tabular-nums">
+          <input id="date" type="date" aria-label="Ngày đặt sân" class="border-0 bg-transparent font-semibold tabular-nums text-inherit [color-scheme:dark]">
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Lưu ý -->
+  <details id="notes" class="border-b border-grid bg-page px-4 py-2 text-[12.5px] text-muted">
+    <summary class="cursor-pointer font-semibold text-warn">Lưu ý khi đặt lịch</summary>
+    <ul class="mb-0.5 mt-1.5 list-disc space-y-0.5 pl-[18px]">
+      <li class="max-w-[90ch]">Vui lòng không để khoảng trống nửa tiếng giữa các ca.</li>
+      <li class="max-w-[90ch]">Lịch đã đặt không hỗ trợ huỷ.</li>
+      <li class="max-w-[90ch]">Bấm hoặc kéo chuột trên một sân để chọn nhiều ô liền nhau. Bấm lại ô đã chọn để bỏ chọn.</li>
+    </ul>
+  </details>
+
+  <!-- Lưới giờ -->
+  <main id="board" class="relative min-h-0 flex-1 overflow-auto bg-board overscroll-contain" aria-label="Lưới giờ đặt sân">
+    <div class="select-none" style="width: calc(var(--lw) + 48 * var(--cw))">
+      <div class="sticky top-0 z-[4] flex h-[38px] bg-timebg text-timefg">
+        <div class="sticky left-0 z-[5] w-[var(--lw)] shrink-0 border-r border-gridstrong bg-timebg"></div>
+        <div id="ticks" class="relative shrink-0" style="width: calc(48 * var(--cw))"></div>
+      </div>
+      <div id="rows"></div>
+    </div>
+  </main>
+
+  <!-- Thanh tổng -->
+  <footer id="bar" data-open="false" class="group rounded-t-[18px] bg-brand px-4 pb-3.5 pt-1.5 text-brandfg">
+    <button id="toggle" type="button" aria-expanded="false" aria-controls="detail" aria-label="Xem chi tiết các ô đã chọn"
+      class="grid h-[30px] w-full cursor-pointer place-items-center border-0 bg-transparent text-inherit">
+      <svg class="transition-transform motion-reduce:transition-none group-data-[open=true]:rotate-180" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>
+    </button>
+    <div id="detail" class="max-h-0 overflow-hidden transition-[max-height] duration-200 motion-reduce:transition-none group-data-[open=true]:max-h-[34vh] group-data-[open=true]:overflow-auto"></div>
+    <div class="mb-2.5 flex flex-wrap items-baseline justify-between gap-3 text-[15px] font-bold tabular-nums sm:text-lg">
+      <span id="tHours">Tổng giờ: 0h00</span>
+      <span id="tMoney">Tổng tiền: 0 đ</span>
+    </div>
+    <button id="next" type="button"
+      class="h-12 w-full cursor-pointer rounded-lg border-0 bg-cta text-base font-bold tracking-wider text-ctafg disabled:cursor-not-allowed disabled:opacity-55">TIẾP THEO</button>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var COURTS = 8, N = 48;               // 8 sân, 48 ô nửa tiếng (0:00 - 24:00)
+  var PRICE_PER_HOUR = 73500;           // đ / giờ, đổi theo bảng giá thật
+  var PRICE_PER_CELL = PRICE_PER_HOUR / 2;
+
+  /* Dữ liệu mẫu: thay bằng dữ liệu từ máy chủ của bạn.
+     status[sân][ô] = 'free' | 'booked' | 'locked' | 'event' */
+  var status = [];
+  for (var r = 0; r < COURTS; r++) status.push(new Array(N).fill('free'));
+  function fill(r, from, to, s) { for (var i = from; i < to; i++) status[r][i] = s; }
+  fill(3, 33, 36, 'booked');            // Sân 4: 16:30 - 18:00
+  fill(4, 19, 25, 'booked');            // Sân 5: 9:30 - 12:30
+  fill(5, 32, 36, 'booked');            // Sân 6: 16:00 - 18:00
+  fill(6, 34, 36, 'booked');            // Sân 7: 17:00 - 18:00
+  fill(2, 28, 30, 'event');             // Sân 3: 14:00 - 15:00
+  for (r = 0; r < COURTS; r++) fill(r, 36, N, 'locked');
+  fill(0, 35, 36, 'locked'); fill(1, 35, 36, 'locked'); fill(4, 35, 36, 'locked');
+
+  /* Class Tailwind cho từng trạng thái của ô */
+  var CELL = 'shrink-0 w-[var(--cw)] h-[var(--rh)] p-0 m-0 rounded-none appearance-none border-r border-b ';
+  var SHADOW = {
+    '': 'shadow-[inset_0_2px_0_var(--sel-b),inset_0_-2px_0_var(--sel-b)]',
+    l: 'shadow-[inset_2px_0_0_var(--sel-b),inset_0_2px_0_var(--sel-b),inset_0_-2px_0_var(--sel-b)]',
+    r: 'shadow-[inset_-2px_0_0_var(--sel-b),inset_0_2px_0_var(--sel-b),inset_0_-2px_0_var(--sel-b)]',
+    lr: 'shadow-[inset_2px_0_0_var(--sel-b),inset_-2px_0_0_var(--sel-b),inset_0_2px_0_var(--sel-b),inset_0_-2px_0_var(--sel-b)]'
+  };
+  var EVENT_MARK = "relative before:content-['!'] before:absolute before:inset-0 before:grid before:place-items-center before:text-white before:font-bold before:text-base ";
+
+  function cellClass(r, i, on, sl, sr) {
+    var s = status[r][i];
+    if (s === 'booked') return CELL + 'bg-booked border-booked cursor-not-allowed';
+    if (s === 'locked') return CELL + 'bg-locked border-locked cursor-not-allowed';
+    if (s === 'event') return CELL + 'bg-event border-event cursor-not-allowed ' + (status[r][i - 1] !== 'event' ? EVENT_MARK : 'relative');
+    if (on) return CELL + 'bg-sel border-sel cursor-pointer ' + SHADOW[(sl ? 'l' : '') + (sr ? 'r' : '')];
+    return CELL + 'bg-cell border-grid cursor-pointer hover:bg-hover' + (i % 2 ? ' border-r-gridstrong' : '');
+  }
+
+  function t(i) { return Math.floor(i / 2) + ':' + (i % 2 ? '30' : '00'); }
+  function money(v) { return v.toLocaleString('vi-VN') + ' đ'; }
+  function hours(n) { return Math.floor(n / 2) + 'h' + (n % 2 ? '30' : '00'); }
+  function key(r, i) { return r + ':' + i; }
+  var $ = function (id) { return document.getElementById(id); };
+  var board = $('board'), rowsEl = $('rows'), ticksEl = $('ticks');
+
+  /* Thanh giờ */
+  for (var i = 0; i <= N; i++) {
+    var tk = document.createElement('div');
+    var pos = i === 0 ? 'pl-1' : i === N ? '-translate-x-full pr-1' : '-translate-x-1/2';
+    tk.className = 'absolute inset-y-0 flex items-center whitespace-nowrap pb-[5px] text-xs font-semibold tabular-nums ' + pos +
+      " after:content-[''] after:absolute after:bottom-0 after:w-0.5 after:bg-[#d6a21a] " +
+      (i % 2 ? 'after:h-[3px] after:opacity-70 ' : 'after:h-[5px] ') +
+      (i === 0 ? 'after:left-0' : i === N ? 'after:right-0' : 'after:left-1/2 after:-ml-px');
+    tk.style.left = 'calc(' + i + ' * var(--cw))';
+    tk.textContent = t(i);
+    ticksEl.appendChild(tk);
+  }
+
+  /* Lưới */
+  var cells = [];
+  var LABELS = { free: 'trống', booked: 'đã đặt', locked: 'khoá', event: 'sự kiện' };
+  for (r = 0; r < COURTS; r++) {
+    var row = document.createElement('div'); row.className = 'flex h-[var(--rh)]';
+    var name = document.createElement('div');
+    name.className = 'sticky left-0 z-[3] flex w-[var(--lw)] shrink-0 items-center border-b border-r border-b-grid border-r-gridstrong bg-label pl-3 text-sm font-semibold text-labelfg max-sm:pl-2 max-sm:text-[13px]';
+    name.textContent = 'Sân ' + (r + 1);
+    row.appendChild(name);
+    cells.push([]);
+    for (i = 0; i < N; i++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.r = r; b.dataset.i = i;
+      b.setAttribute('aria-label', 'Sân ' + (r + 1) + ', ' + t(i) + ' đến ' + t(i + 1) + ', ' + LABELS[status[r][i]]);
+      if (status[r][i] !== 'free') b.tabIndex = -1;
+      b.className = cellClass(r, i, false, false, false);
+      row.appendChild(b);
+      cells[r].push(b);
+    }
+    rowsEl.appendChild(row);
+  }
+
+  /* Chọn ô */
+  var base = new Set();
+  base.add(key(1, 12)); base.add(key(1, 13));   // ví dụ ban đầu: Sân 2, 6:00 - 7:00
+  var drag = null;
+
+  function preview() {
+    if (!drag) return base;
+    var set = new Set(base);
+    var lo = Math.min(drag.a, drag.b), hi = Math.max(drag.a, drag.b);
+    for (var k = lo; k <= hi; k++) {
+      if (status[drag.r][k] !== 'free') continue;
+      if (drag.mode === 'add') set.add(key(drag.r, k)); else set.delete(key(drag.r, k));
+    }
+    return set;
+  }
+
+  function groups(set) {
+    var out = [];
+    for (var rr = 0; rr < COURTS; rr++) {
+      var start = -1;
+      for (var ii = 0; ii <= N; ii++) {
+        var on = ii < N && set.has(key(rr, ii));
+        if (on && start < 0) start = ii;
+        if (!on && start >= 0) { out.push({ r: rr, from: start, to: ii }); start = -1; }
+      }
+    }
+    return out;
+  }
+
+  function render() {
+    var set = preview();
+    for (var rr = 0; rr < COURTS; rr++) {
+      for (var ii = 0; ii < N; ii++) {
+        if (status[rr][ii] !== 'free') continue;
+        var on = set.has(key(rr, ii));
+        var cls = cellClass(rr, ii, on, on && !set.has(key(rr, ii - 1)), on && !set.has(key(rr, ii + 1)));
+        if (cells[rr][ii].className !== cls) cells[rr][ii].className = cls;
+        cells[rr][ii].setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+    }
+    var n = set.size;
+    $('tHours').textContent = 'Tổng giờ: ' + hours(n);
+    $('tMoney').textContent = 'Tổng tiền: ' + money(n * PRICE_PER_CELL);
+    $('next').disabled = n === 0;
+
+    var g = groups(set), d = $('detail');
+    d.textContent = '';
+    if (!g.length) {
+      var p = document.createElement('p'); p.className = 'm-0 mb-2.5 opacity-85'; p.textContent = 'Chưa chọn khung giờ nào.'; d.appendChild(p);
+    } else {
+      var ul = document.createElement('ul'); ul.className = 'm-0 mb-2.5 flex list-none flex-col gap-1.5 p-0';
+      g.forEach(function (x) {
+        var li = document.createElement('li');
+        li.className = 'flex flex-wrap justify-between gap-x-3 gap-y-0.5 rounded-lg bg-white/[.12] px-3 py-2 tabular-nums';
+        var l = document.createElement('span');
+        var strong = document.createElement('b'); strong.textContent = 'Sân ' + (x.r + 1);
+        l.appendChild(strong); l.appendChild(document.createTextNode('  ' + t(x.from) + ' - ' + t(x.to)));
+        var rt = document.createElement('span'); rt.textContent = money((x.to - x.from) * PRICE_PER_CELL);
+        li.appendChild(l); li.appendChild(rt); ul.appendChild(li);
+      });
+      d.appendChild(ul);
+    }
+  }
+
+  rowsEl.addEventListener('pointerdown', function (e) {
+    if (e.button !== 0) return;
+    var c = e.target.closest('button'); if (!c || status[+c.dataset.r][+c.dataset.i] !== 'free') return;
+    var r = +c.dataset.r, i = +c.dataset.i;
+    drag = { r: r, a: i, b: i, mode: base.has(key(r, i)) ? 'del' : 'add' };
+    render();
+  });
+  rowsEl.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerType !== 'mouse') return;
+    var c = e.target.closest('button');
+    if (c && +c.dataset.r === drag.r && +c.dataset.i !== drag.b) { drag.b = +c.dataset.i; render(); }
+  });
+  window.addEventListener('pointerup', function () { if (drag) { base = preview(); drag = null; render(); } });
+  window.addEventListener('pointercancel', function () { if (drag) { drag = null; render(); } });
+  rowsEl.addEventListener('click', function (e) {          // bàn phím: Enter / Space
+    if (e.detail !== 0) return;
+    var c = e.target.closest('button'); if (!c || status[+c.dataset.r][+c.dataset.i] !== 'free') return;
+    var k = key(+c.dataset.r, +c.dataset.i);
+    if (base.has(k)) base.delete(k); else base.add(k);
+    render();
+  });
+
+  /* Ngày */
+  var dateEl = $('date'), now = new Date();
+  dateEl.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  dateEl.addEventListener('change', function () { base = new Set(); render(); });
+
+  /* Thu phóng */
+  function cw() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cw')) || 50; }
+  $('zoom').addEventListener('input', function (e) {
+    var centre = (board.scrollLeft + board.clientWidth / 2) / cw();
+    document.documentElement.style.setProperty('--cw', e.target.value + 'px');
+    board.scrollLeft = centre * cw() - board.clientWidth / 2;
+  });
+
+  /* Thanh tổng */
+  function setOpen(open) { $('bar').dataset.open = open; $('toggle').setAttribute('aria-expanded', open); }
+  $('toggle').addEventListener('click', function () { setOpen($('bar').dataset.open !== 'true'); });
+  $('next').addEventListener('click', function () {
+    setOpen(true);
+    var g = groups(base).map(function (x) { return { court: x.r + 1, from: t(x.from), to: t(x.to) }; });
+    document.dispatchEvent(new CustomEvent('booking:next', { detail: { date: dateEl.value, slots: g, total: base.size * PRICE_PER_CELL } }));
+  });
+
+  if (window.matchMedia('(min-width: 700px)').matches) $('notes').open = true;
+  render();
+  board.scrollLeft = 10 * cw();   // mở lưới từ khoảng 5:00
+})();
+</script>

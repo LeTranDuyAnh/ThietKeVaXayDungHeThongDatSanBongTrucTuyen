@@ -1,0 +1,536 @@
+header(
+  class="bg-white shadow-md sticky top-0 z-[2000]"
+)
+  div(
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8")
+    div(
+      class="flex items-center justify-between h-20")
+      div(
+        class="flex items-center gap-3"
+      )
+        a(
+          href="/"
+          class="flex items-center gap-2 no-underline group"
+        )
+          div(
+            class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30 group-hover:scale-105 transition-transform duration-300"
+          )
+            i(
+              class="fas fa-futbol text-xl animate-pulse"
+            )
+          div(
+            class="flex flex-col"
+          )
+            span(
+              class="font-black text-xl tracking-wider text-gray-900 uppercase leading-none"
+            )
+              | Sport
+              span(
+                class="text-emerald-600"
+              )
+                | Hub
+
+            span(
+              class="text-[10px] font-semibold text-gray-400 tracking-widest uppercase mt-1"
+            )
+              | Arena Booking
+      nav(
+        class="hidden md:flex items-center space-x-1 lg:space-x-2"
+      )
+
+        //- Trang chủ
+        a(
+          href="/"
+          class=( 'px-3.5 py-2 rounded-lg text-sm font-semibold transition-colors no-underline ' + (activePage === 'home' ? 'text-emerald-600 bg-emerald-50' : 'text-gray-600 hover:text-emerald-600 hover:bg-gray-50') )
+        )
+          i(
+            class="fas fa-home mr-1.5"
+          )
+          | Trang chủ
+
+        //- Nổi bật
+        a(
+          href="/prominent"
+          class=( 'px-3.5 py-2 rounded-lg text-sm font-medium transition-colors no-underline ' + (activePage === 'prominent' ? 'text-emerald-600 bg-emerald-50 font-semibold' : 'text-gray-600 hover:text-emerald-600 hover:bg-gray-50') )
+        )
+          i(
+            class="fas fa-star mr-1.5"
+          )
+          | Nổi bật
+
+        //- Bản đồ
+        a(
+          href="/map"
+          class=( 'px-3.5 py-2 rounded-lg text-sm font-medium transition-colors no-underline ' + (activePage === 'map' ? 'text-emerald-600 bg-emerald-50 font-semibold' : 'text-gray-600 hover:text-emerald-600 hover:bg-gray-50') )
+        )
+          i(
+            class="fas fa-map-marked-alt mr-1.5"
+          )
+          | Bản đồ
+
+        a(
+          href="/customer/favorites"
+          class=( 'px-3.5 py-2 rounded-lg text-sm font-medium transition-colors no-underline ' + (activePage === 'favorites' ? 'text-rose-600 bg-rose-50 font-semibold' : 'text-gray-600 hover:text-rose-600 hover:bg-rose-50') )
+          aria-label="Sân yêu thích"
+        )
+          i(class="fas fa-heart mr-1.5")
+          | Yêu thích
+
+      //- ===================================================
+      //- 3. ACCOUNT
+      //- ===================================================
+
+      div(
+        id="authContainer"
+        class="flex items-center"
+      )
+
+  //- =======================================================
+  //- MOBILE NAVIGATION
+  //- =======================================================
+
+  div(
+    class="md:hidden bg-white border-t border-gray-100 px-3 py-2"
+  )
+
+    div(
+      class="flex items-center justify-around"
+    )
+
+      //- Trang chủ
+      a(
+        href="/"
+        class=( 'flex flex-col items-center justify-center py-1 px-2 text-xs no-underline transition-colors ' + (activePage === 'home' ? 'text-emerald-600 font-bold' : 'text-gray-600') )
+      )
+        i(
+          class="fas fa-home text-base mb-1"
+        )
+        span
+          | Trang chủ
+
+      //- Đặt sân
+      a(
+        href="/booking"
+        class=( 'flex flex-col items-center justify-center py-1 px-2 text-xs no-underline transition-colors ' + (activePage === 'booking' ? 'text-emerald-600 font-bold' : 'text-gray-600') )
+      )
+        i(
+          class="fas fa-calendar-alt text-base mb-1"
+        )
+        span
+          | Đặt sân
+
+      //- Voucher
+      a(
+        href="/prominent"
+        class=( 'flex flex-col items-center justify-center py-1 px-2 text-xs no-underline transition-colors ' + (activePage === 'prominent' ? 'text-emerald-600 font-bold' : 'text-gray-600') )
+      )
+        i(
+          class="fas fa-star text-base mb-1"
+        )
+        span
+          | Nổi bật
+
+      //- Thông tin
+      a(
+        href="/about"
+        class=( 'flex flex-col items-center justify-center py-1 px-2 text-xs no-underline transition-colors ' + (activePage === 'about' ? 'text-emerald-600 font-bold' : 'text-gray-600') )
+      )
+        i(
+          class="fas fa-info-circle text-base mb-1"
+        )
+        span
+          | Thông tin
+
+      //- Bản đồ
+      a(
+        href="/map"
+        class=( 'flex flex-col items-center justify-center py-1 px-2 text-xs no-underline transition-colors ' + (activePage === 'map' ? 'text-emerald-600 font-bold' : 'text-gray-600') )
+      )
+        i(
+          class="fas fa-map-marked-alt text-base mb-1"
+        )
+        span
+          | Bản đồ
+
+      a(
+        href="/customer/favorites"
+        class=( 'flex flex-col items-center justify-center py-1 px-2 text-xs no-underline transition-colors ' + (activePage === 'favorites' ? 'text-rose-600 font-bold' : 'text-gray-600') )
+        aria-label="Sân yêu thích"
+      )
+        i(class="fas fa-heart text-base mb-1")
+        span
+          | Yêu thích
+
+
+//- =========================================================
+//- AUTH JAVASCRIPT
+//- =========================================================
+
+script.
+  document.addEventListener('DOMContentLoaded', () => {
+
+    const token = localStorage.getItem('token');
+
+    let user = {};
+
+    try {
+      user = JSON.parse(
+        localStorage.getItem('user') || '{}'
+      );
+    } catch (error) {
+      console.error(
+        'Không thể đọc thông tin user:',
+        error
+      );
+
+      user = {};
+    }
+
+    const authContainer =
+      document.getElementById('authContainer');
+
+    if (!authContainer) {
+      return;
+    }
+
+    // =====================================================
+    // ĐÃ ĐĂNG NHẬP
+    // =====================================================
+
+    if (
+      token &&
+      user &&
+      (user.name || user.username)
+    ) {
+
+      const displayName =
+        user.name ||
+        user.username;
+
+      const firstLetter =
+        displayName
+          .charAt(0)
+          .toUpperCase();
+
+      //- Badge role
+      let roleBadge = '';
+
+      if (user.role === 'owner') {
+
+        roleBadge = `
+          <span
+            class="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold"
+          >
+            Chủ sân
+          </span>
+        `;
+
+      } else if (user.role === 'admin') {
+
+        roleBadge = `
+          <span
+            class="inline-flex items-center px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 text-[10px] font-bold"
+          >
+            Admin
+          </span>
+        `;
+      }
+
+      // ===================================================
+      // ACCOUNT UI
+      // ===================================================
+
+      authContainer.innerHTML = `
+
+        <div class="relative">
+
+          <!-- Account button -->
+
+          <button
+            id="accountButton"
+            type="button"
+            class="flex items-center gap-2 rounded-full px-2.5 py-1.5 bg-white border border-gray-200 hover:bg-gray-50 shadow-sm transition-all duration-200"
+          >
+
+            <!-- Avatar -->
+
+            <div
+              class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm"
+            >
+              ${firstLetter}
+            </div>
+
+            <!-- Name -->
+
+            <span
+              class="hidden sm:block font-semibold text-gray-700 text-sm max-w-[120px] truncate"
+            >
+              ${displayName}
+            </span>
+
+            <!-- Role -->
+
+            ${roleBadge}
+
+            <!-- Arrow -->
+
+            <i
+              id="accountArrow"
+              class="fas fa-chevron-down text-[10px] text-gray-400 transition-transform duration-200"
+            ></i>
+
+          </button>
+
+          <!-- Dropdown -->
+
+          <div
+            id="accountDropdown"
+            class="hidden absolute right-0 top-full mt-2 w-64 bg-white border border-gray-100 rounded-2xl shadow-xl overflow-hidden z-[100]"
+          >
+
+            <!-- User information -->
+
+            <div
+              class="px-4 py-3 bg-gray-50 border-b border-gray-100"
+            >
+
+              <div
+                class="flex items-center gap-3"
+              >
+
+                <div
+                  class="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold"
+                >
+                  ${firstLetter}
+                </div>
+
+                <div class="min-w-0">
+
+                  <p
+                    class="font-bold text-sm text-gray-900 truncate"
+                  >
+                    ${displayName}
+                  </p>
+
+                  <p
+                    class="text-xs text-gray-400"
+                  >
+                    ${user.role === 'owner'
+                      ? 'Chủ sân'
+                      : user.role === 'admin'
+                        ? 'Quản trị viên'
+                        : 'Khách hàng'}
+                  </p>
+
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- Menu -->
+
+            <div class="py-2">
+
+              <!-- Hồ sơ -->
+
+              <a
+                href="/profile"
+                class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors no-underline"
+              >
+
+                <i
+                  class="fas fa-user-circle w-5 text-center text-emerald-600"
+                ></i>
+
+                <span>
+                  Hồ sơ cá nhân
+                </span>
+
+              </a>
+
+              <!-- Đơn đặt sân -->
+
+              <a
+                href="/customer/my-bookings"
+                class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 transition-colors no-underline"
+              >
+
+                <i
+                  class="fas fa-clipboard-list w-5 text-center text-emerald-600"
+                ></i>
+
+                <span>
+                  Sân đã đặt
+                </span>
+
+              </a>
+
+              <!-- Owner -->
+
+              ${
+                user.role === 'owner'
+                  ? `
+                    <a
+                      href="/owner"
+                      class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-amber-50 hover:text-amber-600 transition-colors no-underline"
+                    >
+
+                      <i
+                        class="fas fa-store w-5 text-center text-amber-500"
+                      ></i>
+
+                      <span>
+                        Quản lý sân của tôi
+                      </span>
+
+                    </a>
+                  `
+                  : ''
+              }
+
+              <!-- Admin -->
+
+              ${
+                user.role === 'admin'
+                  ? `
+                    <a
+                      href="/admin"
+                      class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-purple-50 hover:text-purple-600 transition-colors no-underline"
+                    >
+
+                      <i
+                        class="fas fa-user-shield w-5 text-center text-purple-600"
+                      ></i>
+
+                      <span>
+                        Trang quản trị
+                      </span>
+
+                    </a>
+                  `
+                  : ''
+              }
+
+            </div>
+
+            <!-- Divider -->
+
+            <div class="border-t border-gray-100"></div>
+
+            <!-- Logout -->
+
+            <div class="p-2">
+
+              <button
+                id="logoutButton"
+                type="button"
+                class="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-red-600 hover:bg-red-50 font-semibold transition-colors text-left"
+              >
+
+                <i
+                  class="fas fa-sign-out-alt w-5 text-center"
+                ></i>
+
+                <span>
+                  Đăng xuất
+                </span>
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+      `;
+
+      // ===================================================
+      // DROPDOWN TOGGLE
+      // ===================================================
+
+      const accountButton =
+        document.getElementById('accountButton');
+
+      const accountDropdown =
+        document.getElementById('accountDropdown');
+
+      const accountArrow =
+        document.getElementById('accountArrow');
+
+      accountButton.addEventListener(
+        'click',
+        (event) => {
+
+          event.stopPropagation();
+
+          accountDropdown.classList.toggle(
+            'hidden'
+          );
+
+          accountArrow.classList.toggle(
+            'rotate-180'
+          );
+        }
+      );
+
+
+      document.addEventListener(
+        'click',
+        (event) => {
+          if (
+            !accountDropdown.contains(event.target) &&
+            !accountButton.contains(event.target)
+          ) {
+            accountDropdown.classList.add(
+              'hidden'
+            );
+            accountArrow.classList.remove(
+              'rotate-180'
+            );
+          }
+
+        }
+      );
+      const logoutButton =
+        document.getElementById('logoutButton');
+
+      if (logoutButton) {
+
+        logoutButton.addEventListener(
+          'click',
+          () => {
+
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+
+            window.location.href = '/';
+
+          }
+        );
+      }
+
+    }
+    else {
+      authContainer.innerHTML = `
+        <div class="flex items-center gap-2">
+          <!-- Login -->
+          <a
+            href="/auth?mode=login"
+            class="px-4 py-2 text-sm font-semibold text-emerald-600 hover:text-emerald-700 transition-colors no-underline"
+          >
+            Đăng nhập
+          </a>
+          <!-- Register -->
+          <a
+            href="/auth?mode=register"
+            class="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md shadow-emerald-600/20 transition-all duration-200 no-underline"
+          >
+            Đăng ký
+          </a>
+        </div>
+      `;
+    }
+  });
+
+script(src="/js/idle-logout.js" defer)

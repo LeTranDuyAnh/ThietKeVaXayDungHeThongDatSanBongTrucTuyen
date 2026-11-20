@@ -1,0 +1,99 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    title Khóa khung giờ sân
+    script(src="https://cdn.tailwindcss.com")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css")
+  body(class="bg-gray-50 text-gray-800")
+    div(class="flex h-screen overflow-hidden")
+      include owner-sidebar.pug
+      div(class="flex-1 flex flex-col min-w-0 overflow-hidden")
+        include owner-header.pug
+        main(class="flex-1 overflow-y-auto p-6 lg:p-8")
+          div(class="max-w-5xl mx-auto space-y-6")
+            div
+              h1(class="text-2xl font-bold") Khóa khung giờ
+              p(class="text-sm text-gray-500 mt-1") Đánh dấu sân không nhận đặt trong thời gian sửa chữa hoặc có việc riêng.
+            div(class="bg-white rounded-2xl border p-6")
+              form#blockForm(class="grid md:grid-cols-2 gap-4")
+                label(class="text-sm font-semibold") Cơ sở
+                  select#yard(class="mt-2 w-full border rounded-lg p-3" required)
+                    option(value="") Chọn cơ sở
+                    each yard in yards
+                      option(value=yard._id)= yard.name
+                label(class="text-sm font-semibold") Sân con
+                  select#subField(class="mt-2 w-full border rounded-lg p-3" required)
+                    option(value="") Chọn sân con
+                    each field in subFields
+                      option(value=field._id data-yard=field.yardId)= field.name
+                label(class="text-sm font-semibold") Ngày
+                  input#date(type="date" class="mt-2 w-full border rounded-lg p-3" required)
+                label(class="text-sm font-semibold") Lý do
+                  input#reason(type="text" maxlength="200" placeholder="Ví dụ: sửa mặt sân" class="mt-2 w-full border rounded-lg p-3" required)
+                div(class="md:col-span-2")
+                  p(class="text-sm font-semibold mb-2") Chọn khung giờ (30 phút)
+                  div#slots(class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-8 gap-2")
+                div(class="md:col-span-2 flex justify-end")
+                  button(type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-lg px-5 py-3") Khóa khung giờ đã chọn
+              p#notice(class="mt-4 text-sm")
+            div(class="bg-white rounded-2xl border p-6")
+              h2(class="text-lg font-bold mb-4") Các khung giờ đã khóa
+              div#blocks(class="space-y-2 text-sm text-gray-500") Chọn cơ sở, sân con và ngày để xem.
+    script.
+      const yards = !{JSON.stringify(yards)};
+      const allFields = !{JSON.stringify(subFields)};
+      const yard = document.getElementById('yard');
+      const field = document.getElementById('subField');
+      const date = document.getElementById('date');
+      const slots = document.getElementById('slots');
+      const notice = document.getElementById('notice');
+      const blocks = document.getElementById('blocks');
+      const pad = n => String(n).padStart(2, '0');
+      const api = () => `/api/owner-fields/${encodeURIComponent(yard.value)}/sub-fields/${encodeURIComponent(field.value)}/blocks`;
+      function renderSlots() {
+        slots.innerHTML = '';
+        const y = yards.find(x => x._id === yard.value) || {};
+        let [h, m] = (y.openingTime || '06:00').split(':').map(Number);
+        const [endH, endM] = (y.closingTime || '23:00').split(':').map(Number);
+        const end = endH * 60 + endM;
+        for (let t = h * 60 + m; t < end; t += 30) {
+          const value = `${pad(Math.floor(t / 60))}:${pad(t % 60)}`;
+          const label = document.createElement('label');
+          label.className = 'border rounded-lg p-2 text-center text-sm cursor-pointer hover:border-emerald-500';
+          label.innerHTML = `<input type="checkbox" name="slot" value="${value}" class="mr-1 accent-emerald-600">${value}`;
+          slots.append(label);
+        }
+      }
+      async function loadBlocks() {
+        if (!yard.value || !field.value || !date.value) return;
+        const [yy, mm, dd] = date.value.split('-');
+        const res = await fetch(`${api()}?date=${dd}/${mm}/${yy}`);
+        const data = await res.json();
+        blocks.innerHTML = '';
+        if (!data.success || !data.data.length) { blocks.textContent = 'Chưa có khung giờ nào bị khóa.'; return; }
+        const yardName = yard.options[yard.selectedIndex]?.text || '';
+        const fieldName = field.options[field.selectedIndex]?.text || '';
+        const summary = document.createElement('div');
+        summary.className = 'mb-3 rounded-lg bg-emerald-50 border border-emerald-100 p-3 text-emerald-900';
+        summary.textContent = `Cơ sở: ${yardName} · Sân bị khóa: ${fieldName} · Ngày: ${dd}/${mm}/${yy}`;
+        blocks.append(summary);
+        data.data.forEach(item => {
+          const row = document.createElement('div'); row.className = 'flex items-center justify-between border rounded-lg p-3';
+          const text = document.createElement('span'); text.textContent = `${fieldName} · ${item.slot} · ${item.reason}`;
+          const button = document.createElement('button'); button.className = 'text-red-600 font-semibold'; button.textContent = 'Mở khóa';
+          button.onclick = async () => { const r = await fetch(`${api()}/${item._id}`, { method: 'DELETE' }); const d = await r.json(); notice.textContent = d.message; loadBlocks(); };
+          row.append(text, button); blocks.append(row);
+        });
+      }
+      yard.onchange = () => { field.value = ''; [...field.options].forEach(o => { if (o.value) o.hidden = o.dataset.yard !== yard.value; }); renderSlots(); loadBlocks(); };
+      field.onchange = loadBlocks; date.onchange = loadBlocks;
+      document.getElementById('blockForm').onsubmit = async e => {
+        e.preventDefault(); notice.textContent = '';
+        const [yy, mm, dd] = date.value.split('-');
+        const selected = [...document.querySelectorAll('input[name="slot"]:checked')].map(x => x.value);
+        if (!selected.length) { notice.textContent = 'Hãy chọn ít nhất một khung giờ.'; return; }
+        const res = await fetch(api(), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: `${dd}/${mm}/${yy}`, slots: selected, reason: document.getElementById('reason').value }) });
+        const data = await res.json(); notice.textContent = data.message || 'Có lỗi xảy ra.';
+        if (res.ok) { document.getElementById('reason').value = ''; document.querySelectorAll('input[name="slot"]:checked').forEach(x => x.checked = false); loadBlocks(); }
+      };

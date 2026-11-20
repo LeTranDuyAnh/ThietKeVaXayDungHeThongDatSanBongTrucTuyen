@@ -1,0 +1,1290 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content="Lịch sân & duyệt đơn - SportHub")
+    title= title || 'Lịch sân - SportHub'
+    script(src="https://cdn.tailwindcss.com")
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css")
+    style.
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; width: 100%; min-height: 100%; }
+      body { font-family: 'Plus Jakarta Sans', sans-serif; }
+      button, input, select, textarea { font-family: inherit; }
+      ::-webkit-scrollbar { width: 7px; height: 7px; }
+      ::-webkit-scrollbar-track { background: #f1f5f9; }
+      ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+      ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+      .modal-backdrop { backdrop-filter: blur(3px); }
+      .toast-enter { animation: toastEnter .25s ease-out; }
+      @keyframes toastEnter { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+      .loading-spin { animation: loadingSpin .8s linear infinite; }
+      @keyframes loadingSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      .pulse-soft { animation: pulseSoft 1.8s ease-in-out infinite; }
+      @keyframes pulseSoft { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
+      .hour-lines {
+        background-image: linear-gradient(to bottom, #e8edf3 1px, transparent 1px);
+        background-size: 100% 64px;
+        background-position: 0 10px;
+      }
+      .booking-card { box-shadow: 0 1px 2px rgba(15, 23, 42, .06); }
+      .bill-preview-image { max-height: 520px; object-fit: contain; }
+      .bill-modal-image { max-height: calc(100vh - 160px); object-fit: contain; }
+
+  body(class="bg-gray-50 text-gray-800")
+    div(class="flex h-screen overflow-hidden")
+
+      include owner-sidebar.pug
+
+      div(class="flex-1 flex flex-col min-w-0 overflow-hidden")
+
+        include owner-header.pug
+
+        main(class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8")
+          div(class="max-w-[1800px] mx-auto w-full min-w-0")
+
+            //- ================= PAGE HEADER =================
+            div(class="mb-5")
+              a(id="backLink" href=(listUrl || '/owner/orders') class="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 hover:text-blue-600 transition mb-3")
+                i(class="fa-solid fa-arrow-left")
+                | Tất cả cơ sở
+
+              div(class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4")
+                div(class="flex items-center gap-3 min-w-0")
+                  div(class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0")
+                    i(class="fa-solid fa-futbol text-lg")
+                  div(class="min-w-0")
+                    h1(id="yardTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight truncate") Đang tải...
+                    p(id="yardAddress" class="mt-1 text-sm text-slate-500 truncate")
+
+                div(class="flex flex-wrap items-center gap-2 sm:gap-3")
+                  div(id="dateNav" class="inline-flex items-center bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden")
+                    button(type="button" id="prevDayBtn" class="w-10 h-10 text-slate-500 hover:bg-slate-50 transition" title="Hôm qua")
+                      i(class="fa-solid fa-chevron-left")
+                    input(type="date" id="dateInput" class="h-10 px-2 text-sm font-semibold text-slate-800 border-x border-slate-200 focus:outline-none")
+                    button(type="button" id="nextDayBtn" class="w-10 h-10 text-slate-500 hover:bg-slate-50 transition" title="Ngày mai")
+                      i(class="fa-solid fa-chevron-right")
+                  button(type="button" id="todayBtn" class="h-10 px-4 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition shadow-sm") Hôm nay
+                  button(type="button" id="refreshBtn" class="inline-flex items-center justify-center gap-2 h-10 px-4 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50 transition shadow-sm")
+                    i(class="fa-solid fa-rotate-right")
+                    span Làm mới
+
+            //- ================= DAY STATS =================
+            div(id="dayStats" class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-5")
+              div(class="bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm flex items-center gap-3")
+                div(class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0")
+                  i(class="fa-solid fa-hourglass-half")
+                div
+                  p(class="text-xs text-slate-500") Đang giữ chỗ (ngày)
+                  p(id="statHolding" class="text-xl font-extrabold text-slate-900") 0
+              div(class="bg-white border border-blue-200 rounded-2xl px-4 py-3 shadow-sm flex items-center gap-3")
+                div(class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0")
+                  i(class="fa-solid fa-clock")
+                div
+                  p(class="text-xs text-blue-600") Chờ duyệt (cả cơ sở)
+                  p(id="statPending" class="text-xl font-extrabold text-blue-700") 0
+              div(class="bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm flex items-center gap-3")
+                div(class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0")
+                  i(class="fa-solid fa-circle-check")
+                div
+                  p(class="text-xs text-slate-500") Đã xác nhận (ngày)
+                  p(id="statPaid" class="text-xl font-extrabold text-slate-900") 0
+              div(class="bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm flex items-center gap-3 min-w-0")
+                div(class="w-10 h-10 rounded-xl bg-violet-100 text-violet-600 flex items-center justify-center shrink-0")
+                  i(class="fa-solid fa-money-bill-wave")
+                div(class="min-w-0")
+                  p(class="text-xs text-slate-500") Doanh thu (ngày)
+                  p(id="statRevenue" class="text-lg font-extrabold text-slate-900 truncate") 0 ₫
+
+            div(id="mainGrid" class="grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_340px] gap-5 items-start")
+
+              //- ================= TIMELINE =================
+              div(class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden min-w-0")
+                div(class="px-4 sm:px-5 py-3 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3")
+                  div
+                    h2(id="dayLabel" class="text-base font-bold text-slate-900") --
+                    p(id="dayHint" class="text-xs text-slate-500 mt-0.5") --
+                  div(class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-slate-600")
+                    span(class="inline-flex items-center gap-1.5")
+                      span(class="w-3 h-3 rounded bg-rose-200 border border-rose-300")
+                      | Đã xác nhận
+                    span(class="inline-flex items-center gap-1.5")
+                      span(class="w-3 h-3 rounded bg-sky-200 border border-sky-400")
+                      | Chờ duyệt
+                    span(class="inline-flex items-center gap-1.5")
+                      span(class="w-3 h-3 rounded bg-amber-200 border border-amber-300")
+                      | Đang giữ
+                    span(class="inline-flex items-center gap-1.5")
+                      span(class="w-3 h-3 rounded border border-dashed border-emerald-400 bg-emerald-50")
+                      | Trống
+                    label(class="inline-flex items-center gap-1.5 cursor-pointer select-none text-slate-500")
+                      input(type="checkbox" id="showCancelled" class="w-3.5 h-3.5 rounded border-slate-300 text-blue-600")
+                      | Hiện đơn đã hủy
+
+                div(id="timelineScroll" class="overflow-auto max-h-[calc(100vh-330px)] min-h-[360px] relative")
+                  div(id="timelineHost")
+
+                div(id="timelineEmpty" class="hidden py-16 px-6 text-center")
+                  div(class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4")
+                    i(class="fa-solid fa-calendar-xmark text-2xl")
+                  h3(id="timelineEmptyTitle" class="text-base font-bold text-slate-800") Chưa có dữ liệu sân
+                  p(id="timelineEmptyText" class="text-sm text-slate-500 mt-2 max-w-md mx-auto") Cơ sở này chưa có đơn đặt sân nào.
+
+                div(id="initialLoading" class="py-16 px-6 text-center")
+                  div(class="w-12 h-12 mx-auto rounded-full border-4 border-slate-200 border-t-blue-600 loading-spin mb-4")
+                  p(class="text-sm font-medium text-slate-600") Đang tải lịch sân...
+
+              //- ================= PENDING QUEUE =================
+              div(class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden")
+                div(class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3")
+                  div
+                    h2(class="text-base font-bold text-slate-900") Đơn chờ duyệt
+                    p(class="text-xs text-slate-500 mt-0.5") Khách đã gửi bill, chờ bạn kiểm tra.
+                  span(id="queueCount" class="min-w-[28px] h-7 px-2 rounded-full bg-blue-600 text-white text-xs font-bold inline-flex items-center justify-center") 0
+                div(id="queueList" class="max-h-[calc(100vh-330px)] min-h-[120px] overflow-y-auto divide-y divide-slate-100")
+
+            //- ================= YARD PICKER (khi chưa chọn cơ sở) =================
+            div(id="yardPicker" class="hidden")
+              div(class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6")
+                div(class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm")
+                  p(class="text-sm font-medium text-slate-500") Tổng cơ sở
+                  p(id="ovYards" class="mt-2 text-2xl font-extrabold text-slate-900") 0
+                div(class="bg-white border border-blue-200 rounded-2xl p-5 shadow-sm")
+                  p(class="text-sm font-medium text-blue-600") Chờ duyệt
+                  p(id="ovPending" class="mt-2 text-2xl font-extrabold text-blue-700") 0
+                div(class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm")
+                  p(class="text-sm font-medium text-slate-500") Đơn hôm nay
+                  p(id="ovToday" class="mt-2 text-2xl font-extrabold text-slate-900") 0
+                div(class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm min-w-0")
+                  p(class="text-sm font-medium text-slate-500") Doanh thu đã xác nhận
+                  p(id="ovRevenue" class="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900 truncate") 0 ₫
+
+              div(class="relative max-w-md mb-5")
+                i(class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm")
+                input(type="text" id="yardSearch" placeholder="Tìm tên cơ sở, địa chỉ..." autocomplete="off" class="w-full h-11 pl-9 pr-4 border border-slate-200 rounded-xl bg-white text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition")
+
+              div(id="yardGrid" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-5")
+                div(class="col-span-full py-16 text-center")
+                  div(class="w-12 h-12 mx-auto rounded-full border-4 border-slate-200 border-t-blue-600 loading-spin mb-4")
+                  p(class="text-sm font-medium text-slate-600") Đang tải danh sách cơ sở...
+
+              div(id="yardEmpty" class="hidden py-16 px-6 text-center bg-white border border-slate-200 rounded-2xl")
+                div(class="w-16 h-16 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-4")
+                  i(class="fa-solid fa-store-slash text-2xl")
+                h3(class="text-base font-bold text-slate-800") Không có cơ sở nào
+                p(class="text-sm text-slate-500 mt-2") Chưa có cơ sở nào phù hợp.
+
+            //- ================= DETAIL MODAL =================
+            div(id="detailModal" class="hidden fixed inset-0 z-[100] items-center justify-center p-4 sm:p-6")
+              div(class="modal-backdrop absolute inset-0 bg-slate-900/50" data-close-detail="true")
+              div(class="relative w-full max-w-5xl max-h-[calc(100vh-2rem)] sm:max-h-[calc(100vh-3rem)] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col")
+                div(class="px-5 sm:px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0")
+                  div(class="flex items-center gap-3 min-w-0")
+                    div(class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0")
+                      i(class="fa-solid fa-file-invoice")
+                    div(class="min-w-0")
+                      h3(class="text-lg font-bold text-slate-900 truncate") Chi tiết đơn đặt sân
+                      p(id="detailBookingCode" class="text-xs text-slate-500 mt-0.5") --
+                  button(type="button" id="closeDetailBtn" class="w-9 h-9 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition flex items-center justify-center shrink-0")
+                    i(class="fa-solid fa-xmark")
+
+                div(id="detailBody" class="flex-1 overflow-y-auto p-5 sm:p-6")
+
+                div(class="px-5 sm:px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center gap-3 shrink-0")
+                  div(class="flex flex-col sm:flex-row gap-2")
+                    button(type="button" id="detailCancelBtn" class="hidden inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition")
+                      i(class="fa-solid fa-ban")
+                      | Hủy đơn
+                    button(type="button" id="detailApproveBtn" class="hidden inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700 transition")
+                      i(class="fa-solid fa-check")
+                      | Xác nhận thanh toán
+                  button(type="button" id="detailCloseFooterBtn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition sm:ml-auto") Đóng
+
+            //- ================= BILL MODAL =================
+            div(id="billModal" class="hidden fixed inset-0 z-[150] items-center justify-center p-4 sm:p-6")
+              div(class="modal-backdrop absolute inset-0 bg-slate-950/80" data-close-bill="true")
+              div(class="relative w-full max-w-6xl max-h-[calc(100vh-2rem)] bg-slate-950 rounded-2xl shadow-2xl overflow-hidden flex flex-col")
+                div(class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-4 shrink-0")
+                  div
+                    h3(class="text-base font-bold text-white") Bill / Chứng từ thanh toán
+                    p(id="billModalBookingCode" class="text-xs text-white/50 mt-1") --
+                  button(type="button" id="closeBillBtn" class="w-9 h-9 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition flex items-center justify-center")
+                    i(class="fa-solid fa-xmark")
+                div(class="flex-1 overflow-auto flex items-center justify-center p-4 sm:p-8")
+                  img(id="billModalImage" class="bill-modal-image max-w-full rounded-xl" alt="Bill thanh toán phóng to")
+
+            //- ================= CANCEL MODAL =================
+            div(id="cancelModal" class="hidden fixed inset-0 z-[110] items-center justify-center p-4")
+              div(class="modal-backdrop absolute inset-0 bg-slate-900/50" data-close-cancel="true")
+              div(class="relative w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden")
+                div(class="p-6")
+                  div(class="w-12 h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center mb-4")
+                    i(class="fa-solid fa-triangle-exclamation text-lg")
+                  h3(class="text-lg font-bold text-slate-900") Hủy đơn đặt sân?
+                  p(class="mt-2 text-sm text-slate-500 leading-6") Bạn có chắc chắn muốn hủy đơn đặt sân này không? Hành động này sẽ giải phóng khung giờ đã giữ.
+                  div(class="mt-5")
+                    label(for="cancelReason" class="block text-xs font-semibold text-slate-600 mb-2") Lý do hủy
+                    textarea(id="cancelReason" rows="3" placeholder="Nhập lý do hủy đơn..." class="w-full px-3 py-2.5 border border-slate-200 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500")
+                div(class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex flex-col-reverse sm:flex-row sm:justify-end gap-3")
+                  button(type="button" id="cancelModalCloseBtn" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition") Không hủy
+                  button(type="button" id="confirmCancelBtn" class="px-4 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 transition")
+                    i(class="fa-solid fa-ban mr-1")
+                    | Xác nhận hủy
+
+            div(id="toastContainer" class="fixed top-5 right-5 z-[200] w-[calc(100vw-2rem)] max-w-sm space-y-3 pointer-events-none")
+        include owner-footer.pug
+    script.
+      (function () {
+        'use strict';
+
+        /*
+         * Trang chi tiết 1 cơ sở: lịch theo giờ, mỗi sân con 1 cột.
+         * Cơ sở được chọn qua ?yardId=... (hoặc biến yardId truyền từ server).
+         *
+         * Booking.status: holding | pending_payment | paid | cancelled
+         */
+
+        var LIST_URL = !{JSON.stringify(listUrl || '/owner/bookings')};
+        var SERVER_YARD_ID = !{JSON.stringify(yardId || '')};
+        // Danh sách cơ sở từ server (không bắt buộc). Nếu controller truyền `yards` thì cơ sở chưa có đơn cũng được hiện.
+        var SERVER_YARDS = !{JSON.stringify(Array.isArray(yards) ? yards : []).replace(/</g, '\\u003c')};
+
+        var HOUR_PX = 64;
+        var PAD_TOP = 10;
+        var DEFAULT_START = 6 * 60;
+        var DEFAULT_END = 23 * 60;
+
+        var BS = { HOLDING: 'holding', PENDING: 'pending_payment', PAID: 'paid', CANCELLED: 'cancelled' };
+
+        var yardKey = new URLSearchParams(window.location.search).get('yardId') || SERVER_YARD_ID || '';
+        var pickerMode = !yardKey;
+
+        var state = {
+          all: [],
+          yardBookings: [],
+          date: todayISO(),
+          showCancelled: false,
+          currentId: null,
+          current: null,
+          billImage: null
+        };
+
+        function $(id) { return document.getElementById(id); }
+
+        var els = {
+          yardTitle: $('yardTitle'), yardAddress: $('yardAddress'),
+          dateInput: $('dateInput'), prevDayBtn: $('prevDayBtn'), nextDayBtn: $('nextDayBtn'),
+          todayBtn: $('todayBtn'), refreshBtn: $('refreshBtn'),
+          statHolding: $('statHolding'), statPending: $('statPending'), statPaid: $('statPaid'), statRevenue: $('statRevenue'),
+          dayLabel: $('dayLabel'), dayHint: $('dayHint'), showCancelled: $('showCancelled'),
+          timelineHost: $('timelineHost'), timelineEmpty: $('timelineEmpty'),
+          timelineEmptyTitle: $('timelineEmptyTitle'), timelineEmptyText: $('timelineEmptyText'),
+          initialLoading: $('initialLoading'),
+          queueList: $('queueList'), queueCount: $('queueCount'),
+          detailModal: $('detailModal'), detailBody: $('detailBody'), detailBookingCode: $('detailBookingCode'),
+          closeDetailBtn: $('closeDetailBtn'), detailCloseFooterBtn: $('detailCloseFooterBtn'),
+          detailCancelBtn: $('detailCancelBtn'), detailApproveBtn: $('detailApproveBtn'),
+          billModal: $('billModal'), billModalImage: $('billModalImage'),
+          billModalBookingCode: $('billModalBookingCode'), closeBillBtn: $('closeBillBtn'),
+          cancelModal: $('cancelModal'), cancelReason: $('cancelReason'),
+          cancelModalCloseBtn: $('cancelModalCloseBtn'), confirmCancelBtn: $('confirmCancelBtn'),
+          toast: $('toastContainer'),
+          backLink: $('backLink'), dateNav: $('dateNav'), dayStats: $('dayStats'), mainGrid: $('mainGrid'),
+          yardPicker: $('yardPicker'), yardGrid: $('yardGrid'), yardEmpty: $('yardEmpty'), yardSearch: $('yardSearch'),
+          ovYards: $('ovYards'), ovPending: $('ovPending'), ovToday: $('ovToday'), ovRevenue: $('ovRevenue')
+        };
+
+        // ===================================================
+        // HELPERS
+        // ===================================================
+
+        function esc(v) {
+          if (v === null || v === undefined) return '';
+          return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        function money(v) {
+          return new Intl.NumberFormat('vi-VN').format(Number(v || 0)) + ' ₫';
+        }
+
+        function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+        function todayISO() {
+          var d = new Date();
+          return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+        }
+
+        function toISO(v) {
+          if (!v) return '';
+          var s = String(v).trim(), m;
+          m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+          if (m) return m[3] + '-' + m[2] + '-' + m[1];
+          m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          if (m) return s;
+          var d = new Date(s);
+          if (isNaN(d.getTime())) return '';
+          return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+        }
+
+        function isoToDate(iso) { return new Date(iso + 'T12:00:00'); }
+
+        function shiftISO(iso, days) {
+          var d = isoToDate(iso);
+          d.setDate(d.getDate() + days);
+          return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+        }
+
+        function toMin(t) {
+          if (!t) return null;
+          var p = String(t).split(':');
+          var h = parseInt(p[0], 10), m = parseInt(p[1] || '0', 10);
+          if (isNaN(h) || isNaN(m)) return null;
+          return h * 60 + m;
+        }
+
+        function fmtMin(min) {
+          min = min % 1440;
+          return pad2(Math.floor(min / 60)) + ':' + pad2(min % 60);
+        }
+
+        function formatDateTime(v) {
+          if (!v) return '--';
+          var d = new Date(v);
+          if (isNaN(d.getTime())) return String(v);
+          return d.toLocaleString('vi-VN');
+        }
+
+        function maskPhone(p) {
+          var s = String(p || '').replace(/\s+/g, '');
+          if (s.length < 7) return s;
+          return s.slice(0, 4) + '***' + s.slice(-3);
+        }
+
+        function bId(b) { return String(b._id || b.bookingId || b.id || '').trim(); }
+        function bCode(b) { return String(b.bookingCode || b.displayBookingCode || '').trim().toUpperCase(); }
+        function bDate(b) { return toISO(b.displayDate || b.date); }
+        function bStatus(b) { return String(b.statusNormalized || b.status || '').trim().toLowerCase(); }
+
+        function bPayment(b) { return b.payment && typeof b.payment === 'object' ? b.payment : {}; }
+        function bPaymentStatus(b) { return String(bPayment(b).status || b.paymentStatus || '').trim().toLowerCase(); }
+        function bProof(b) { var p = bPayment(b); return p.billImage || p.proofImage || b.billImage || b.proofImage || ''; }
+
+        function canApprove(b) {
+          return bStatus(b) === BS.PENDING && bPaymentStatus(b) === BS.PENDING;
+        }
+
+        function canCancel(b) {
+          if (b.canCancel === false) return false;
+          var st = bStatus(b);
+          return st === BS.HOLDING || st === BS.PENDING;
+        }
+
+        function getYardId(b) {
+          var y = b.yard;
+          var id = b.yardId || (y && typeof y === 'object' ? (y._id || y.id) : y) || b.yardName || '';
+          return String(id || '').trim();
+        }
+
+        function getYardName(b) {
+          if (b.yardName) return b.yardName;
+          if (b.yard && typeof b.yard === 'object') return b.yard.name || b.yard.yardName || '';
+          return b.yard || '--';
+        }
+
+        function getYardAddress(b) {
+          if (!b) return '';
+          if (b.yardAddress) return b.yardAddress;
+          if (b.yardLocation) return b.yardLocation;
+          if (b.address) return b.address;
+          var y = b.yard;
+          if (y && typeof y === 'object') {
+            if (typeof y.address === 'string') return y.address;
+            if (typeof y.location === 'string') return y.location;
+            if (y.location && typeof y.location === 'object') {
+              return [y.location.address, y.location.ward, y.location.district, y.location.city].filter(Boolean).join(', ');
+            }
+          }
+          return '';
+        }
+
+        function getCustomerId(b) {
+          return b.customerId || (typeof b.customer === 'string' ? b.customer : b.customer && b.customer._id) || '';
+        }
+
+        function getCustomerName(b) {
+          if (b.customerName) return b.customerName;
+          if (b.customer && typeof b.customer === 'object') {
+            return b.customer.name || b.customer.fullName || b.customer.username || b.customer.email || '';
+          }
+          return 'Khách hàng';
+        }
+
+        function subKey(b) { return String(b.subFieldId || b.subFieldName || 'default'); }
+        function subName(b) { return b.subFieldName || b.subFieldId || 'Sân'; }
+
+        function holdMinutesLeft(b) {
+          var exp = b.holdExpiresAt || b.expiresAt || b.holdUntil || bPayment(b).expiresAt;
+          if (!exp) return null;
+          var ms = new Date(exp).getTime() - Date.now();
+          if (isNaN(ms)) return null;
+          return ms > 0 ? Math.ceil(ms / 60000) : 0;
+        }
+
+        function statusBadge(label, cls, icon) {
+          return '<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold ' + cls + '">' +
+            '<i class="fa-solid ' + (icon || 'fa-circle') + ' text-[10px]"></i>' + esc(label) + '</span>';
+        }
+
+        function statusInfo(b) {
+          var st = bStatus(b);
+          if (st === BS.HOLDING) return { label: 'Đang giữ sân', cls: 'bg-yellow-100 text-yellow-700', icon: 'fa-hourglass-half' };
+          if (st === BS.PENDING) return { label: 'Chờ duyệt', cls: 'bg-blue-100 text-blue-700', icon: 'fa-clock' };
+          if (st === BS.PAID) return { label: 'Đã xác nhận', cls: 'bg-emerald-100 text-emerald-700', icon: 'fa-circle-check' };
+          if (st === BS.CANCELLED) return { label: 'Đã hủy', cls: 'bg-red-100 text-red-700', icon: 'fa-ban' };
+          return { label: 'Không xác định', cls: 'bg-slate-100 text-slate-700', icon: 'fa-circle-question' };
+        }
+
+        function paymentInfo(b) {
+          var ps = bPaymentStatus(b);
+          if (ps === 'holding') return { label: 'Chưa thanh toán', cls: 'bg-yellow-100 text-yellow-700' };
+          if (ps === 'pending_payment') return { label: 'Chờ kiểm tra', cls: 'bg-blue-100 text-blue-700' };
+          if (ps === 'paid') return { label: 'Đã thanh toán', cls: 'bg-emerald-100 text-emerald-700' };
+          if (ps === 'cancelled') return { label: 'Đã hủy', cls: 'bg-red-100 text-red-700' };
+          return { label: 'Chưa xác định', cls: 'bg-slate-100 text-slate-700' };
+        }
+
+        function showToast(message, type) {
+          var cfg = {
+            success: { icon: 'fa-circle-check', cls: 'bg-emerald-600' },
+            error: { icon: 'fa-circle-exclamation', cls: 'bg-red-600' },
+            warning: { icon: 'fa-triangle-exclamation', cls: 'bg-yellow-500' },
+            info: { icon: 'fa-circle-info', cls: 'bg-blue-600' }
+          };
+          var c = cfg[type] || cfg.info;
+          var w = document.createElement('div');
+          w.className = 'toast-enter pointer-events-auto flex items-start gap-3 p-4 rounded-xl shadow-xl text-white ' + c.cls;
+          w.innerHTML = '<i class="fa-solid ' + c.icon + ' mt-0.5"></i><div class="flex-1 text-sm font-medium leading-5">' + esc(message) +
+            '</div><button type="button" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark"></i></button>';
+          w.querySelector('button').addEventListener('click', function () { w.remove(); });
+          els.toast.appendChild(w);
+          setTimeout(function () { if (w.parentNode) w.remove(); }, 3500);
+        }
+
+        function showModal(el) { el.classList.remove('hidden'); el.classList.add('flex'); }
+        function hideModal(el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+
+        function findBooking(id) {
+          for (var i = 0; i < state.all.length; i++) {
+            if (bId(state.all[i]) === String(id)) return state.all[i];
+          }
+          return null;
+        }
+
+        // ===================================================
+        // LOAD
+        // ===================================================
+
+        async function loadBookings() {
+          try {
+            var res = await fetch('/api/owner/bookings', {
+              method: 'GET',
+              headers: { 'Accept': 'application/json' },
+              credentials: 'same-origin'
+            });
+            var result = await res.json();
+
+            if (!res.ok || !result.success) {
+              throw new Error(result.message || result.error || 'Không thể tải danh sách đơn đặt sân.');
+            }
+
+            state.all = Array.isArray(result.data) ? result.data : (Array.isArray(result.bookings) ? result.bookings : []);
+            state.yardBookings = state.all.filter(belongsToYard);
+          } catch (e) {
+            console.error('LOAD BOOKINGS ERROR:', e);
+            state.all = [];
+            state.yardBookings = [];
+            showToast(e.message || 'Không thể tải danh sách đơn đặt sân.', 'error');
+          } finally {
+            els.initialLoading.classList.add('hidden');
+          }
+
+          renderAll();
+        }
+
+        // ===================================================
+        // RENDER
+        // ===================================================
+
+        function findServerYard(id) {
+          for (var i = 0; i < SERVER_YARDS.length; i++) {
+            if (String(SERVER_YARDS[i]._id || SERVER_YARDS[i].id || '').trim() === String(id)) return SERVER_YARDS[i];
+          }
+          return null;
+        }
+
+        function belongsToYard(b) {
+          if (!yardKey) return false;
+          if (getYardId(b) === String(yardKey)) return true;
+          var sy = findServerYard(yardKey);
+          return !!(sy && sy.name && String(getYardName(b)) === String(sy.name));
+        }
+
+        // Chế độ danh sách cơ sở (chưa có yardId) hay chế độ lịch của 1 cơ sở
+        function applyMode() {
+          var detail = !pickerMode;
+          [els.backLink, els.dateNav, els.todayBtn, els.dayStats, els.mainGrid].forEach(function (el) {
+            if (el) el.classList.toggle('hidden', !detail);
+          });
+          els.yardPicker.classList.toggle('hidden', detail);
+          if (pickerMode) {
+            els.yardTitle.textContent = 'Cơ sở của tôi';
+            els.yardAddress.textContent = 'Chọn một cơ sở để xem lịch các sân và duyệt đơn đặt sân.';
+          }
+        }
+
+        function buildYards() {
+          var map = {};
+          var today = todayISO();
+
+          function blank(id, name, address) {
+            return { id: id, name: name || 'Chưa đặt tên', address: address || '', image: '', status: '',
+              subFields: {}, total: 0, holding: 0, pending: 0, paid: 0, today: 0, revenue: 0 };
+          }
+
+          SERVER_YARDS.forEach(function (sy) {
+            var id = String(sy._id || sy.id || '').trim();
+            if (!id) return;
+            var y = blank(id, sy.name, typeof sy.location === 'string' ? sy.location : (sy.address || ''));
+            y.image = sy.image || '';
+            y.status = sy.status || '';
+            map[id] = y;
+          });
+
+          var serverIds = Object.keys(map);
+
+          state.all.forEach(function (b) {
+            var id = getYardId(b);
+            if (!id) return;
+
+            var y = map[id];
+            if (!y) {
+              var nm = String(getYardName(b));
+              for (var i = 0; i < serverIds.length; i++) {
+                if (map[serverIds[i]].name === nm) { y = map[serverIds[i]]; break; }
+              }
+            }
+            if (!y) y = map[id] = blank(id, getYardName(b), getYardAddress(b));
+            if (!y.address) y.address = getYardAddress(b);
+
+            var sub = b.subFieldId || b.subFieldName;
+            if (sub) y.subFields[sub] = true;
+
+            var st = bStatus(b);
+            y.total++;
+            if (st === BS.HOLDING) y.holding++;
+            if (canApprove(b)) y.pending++;
+            if (st === BS.PAID) { y.paid++; y.revenue += Number(b.totalPrice || 0); }
+            if (st !== BS.CANCELLED && bDate(b) === today) y.today++;
+          });
+
+          return Object.keys(map).map(function (k) {
+            map[k].subCount = Object.keys(map[k].subFields).length;
+            return map[k];
+          });
+        }
+
+        function renderPicker() {
+          var yards = buildYards();
+
+          var pending = 0, today = 0, revenue = 0;
+          yards.forEach(function (y) { pending += y.pending; today += y.today; revenue += y.revenue; });
+          els.ovYards.textContent = yards.length;
+          els.ovPending.textContent = pending;
+          els.ovToday.textContent = today;
+          els.ovRevenue.textContent = money(revenue);
+
+          var q = String(els.yardSearch.value || '').toLowerCase().trim();
+          var list = yards.filter(function (y) {
+            return !q || (y.name + ' ' + y.address).toLowerCase().indexOf(q) !== -1;
+          });
+
+          list.sort(function (a, b) {
+            if (b.pending !== a.pending) return b.pending - a.pending;
+            return String(a.name).localeCompare(String(b.name), 'vi');
+          });
+
+          els.yardGrid.innerHTML = '';
+          els.yardEmpty.classList.toggle('hidden', list.length > 0);
+
+          var base = window.location.pathname;
+
+          list.forEach(function (y) {
+            var a = document.createElement('a');
+            a.href = base + '?yardId=' + encodeURIComponent(y.id);
+            a.className = 'group block bg-white border rounded-2xl shadow-sm overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition ' +
+              (y.pending ? 'border-blue-300' : 'border-slate-200');
+
+            var statusBadge = '';
+            if (y.status === 'active') statusBadge = '<span class="px-2.5 py-1 rounded-full bg-green-50 text-green-700 text-[11px] font-semibold">Đang hoạt động</span>';
+            else if (y.status === 'inactive') statusBadge = '<span class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 text-[11px] font-semibold">Ngừng hoạt động</span>';
+
+            var thumb = y.image
+              ? '<img src="' + esc(y.image) + '" alt="" class="w-full h-full object-cover" loading="lazy" onerror="this.style.display=\'none\'">'
+              : '<i class="fa-solid fa-futbol text-3xl text-emerald-500"></i>';
+
+            a.innerHTML =
+              '<div class="h-28 bg-emerald-50 flex items-center justify-center relative overflow-hidden">' + thumb +
+                '<div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">' +
+                  '<span>' + statusBadge + '</span>' +
+                  (y.pending ? '<span class="pulse-soft inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-600 text-white text-xs font-bold"><i class="fa-solid fa-clock text-[10px]"></i>' + y.pending + ' chờ duyệt</span>' : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="p-5">' +
+                '<h3 class="text-base font-extrabold text-slate-900 truncate">' + esc(y.name) + '</h3>' +
+                '<p class="mt-1 text-xs text-slate-500 line-clamp-2"><i class="fa-solid fa-location-dot mr-1 text-slate-400"></i>' + esc(y.address || 'Chưa có địa chỉ') + '</p>' +
+                '<div class="mt-4 grid grid-cols-3 gap-3">' +
+                  '<div class="rounded-xl bg-slate-50 p-3"><p class="text-[11px] text-slate-400">Sân con</p><p class="mt-1 text-lg font-extrabold text-slate-900">' + (y.subCount || '--') + '</p></div>' +
+                  '<div class="rounded-xl bg-slate-50 p-3"><p class="text-[11px] text-slate-400">Đơn hôm nay</p><p class="mt-1 text-lg font-extrabold text-slate-900">' + y.today + '</p></div>' +
+                  '<div class="rounded-xl bg-slate-50 p-3 min-w-0"><p class="text-[11px] text-slate-400">Doanh thu</p><p class="mt-1 text-sm font-extrabold text-slate-900 truncate">' + money(y.revenue) + '</p></div>' +
+                '</div>' +
+                '<div class="mt-4 flex items-center justify-between gap-3">' +
+                  '<div class="flex flex-wrap items-center gap-2 text-xs font-semibold">' +
+                    '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-700">' + y.holding + ' đang giữ</span>' +
+                    '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">' + y.paid + ' đã xác nhận</span>' +
+                  '</div>' +
+                  '<span class="text-sm font-bold text-blue-600 whitespace-nowrap">Xem lịch sân <i class="fa-solid fa-arrow-right ml-1"></i></span>' +
+                '</div>' +
+              '</div>';
+
+            els.yardGrid.appendChild(a);
+          });
+        }
+
+        function renderAll() {
+          if (pickerMode) { renderPicker(); return; }
+          renderHeader();
+          renderStats();
+          renderTimeline();
+          renderQueue();
+        }
+
+        function renderHeader() {
+          if (pickerMode) return;
+          var first = state.yardBookings[0];
+          var sy = findServerYard(yardKey);
+          els.yardTitle.textContent = first ? getYardName(first) : (sy && sy.name ? sy.name : 'Cơ sở chưa có đơn');
+          els.yardAddress.textContent = first ? getYardAddress(first) : (sy ? (typeof sy.location === 'string' ? sy.location : (sy.address || '')) : '');
+          els.dateInput.value = state.date;
+
+          var label = isoToDate(state.date).toLocaleDateString('vi-VN', {
+            weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'
+          });
+          els.dayLabel.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+        }
+
+        function renderStats() {
+          var day = state.yardBookings.filter(function (b) { return bDate(b) === state.date; });
+          var holding = 0, paid = 0, revenue = 0, pending = 0;
+
+          day.forEach(function (b) {
+            var st = bStatus(b);
+            if (st === BS.HOLDING) holding++;
+            if (st === BS.PAID) { paid++; revenue += Number(b.totalPrice || 0); }
+          });
+          state.yardBookings.forEach(function (b) { if (canApprove(b)) pending++; });
+
+          els.statHolding.textContent = holding;
+          els.statPending.textContent = pending;
+          els.statPaid.textContent = paid;
+          els.statRevenue.textContent = money(revenue);
+        }
+
+        function getColumns() {
+          var map = {};
+          state.yardBookings.forEach(function (b) {
+            var k = subKey(b);
+            if (!map[k]) map[k] = { key: k, name: subName(b), type: b.typeYardName || '' };
+            if (!map[k].type && b.typeYardName) map[k].type = b.typeYardName;
+          });
+          return Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) {
+            return String(a.name).localeCompare(String(b.name), 'vi', { numeric: true });
+          });
+        }
+
+        function mergeIntervals(list) {
+          var arr = list.map(function (x) { return [x[0], x[1]]; }).sort(function (a, b) { return a[0] - b[0]; });
+          var out = [];
+          arr.forEach(function (it) {
+            if (out.length && it[0] <= out[out.length - 1][1]) {
+              out[out.length - 1][1] = Math.max(out[out.length - 1][1], it[1]);
+            } else {
+              out.push(it);
+            }
+          });
+          return out;
+        }
+
+        function range(b) {
+          var s = toMin(b.startTime);
+          var e = toMin(b.endTime);
+          if (s === null) return null;
+          if (e === null) e = s + 60;
+          if (e <= s) e += 1440;
+          return [s, e];
+        }
+
+        function cardTheme(st) {
+          if (st === BS.PAID) return { box: 'bg-rose-100 border-rose-200 text-rose-950', sub: 'text-rose-800/80', time: 'text-rose-700', badge: 'bg-emerald-600 text-white' };
+          if (st === BS.PENDING) return { box: 'bg-sky-100 border-sky-400 text-sky-950 ring-2 ring-sky-300/60', sub: 'text-sky-800/80', time: 'text-sky-700', badge: 'bg-blue-600 text-white' };
+          if (st === BS.HOLDING) return { box: 'bg-amber-100 border-amber-200 text-amber-950', sub: 'text-amber-800/80', time: 'text-amber-700', badge: 'bg-amber-600 text-white' };
+          return { box: 'bg-slate-100 border-slate-300 border-dashed text-slate-500 opacity-70', sub: 'text-slate-400', time: 'text-slate-500', badge: 'bg-slate-500 text-white' };
+        }
+
+        function cardHtml(b, startMin) {
+          var r = range(b);
+          if (!r) return '';
+
+          var st = bStatus(b);
+          var theme = cardTheme(st);
+          var top = (r[0] - startMin) * HOUR_PX / 60 + PAD_TOP + 2;
+          var h = Math.max((r[1] - r[0]) * HOUR_PX / 60 - 4, 30);
+          var compact = h < 76;
+          var cancelled = st === BS.CANCELLED;
+
+          var badgeText = statusInfo(b).label;
+          if (st === BS.HOLDING) {
+            var left = holdMinutesLeft(b);
+            badgeText = left === null ? 'Giữ chỗ' : 'Giữ chỗ · ' + left + 'p';
+          }
+          if (st === BS.PENDING) badgeText = 'Chờ duyệt';
+
+          var name = esc(getCustomerName(b));
+          var price = '<span class="text-sm font-extrabold whitespace-nowrap">' + money(b.totalPrice) + '</span>';
+
+          var html = '<div class="booking-card absolute rounded-xl border px-3 py-2 cursor-pointer overflow-hidden transition hover:shadow-lg hover:z-20 ' + theme.box + '"' +
+            ' style="top:' + top + 'px;height:' + h + 'px;left:6px;right:' + (cancelled ? '36px' : '6px') + ';' + (cancelled ? 'z-index:1;' : 'z-index:2;') + '"' +
+            ' data-id="' + esc(bId(b)) + '">';
+
+          html += '<div class="flex flex-col h-full ' + (cancelled ? 'line-through' : '') + '">';
+          html += '<div class="flex items-center justify-between gap-2">' +
+            '<span class="text-[11px] font-bold ' + theme.time + ' whitespace-nowrap">' + esc(b.startTime) + ' - ' + esc(b.endTime) + '</span>' +
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap ' + theme.badge + (st === BS.PENDING ? ' pulse-soft' : '') + '">' + esc(badgeText) + '</span>' +
+            '</div>';
+
+          if (compact) {
+            html += '<div class="mt-1 flex items-center justify-between gap-2"><p class="text-sm font-extrabold truncate">' + name + '</p>' + price + '</div>';
+          } else {
+            html += '<p class="mt-1 text-sm font-extrabold leading-tight truncate">' + name + '</p>';
+            html += '<p class="text-xs truncate ' + theme.sub + '">' + esc(maskPhone(b.customerPhone)) + (b.typeYardName ? ' • ' + esc(b.typeYardName) : '') + '</p>';
+            html += '<div class="mt-auto flex items-end justify-between gap-2">';
+            if (canApprove(b)) {
+              html += '<button type="button" data-approve="' + esc(bId(b)) + '" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold hover:bg-emerald-700 transition"><i class="fa-solid fa-check mr-1"></i>Duyệt</button>';
+            } else {
+              html += '<span></span>';
+            }
+            html += price + '</div>';
+          }
+
+          html += '</div></div>';
+          return html;
+        }
+
+        function renderTimeline() {
+          var cols = getColumns();
+
+          if (!cols.length) {
+            els.timelineHost.innerHTML = '';
+            els.timelineEmpty.classList.remove('hidden');
+            if (!yardKey) {
+              els.timelineEmptyTitle.textContent = 'Chưa chọn cơ sở';
+              els.timelineEmptyText.innerHTML = 'Hãy quay lại <a class="text-blue-600 font-semibold" href="' + esc(LIST_URL) + '">danh sách cơ sở</a> và chọn một cơ sở.';
+            } else {
+              els.timelineEmptyTitle.textContent = 'Chưa có dữ liệu sân';
+              els.timelineEmptyText.textContent = 'Cơ sở này chưa có đơn đặt sân nào.';
+            }
+            els.dayHint.textContent = '--';
+            return;
+          }
+          els.timelineEmpty.classList.add('hidden');
+
+          var dayList = state.yardBookings.filter(function (b) {
+            if (bDate(b) !== state.date) return false;
+            if (!state.showCancelled && bStatus(b) === BS.CANCELLED) return false;
+            return true;
+          });
+
+          var startMin = DEFAULT_START, endMin = DEFAULT_END;
+          dayList.forEach(function (b) {
+            var r = range(b);
+            if (!r) return;
+            startMin = Math.min(startMin, Math.floor(r[0] / 60) * 60);
+            endMin = Math.max(endMin, Math.ceil(r[1] / 60) * 60);
+          });
+          endMin = Math.min(endMin, 24 * 60);
+
+          var totalH = (endMin - startMin) * HOUR_PX / 60 + PAD_TOP * 2;
+          function px(min) { return (min - startMin) * HOUR_PX / 60 + PAD_TOP; }
+
+          var activeCount = dayList.filter(function (b) { return bStatus(b) !== BS.CANCELLED; }).length;
+          els.dayHint.textContent = activeCount + ' đơn trong ngày • ' + cols.length + ' sân';
+
+          var now = new Date();
+          var nowMin = now.getHours() * 60 + now.getMinutes();
+          var showNow = state.date === todayISO() && nowMin >= startMin && nowMin <= endMin;
+
+          var gridCols = '64px repeat(' + cols.length + ', minmax(250px, 1fr))';
+          var html = '<div style="display:grid;grid-template-columns:' + gridCols + ';min-width:max-content;width:100%">';
+
+          // ---- header row ----
+          html += '<div class="sticky top-0 left-0 z-40 bg-white border-b border-r border-slate-200 px-2 py-3 text-center">' +
+            '<p class="text-[10px] font-bold text-slate-400 uppercase">Giờ</p><p class="text-[10px] text-slate-400">GMT+7</p></div>';
+
+          var colData = cols.map(function (col) {
+            var list = dayList.filter(function (b) { return subKey(b) === col.key; });
+            var active = list.filter(function (b) { return bStatus(b) !== BS.CANCELLED; });
+            var merged = mergeIntervals(active.map(range).filter(Boolean));
+
+            var busy = 0;
+            merged.forEach(function (it) {
+              var s = Math.max(it[0], startMin), e = Math.min(it[1], endMin);
+              if (e > s) busy += e - s;
+            });
+            var pct = Math.round(busy / (endMin - startMin) * 100);
+
+            var gaps = [], cursor = startMin;
+            merged.forEach(function (it) {
+              if (it[0] - cursor >= 60) gaps.push([cursor, it[0]]);
+              cursor = Math.max(cursor, it[1]);
+            });
+            if (endMin - cursor >= 60) gaps.push([cursor, endMin]);
+
+            var pendingCol = active.filter(canApprove).length;
+            return { col: col, list: list, pct: pct, gaps: gaps, pending: pendingCol };
+          });
+
+          colData.forEach(function (cd) {
+            var pctCls = cd.pct >= 90 ? 'bg-rose-100 text-rose-700' : (cd.pct >= 60 ? 'bg-sky-100 text-sky-700' : 'bg-emerald-100 text-emerald-700');
+            html += '<div class="sticky top-0 z-30 bg-white border-b border-r border-slate-200 px-4 py-3">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div class="min-w-0"><p class="text-base font-extrabold text-slate-900 truncate">' + esc(cd.col.name) + '</p>' +
+                (cd.col.type ? '<p class="text-[11px] text-slate-500 truncate">' + esc(cd.col.type) + '</p>' : '') + '</div>' +
+                '<div class="flex flex-col items-end gap-1 shrink-0">' +
+                  '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ' + pctCls + '">Lấp đầy: ' + cd.pct + '%</span>' +
+                  (cd.pending ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 text-white">' + cd.pending + ' chờ duyệt</span>' : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="mt-2 h-1.5 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full ' + (cd.pct >= 90 ? 'bg-rose-400' : 'bg-sky-400') + '" style="width:' + cd.pct + '%"></div></div>' +
+            '</div>';
+          });
+
+          // ---- body row: time column ----
+          html += '<div class="sticky left-0 z-20 bg-white border-r border-slate-200 relative" style="height:' + totalH + 'px">';
+          for (var t = startMin; t <= endMin; t += 60) {
+            html += '<span class="absolute right-2 text-xs font-semibold text-slate-400" style="top:' + (px(t) - 8) + 'px">' + pad2(t / 60 % 24) + ':00</span>';
+          }
+          html += '</div>';
+
+          // ---- body row: columns ----
+          colData.forEach(function (cd) {
+            html += '<div class="relative border-r border-slate-200 hour-lines" style="height:' + totalH + 'px">';
+
+            cd.gaps.forEach(function (g) {
+              var gh = (g[1] - g[0]) * HOUR_PX / 60 - 6;
+              html += '<div class="absolute rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 flex items-center justify-center text-center" style="left:6px;right:6px;top:' + (px(g[0]) + 3) + 'px;height:' + gh + 'px">' +
+                '<span class="text-xs font-semibold text-emerald-700">' + fmtMin(g[0]) + ' – ' + fmtMin(g[1]) + ' (Trống)</span></div>';
+            });
+
+            cd.list.forEach(function (b) { html += cardHtml(b, startMin); });
+
+            if (showNow) {
+              html += '<div class="absolute left-0 right-0 border-t-2 border-red-400 pointer-events-none" style="top:' + px(nowMin) + 'px;z-index:15"></div>';
+            }
+            html += '</div>';
+          });
+
+          html += '</div>';
+          els.timelineHost.innerHTML = html;
+        }
+
+        function renderQueue() {
+          var list = state.yardBookings.filter(canApprove).sort(function (a, b) {
+            var da = bDate(a) + ' ' + (a.startTime || ''), db = bDate(b) + ' ' + (b.startTime || '');
+            return da < db ? -1 : (da > db ? 1 : 0);
+          });
+
+          els.queueCount.textContent = list.length;
+
+          var sidebarBookingBadge = document.getElementById('ownerBookingUnreadCount');
+          if (sidebarBookingBadge) {
+            var sidebarPendingCount = state.all.filter(canApprove).length;
+            sidebarBookingBadge.textContent = sidebarPendingCount > 99 ? '99+' : String(sidebarPendingCount);
+            sidebarBookingBadge.classList.toggle('hidden', sidebarPendingCount === 0);
+            sidebarBookingBadge.classList.toggle('inline-flex', sidebarPendingCount > 0);
+          }
+
+          if (!list.length) {
+            els.queueList.innerHTML =
+              '<div class="py-12 px-6 text-center"><div class="w-12 h-12 mx-auto rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center mb-3"><i class="fa-solid fa-check-double text-lg"></i></div>' +
+              '<p class="text-sm font-semibold text-slate-700">Không có đơn chờ duyệt</p><p class="text-xs text-slate-400 mt-1">Bạn đã xử lý hết các đơn.</p></div>';
+            return;
+          }
+
+          els.queueList.innerHTML = list.map(function (b) {
+            var d = bDate(b).split('-');
+            var dmy = d.length === 3 ? d[2] + '/' + d[1] + '/' + d[0] : '--';
+            return '<div class="p-4 hover:bg-slate-50 transition">' +
+              '<div class="flex items-start justify-between gap-3">' +
+                '<div class="min-w-0">' +
+                  '<p class="text-sm font-bold text-slate-900 truncate">' + esc(getCustomerName(b)) + '</p>' +
+                  '<p class="text-xs text-slate-500 mt-0.5 truncate">' + esc(subName(b)) + ' • ' + esc(bCode(b) || bId(b)) + '</p>' +
+                  '<p class="text-xs font-semibold text-blue-600 mt-1">' + esc(dmy) + ' • ' + esc(b.startTime) + ' - ' + esc(b.endTime) + '</p>' +
+                '</div>' +
+                '<span class="text-sm font-extrabold text-slate-900 whitespace-nowrap">' + money(b.totalPrice) + '</span>' +
+              '</div>' +
+              '<div class="mt-3 flex items-center gap-2">' +
+                '<button type="button" data-q-view="' + esc(bId(b)) + '" class="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-white transition"><i class="fa-solid fa-eye mr-1"></i>Xem bill</button>' +
+                '<button type="button" data-q-approve="' + esc(bId(b)) + '" class="flex-1 px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition"><i class="fa-solid fa-check mr-1"></i>Duyệt</button>' +
+              '</div>' +
+            '</div>';
+          }).join('');
+        }
+
+        // ===================================================
+        // DETAIL MODAL
+        // ===================================================
+
+        function section(title, icon, inner, extra) {
+          return '<div class="rounded-xl border p-5 ' + (extra || 'border-slate-200') + '">' +
+            '<h4 class="text-sm font-bold text-slate-900 mb-4 flex items-center gap-2"><i class="fa-solid ' + icon + ' text-blue-600"></i>' + title + '</h4>' + inner + '</div>';
+        }
+
+        function field(label, value, cls) {
+          return '<div><p class="text-xs text-slate-400">' + label + '</p><p class="text-sm font-semibold ' + (cls || 'text-slate-800') + ' mt-1 break-words">' + esc(value || '--') + '</p></div>';
+        }
+
+        function renderDetail(b) {
+          var si = statusInfo(b), pi = paymentInfo(b);
+          var st = bStatus(b);
+          var customer = b.customer && typeof b.customer === 'object' ? b.customer : {};
+          var p = bPayment(b);
+          var proof = bProof(b);
+          state.billImage = proof || null;
+
+          els.detailBookingCode.textContent = bCode(b) || bId(b) || '--';
+
+          var slots = Array.isArray(b.slots) ? b.slots.join(', ') : '';
+          var h = '<div class="space-y-5">';
+
+          h += '<div class="grid grid-cols-1 md:grid-cols-3 gap-4">' +
+            '<div class="rounded-xl border border-slate-200 bg-slate-50 p-4"><p class="text-xs text-slate-500">Trạng thái đơn</p><div class="mt-2">' + statusBadge(si.label, si.cls, si.icon) + '</div></div>' +
+            '<div class="rounded-xl border border-slate-200 bg-slate-50 p-4"><p class="text-xs text-slate-500">Trạng thái thanh toán</p><div class="mt-2">' + statusBadge(pi.label, pi.cls, 'fa-wallet') + '</div></div>' +
+            '<div class="rounded-xl border border-slate-200 bg-slate-50 p-4"><p class="text-xs text-slate-500">Tổng tiền</p><p class="mt-2 text-lg font-extrabold text-slate-900">' + money(b.totalPrice) + '</p></div>' +
+          '</div>';
+
+          h += '<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">' +
+            section('Thông tin sân', 'fa-futbol',
+              '<div class="space-y-3">' + field('Cơ sở', getYardName(b)) + field('Địa chỉ', getYardAddress(b)) +
+              '<div class="grid grid-cols-2 gap-4">' + field('Sân con', b.subFieldName || b.subFieldId) + field('Loại sân', b.typeYardName || b.typeYardId) + '</div></div>') +
+            section('Thông tin khách hàng', 'fa-user',
+              '<div class="space-y-3">'  + field('Họ tên', getCustomerName(b)) +
+              field('Email', b.customerEmail || customer.email) + field('Số điện thoại', b.customerPhone || customer.phone) + '</div>') +
+          '</div>';
+
+          h += section('Thông tin đặt sân', 'fa-clock',
+            '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">' + field('Ngày đặt', b.displayDate || b.date) +
+            field('Thời gian', (b.startTime || '--') + ' - ' + (b.endTime || '--')) + field('Khung giờ', slots) + '</div>');
+
+          var billInner = proof
+            ? '<img src="' + esc(proof) + '" class="bill-preview-image w-full rounded-xl bg-white border border-slate-200" alt="Bill thanh toán">'
+            : '<div class="rounded-xl border border-slate-200 bg-white text-center py-10 px-5"><div class="w-14 h-14 mx-auto rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3"><i class="fa-solid fa-image text-xl"></i></div>' +
+              '<p class="text-sm font-semibold text-slate-600">Chưa có bill thanh toán</p><p class="text-xs text-slate-400 mt-1">Khách hàng chưa gửi ảnh chứng từ.</p></div>';
+
+          h += '<div class="rounded-xl border border-blue-200 bg-blue-50/40 p-5">' +
+            '<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4"><div>' +
+              '<h4 class="text-sm font-bold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-image text-blue-600"></i>Bill / Chứng từ thanh toán</h4>' +
+              '<p class="text-xs text-slate-500 mt-1">' + (canApprove(b) ? 'Khách hàng đã gửi bill. Hãy kiểm tra ảnh và thông tin giao dịch trước khi xác nhận.' : (proof ? 'Chứng từ thanh toán của đơn.' : 'Khách hàng chưa gửi ảnh chứng từ thanh toán.')) + '</p></div>' +
+              (proof ? '<button type="button" data-view-bill="1" class="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition"><i class="fa-solid fa-up-right-and-down-left-from-center"></i>Xem ảnh lớn</button>' : '') +
+            '</div>' + billInner + '</div>';
+
+          var voucher = b.voucher && typeof b.voucher === 'object' ? b.voucher : (b.voucher ? { code: String(b.voucher) } : null);
+          var discount = Number(b.discountAmount || (voucher && (voucher.discountAmount || voucher.discount)) || 0);
+          if ((voucher && (voucher.code || voucher.voucherCode)) || discount > 0) {
+            var vt = String((voucher && (voucher.discountType || voucher.type)) || '').toLowerCase();
+            var vtLabel = vt === 'percent' || vt === 'percentage' ? 'Giảm theo phần trăm' : (vt ? 'Giảm số tiền' : 'Giảm giá');
+            h += section('Voucher', 'fa-ticket',
+              '<div class="grid grid-cols-1 md:grid-cols-3 gap-4">' +
+              field('Mã voucher', voucher && (voucher.code || voucher.voucherCode), 'text-violet-700') +
+              field('Giá trị giảm', money(discount), 'text-emerald-600') + '</div>', 'border-violet-200 bg-violet-50/40');
+          }
+
+          h += section('Chi tiết thanh toán', 'fa-receipt',
+            '<div class="space-y-3">' +
+            '<div class="flex items-center justify-between gap-4 text-sm"><span class="text-slate-500">Tạm tính</span><span class="font-semibold text-slate-800">' + money(b.subtotal) + '</span></div>' +
+            '<div class="flex items-center justify-between gap-4 text-sm"><span class="text-slate-500">Giảm giá</span><span class="font-semibold text-emerald-600">' + money(b.discountAmount) + '</span></div>' +
+            '<div class="pt-3 mt-3 border-t border-slate-200 flex items-center justify-between gap-4"><span class="font-bold text-slate-900">Tổng thanh toán</span><span class="text-lg font-extrabold text-blue-600">' + money(b.totalPrice) + '</span></div></div>');
+
+          if (st === BS.CANCELLED) {
+            h += '<div class="rounded-xl border border-red-200 bg-red-50 p-5"><h4 class="text-sm font-bold text-red-800 flex items-center gap-2"><i class="fa-solid fa-ban"></i>Thông tin hủy đơn</h4>' +
+              '<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">' +
+              field('Người hủy', b.cancelledBy, 'text-red-800') + field('Thời gian hủy', formatDateTime(b.cancelledAt), 'text-red-800') +
+              field('Lý do', b.cancelReason || b.cancellationReason || 'Không có lý do', 'text-red-800') + '</div></div>';
+          }
+
+          h += '</div>';
+          els.detailBody.innerHTML = h;
+
+          els.detailApproveBtn.classList.toggle('hidden', !canApprove(b));
+          els.detailCancelBtn.classList.toggle('hidden', !canCancel(b));
+        }
+
+        async function openDetail(id) {
+          if (!id) { showToast('Không xác định được ID booking.', 'error'); return; }
+
+          var cached = findBooking(id);
+          state.currentId = id;
+          state.current = cached;
+          showModal(els.detailModal);
+
+          if (cached) {
+            renderDetail(cached);
+          } else {
+            els.detailBody.innerHTML = '<div class="py-16 text-center"><div class="w-10 h-10 mx-auto rounded-full border-4 border-slate-200 border-t-blue-600 loading-spin mb-3"></div><p class="text-sm text-slate-500">Đang tải thông tin...</p></div>';
+            els.detailApproveBtn.classList.add('hidden');
+            els.detailCancelBtn.classList.add('hidden');
+          }
+
+          try {
+            var res = await fetch('/api/owner/bookings/' + encodeURIComponent(id), {
+              method: 'GET',
+              headers: { 'Accept': 'application/json' },
+              credentials: 'same-origin'
+            });
+            var result = await res.json();
+            if (!res.ok || !result.success) throw new Error(result.message || result.error || 'Không thể tải chi tiết đơn.');
+
+            var data = result.data || result.booking;
+            if (!data) throw new Error('Không tìm thấy dữ liệu đơn đặt sân.');
+
+            if (state.currentId !== id) return;
+            state.current = Object.assign({}, cached || {}, data);
+            renderDetail(state.current);
+          } catch (e) {
+            console.error('LOAD DETAIL ERROR:', e);
+            if (!cached) {
+              showToast(e.message || 'Không thể tải chi tiết đơn đặt sân.', 'error');
+              closeDetail();
+            }
+          }
+        }
+
+        function closeDetail() {
+          hideModal(els.detailModal);
+          state.currentId = null;
+          state.current = null;
+          state.billImage = null;
+        }
+
+        function openBill() {
+          if (!state.billImage) { showToast('Đơn này chưa có ảnh bill.', 'warning'); return; }
+          var b = state.current || {};
+          els.billModalImage.src = state.billImage;
+          els.billModalBookingCode.textContent = bCode(b) || bId(b) || '--';
+          showModal(els.billModal);
+        }
+
+        function closeBill() {
+          hideModal(els.billModal);
+          els.billModalImage.removeAttribute('src');
+        }
+
+        function openCancel(id) {
+          if (!id) { showToast('Không xác định được ID booking.', 'error'); return; }
+          state.currentId = id;
+          els.cancelReason.value = '';
+          showModal(els.cancelModal);
+        }
+
+        function closeCancel() {
+          hideModal(els.cancelModal);
+          els.cancelReason.value = '';
+        }
+
+        // ===================================================
+        // ACTIONS
+        // ===================================================
+
+        async function patchStatus(id, payload) {
+          var res = await fetch('/api/owner/bookings/' + encodeURIComponent(id) + '/status', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(payload)
+          });
+          var result = await res.json();
+          if (!res.ok || !result.success) throw new Error(result.message || result.error || 'Không thể cập nhật đơn.');
+          return result;
+        }
+
+        async function approveBooking(id) {
+          if (!id) { showToast('Không xác định được ID booking.', 'error'); return; }
+
+          var b = findBooking(id);
+          if (b && !canApprove(b)) {
+            showToast('Chỉ đơn đang ở trạng thái Chờ duyệt (chờ kiểm tra thanh toán) mới được xác nhận.', 'warning');
+            return;
+          }
+
+          if (!window.confirm('Bạn đã kiểm tra bill, mã giao dịch và số tiền thanh toán chính xác?\n\nSau khi xác nhận, booking sẽ chuyển sang Đã xác nhận và thanh toán sẽ chuyển sang paid.')) return;
+
+          try {
+            await patchStatus(id, { status: BS.PAID, paymentStatus: BS.PAID });
+            closeDetail();
+            showToast('Đã xác nhận đơn đặt sân và thanh toán.', 'success');
+            await loadBookings();
+          } catch (e) {
+            console.error('APPROVE ERROR:', e);
+            showToast(e.message || 'Không thể xác nhận đơn đặt sân.', 'error');
+          }
+        }
+
+        async function confirmCancel() {
+          var id = state.currentId;
+          if (!id) { showToast('Không xác định được ID booking.', 'error'); return; }
+
+          var reason = String(els.cancelReason.value || '').trim();
+          if (!reason) {
+            showToast('Vui lòng nhập lý do hủy đơn.', 'warning');
+            els.cancelReason.focus();
+            return;
+          }
+
+          els.confirmCancelBtn.disabled = true;
+          els.confirmCancelBtn.innerHTML = '<i class="fa-solid fa-spinner loading-spin mr-1"></i>Đang xử lý...';
+
+          try {
+            await patchStatus(id, {
+              status: BS.CANCELLED,
+              cancelReason: reason,
+              cancellationReason: reason,
+              reason: reason,
+              cancelledBy: 'owner'
+            });
+            closeCancel();
+            closeDetail();
+            showToast('Đã hủy đơn đặt sân.', 'success');
+            await loadBookings();
+          } catch (e) {
+            console.error('CANCEL ERROR:', e);
+            showToast(e.message || 'Không thể hủy đơn đặt sân.', 'error');
+          } finally {
+            els.confirmCancelBtn.disabled = false;
+            els.confirmCancelBtn.innerHTML = '<i class="fa-solid fa-ban mr-1"></i>Xác nhận hủy';
+          }
+        }
+
+        // ===================================================
+        // EVENTS
+        // ===================================================
+
+        function setDate(iso) {
+          if (!iso) return;
+          state.date = iso;
+          renderHeader();
+          renderStats();
+          renderTimeline();
+        }
+
+        function bindEvents() {
+          els.prevDayBtn.addEventListener('click', function () { setDate(shiftISO(state.date, -1)); });
+          els.nextDayBtn.addEventListener('click', function () { setDate(shiftISO(state.date, 1)); });
+          els.todayBtn.addEventListener('click', function () { setDate(todayISO()); });
+          els.dateInput.addEventListener('change', function () { setDate(els.dateInput.value); });
+          els.refreshBtn.addEventListener('click', function () { loadBookings(); });
+          els.yardSearch.addEventListener('input', renderPicker);
+
+          els.showCancelled.addEventListener('change', function () {
+            state.showCancelled = els.showCancelled.checked;
+            renderTimeline();
+          });
+
+          // Click trên lịch: nút Duyệt nhanh hoặc mở chi tiết
+          els.timelineHost.addEventListener('click', function (e) {
+            var approveBtn = e.target.closest('[data-approve]');
+            if (approveBtn) {
+              e.stopPropagation();
+              approveBooking(approveBtn.getAttribute('data-approve'));
+              return;
+            }
+            var card = e.target.closest('[data-id]');
+            if (card) openDetail(card.getAttribute('data-id'));
+          });
+
+          // Danh sách chờ duyệt
+          els.queueList.addEventListener('click', function (e) {
+            var approveBtn = e.target.closest('[data-q-approve]');
+            if (approveBtn) {
+              approveBooking(approveBtn.getAttribute('data-q-approve'));
+              return;
+            }
+            var viewBtn = e.target.closest('[data-q-view]');
+            if (viewBtn) {
+              var id = viewBtn.getAttribute('data-q-view');
+              var b = findBooking(id);
+              if (b && bDate(b)) setDate(bDate(b));
+              openDetail(id);
+            }
+          });
+
+          // Nút "Xem ảnh lớn" nằm trong modal chi tiết
+          els.detailBody.addEventListener('click', function (e) {
+            if (e.target.closest('[data-view-bill]')) openBill();
+          });
+
+          els.closeDetailBtn.addEventListener('click', closeDetail);
+          els.detailCloseFooterBtn.addEventListener('click', closeDetail);
+          els.closeBillBtn.addEventListener('click', closeBill);
+          els.cancelModalCloseBtn.addEventListener('click', closeCancel);
+          els.confirmCancelBtn.addEventListener('click', confirmCancel);
+
+          els.detailApproveBtn.addEventListener('click', function () { approveBooking(state.currentId); });
+
+          els.detailCancelBtn.addEventListener('click', function () {
+            var id = state.currentId;
+            if (!id) { showToast('Không xác định được ID booking.', 'error'); return; }
+            closeDetail();
+            setTimeout(function () { openCancel(id); }, 100);
+          });
+
+          document.addEventListener('click', function (e) {
+            var t = e.target;
+            if (!t || !t.getAttribute) return;
+            if (t.getAttribute('data-close-detail') === 'true') closeDetail();
+            if (t.getAttribute('data-close-cancel') === 'true') closeCancel();
+            if (t.getAttribute('data-close-bill') === 'true') closeBill();
+          });
+
+          document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Escape') return;
+            if (!els.billModal.classList.contains('hidden')) { closeBill(); return; }
+            if (!els.cancelModal.classList.contains('hidden')) { closeCancel(); return; }
+            if (!els.detailModal.classList.contains('hidden')) closeDetail();
+          });
+        }
+
+        // ===================================================
+        // INIT
+        // ===================================================
+
+        applyMode();
+        bindEvents();
+        renderHeader();
+        loadBookings();
+
+        // Cập nhật đếm ngược giữ chỗ + đường "bây giờ" mỗi 30 giây
+        setInterval(function () {
+          if (!pickerMode && state.yardBookings.length) renderTimeline();
+        }, 30000);
+      })();

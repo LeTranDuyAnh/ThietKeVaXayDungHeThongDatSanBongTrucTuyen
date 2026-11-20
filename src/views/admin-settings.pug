@@ -1,0 +1,743 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content="Cài đặt tài khoản quản trị SportHub")
+    title= title || 'Cài đặt tài khoản - SportHub'
+
+    script(src="https://cdn.tailwindcss.com")
+    link(
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    )
+    link(
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    )
+
+    style.
+      body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background: #f8fafc;
+      }
+
+      .sidebar-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        color: #cbd5e1;
+        transition: background .2s, color .2s;
+      }
+
+      .sidebar-link:hover,
+      .sidebar-link.active {
+        background: #064e3b;
+        color: #6ee7b7;
+      }
+
+      .form-input {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 11px 13px;
+        outline: none;
+        background: #fff;
+        color: #0f172a;
+        transition: border-color .2s, box-shadow .2s;
+      }
+
+      .form-input:focus {
+        border-color: #10b981;
+        box-shadow: 0 0 0 3px rgba(16,185,129,.12);
+      }
+
+      .form-input:disabled {
+        background: #f1f5f9;
+        color: #64748b;
+        cursor: not-allowed;
+      }
+
+      .form-input::placeholder {
+        color: #94a3b8;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #334155;
+      }
+
+      .primary-button,
+      .secondary-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 10px;
+        padding: 11px 18px;
+        font-size: 13px;
+        font-weight: 700;
+        transition: background .2s, opacity .2s;
+      }
+
+      .primary-button {
+        color: #fff;
+        background: #059669;
+      }
+
+      .primary-button:hover {
+        background: #047857;
+      }
+
+      .secondary-button {
+        color: #334155;
+        background: #f1f5f9;
+      }
+
+      .secondary-button:hover {
+        background: #e2e8f0;
+      }
+
+      .primary-button:disabled,
+      .secondary-button:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+      }
+
+      .notice-success {
+        color: #065f46;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+      }
+
+      .notice-error {
+        color: #b91c1c;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+      }
+
+      .password-toggle {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+        padding: 4px;
+      }
+
+      .password-toggle:hover {
+        color: #334155;
+      }
+
+      @media (max-width: 640px) {
+        .primary-button,
+        .secondary-button {
+          width: 100%;
+        }
+      }
+
+  body.bg-slate-50.text-slate-800
+    // SIDEBAR DÙNG CHUNG
+    include admin-sidebar.pug
+
+    // MAIN CONTENT
+    main.main-content.min-h-screen.min-w-0
+
+      // HEADER DÙNG CHUNG
+      include admin-header.pug
+
+      // PAGE CONTENT
+      div(class="px-4 py-6 sm:px-6 lg:px-8")
+        div(class="mx-auto max-w-5xl")
+
+          // PAGE TITLE
+          div(class="mb-7")
+
+            div(class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4")
+              div
+                h1(class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900") Cài đặt tài khoản
+                p(class="mt-2 text-sm text-slate-500 leading-6") Quản lý thông tin cá nhân và bảo mật tài khoản quản trị viên.
+              div(class="inline-flex items-center gap-2 self-start rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-700")
+                i(class="fa-solid fa-shield-halved")
+                span Quyền quản trị
+
+          // ACCOUNT SUMMARY
+          section(class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-700 p-5 sm:p-7 text-white shadow-sm mb-6")
+            div(class="absolute -right-12 -top-16 w-52 h-52 rounded-full border-[28px] border-white/5 pointer-events-none")
+            div(class="absolute right-20 -bottom-24 w-44 h-44 rounded-full bg-white/5 pointer-events-none")
+
+            div(class="relative flex flex-col sm:flex-row sm:items-center gap-5")
+              div(class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-2xl shadow-inner")
+                i(class="fa-solid fa-user-shield")
+
+              div(class="min-w-0 flex-1")
+                p(class="text-xs font-semibold uppercase tracking-widest text-emerald-200") Hồ sơ quản trị viên
+                h2#summaryName(class="mt-2 text-xl sm:text-2xl font-extrabold break-words")= admin && admin.name ? admin.name : 'Admin'
+                p#summaryEmail(class="mt-1 text-sm text-emerald-100 break-all")= admin && admin.email ? admin.email : 'Chưa cập nhật email'
+
+              div(class="sm:text-right")
+                span(class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold")
+                  span(class="h-2 w-2 rounded-full bg-emerald-300")
+                  span Admin
+                p#summaryStatus(class="mt-2 text-xs text-emerald-100") Đang tải trạng thái...
+
+          // NOTICE
+          div(
+            id="notice"
+            class="hidden mb-6 rounded-xl px-4 py-3 text-sm leading-6"
+            role="status"
+            aria-live="polite"
+          )
+
+          // PROFILE SECTION
+          section(class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm mb-6")
+            div(class="flex items-start gap-4 border-b border-slate-100 px-5 py-5 sm:px-7")
+              div(class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700")
+                i(class="fa-solid fa-address-card text-lg")
+              div(class="min-w-0")
+                h2(class="text-base font-extrabold text-slate-900") Thông tin cá nhân
+                p(class="mt-1 text-sm leading-6 text-slate-500") Cập nhật họ tên, email và số điện thoại liên hệ.
+
+            form#profileForm(class="p-5 sm:p-7" novalidate)
+              div(class="grid grid-cols-1 gap-x-6 gap-y-5 md:grid-cols-2")
+
+                // ACCOUNT ID
+                div
+                  label.form-label(for="adminId") Mã tài khoản
+                  input#adminId.form-input(
+                    type="text"
+                    value=admin && admin._id ? admin._id : ''
+                    disabled
+                    readonly
+                  )
+                  p(class="mt-2 text-xs text-slate-400") Mã định danh tài khoản không thể chỉnh sửa.
+
+                // ROLE
+                div
+                  label.form-label(for="adminRole") Vai trò
+                  input#adminRole.form-input(
+                    type="text"
+                    value="Quản trị viên"
+                    disabled
+                    readonly
+                  )
+                  p(class="mt-2 text-xs text-slate-400") Vai trò được hệ thống quản lý.
+
+                // NAME
+                div
+                  label.form-label(for="name")
+                    | Họ và tên
+                    span(class="ml-1 text-red-500") *
+                  input#name.form-input(
+                    type="text"
+                    name="name"
+                    value=admin && admin.name ? admin.name : ''
+                    maxlength="100"
+                    autocomplete="name"
+                    required
+                    placeholder="Nhập họ và tên"
+                  )
+
+                // EMAIL
+                div
+                  label.form-label(for="email")
+                    | Email
+                    span(class="ml-1 text-red-500") *
+                  input#email.form-input(
+                    type="email"
+                    name="email"
+                    value=admin && admin.email ? admin.email : ''
+                    maxlength="254"
+                    autocomplete="email"
+                    required
+                    placeholder="admin@example.com"
+                  )
+
+                // PHONE
+                div(class="md:col-span-2")
+                  label.form-label(for="phone")
+                    | Số điện thoại
+                    span(class="ml-1 text-red-500") *
+                  input#phone.form-input(
+                    type="tel"
+                    name="phone"
+                    value=admin && admin.phone ? admin.phone : ''
+                    minlength="8"
+                    maxlength="20"
+                    autocomplete="tel"
+                    required
+                    placeholder="Nhập số điện thoại"
+                  )
+                  p(class="mt-2 text-xs text-slate-400") Sử dụng số điện thoại bạn đang dùng để liên hệ.
+
+              div(class="mt-7 flex flex-col gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between")
+                p(class="text-xs leading-5 text-slate-500")
+                  i(class="fa-solid fa-circle-info mr-1 text-emerald-600")
+                  | Email phải hợp lệ và chưa được sử dụng bởi tài khoản khác.
+
+                div(class="flex flex-col-reverse gap-3 sm:flex-row")
+                  button#resetProfileBtn.secondary-button(type="button")
+                    i(class="fa-solid fa-rotate-left")
+                    span Hoàn tác
+                  button#saveProfileBtn.primary-button(type="submit")
+                    i(class="fa-solid fa-floppy-disk")
+                    span Lưu thay đổi
+
+          // PASSWORD SECTION
+          section(class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm")
+            div(class="flex items-start gap-4 border-b border-slate-100 px-5 py-5 sm:px-7")
+              div(class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700")
+                i(class="fa-solid fa-lock text-lg")
+              div(class="min-w-0")
+                h2(class="text-base font-extrabold text-slate-900") Bảo mật tài khoản
+                p(class="mt-1 text-sm leading-6 text-slate-500") Xác minh mật khẩu hiện tại trước khi thiết lập mật khẩu mới.
+
+            form#passwordForm(class="p-5 sm:p-7" novalidate)
+              div(class="space-y-5")
+
+                // CURRENT PASSWORD
+                div
+                  label.form-label(for="currentPassword") Mật khẩu hiện tại
+                  div(class="relative")
+                    input#currentPassword.form-input(
+                      type="password"
+                      name="currentPassword"
+                      autocomplete="current-password"
+                      required
+                      placeholder="Nhập mật khẩu hiện tại"
+                      style="padding-right: 44px"
+                    )
+                    button.password-toggle.toggle-password(
+                      type="button"
+                      data-target="currentPassword"
+                      aria-label="Hiện hoặc ẩn mật khẩu hiện tại"
+                    )
+                      i(class="fa-regular fa-eye")
+
+                // NEW PASSWORDS
+                div(class="grid grid-cols-1 gap-5 md:grid-cols-2")
+                  div
+                    label.form-label(for="newPassword") Mật khẩu mới
+                    div(class="relative")
+                      input#newPassword.form-input(
+                        type="password"
+                        name="newPassword"
+                        minlength="8"
+                        maxlength="128"
+                        autocomplete="new-password"
+                        required
+                        placeholder="Ít nhất 8 ký tự"
+                        style="padding-right: 44px"
+                      )
+                      button.password-toggle.toggle-password(
+                        type="button"
+                        data-target="newPassword"
+                        aria-label="Hiện hoặc ẩn mật khẩu mới"
+                      )
+                        i(class="fa-regular fa-eye")
+
+                  div
+                    label.form-label(for="confirmPassword") Xác nhận mật khẩu mới
+                    div(class="relative")
+                      input#confirmPassword.form-input(
+                        type="password"
+                        name="confirmPassword"
+                        minlength="8"
+                        maxlength="128"
+                        autocomplete="new-password"
+                        required
+                        placeholder="Nhập lại mật khẩu mới"
+                        style="padding-right: 44px"
+                      )
+                      button.password-toggle.toggle-password(
+                        type="button"
+                        data-target="confirmPassword"
+                        aria-label="Hiện hoặc ẩn xác nhận mật khẩu"
+                      )
+                        i(class="fa-regular fa-eye")
+
+                // PASSWORD GUIDANCE
+                div(class="rounded-xl border border-amber-100 bg-amber-50 p-4")
+                  div(class="flex items-start gap-3")
+                    i(class="fa-solid fa-circle-info mt-0.5 text-amber-600")
+                    div
+                      p(class="text-sm font-bold text-amber-900") Lưu ý bảo mật
+                      p(class="mt-1 text-xs leading-5 text-amber-800") Mật khẩu mới phải có ít nhất 8 ký tự. Không sử dụng mật khẩu dễ đoán hoặc mật khẩu đang dùng cho dịch vụ khác.
+
+                div(class="flex justify-end border-t border-slate-100 pt-5")
+                  button#changePasswordBtn.primary-button(
+                    type="submit"
+                    style="background:#0f172a"
+                  )
+                    i(class="fa-solid fa-key")
+                    span Đổi mật khẩu
+
+          // FOOTER DÙNG CHUNG
+          div(class="pt-6")
+            include admin-footer.pug
+
+      // JAVASCRIPT
+      script.
+        (function () {
+          'use strict';
+
+          const profileForm = document.getElementById('profileForm');
+          const passwordForm = document.getElementById('passwordForm');
+          const notice = document.getElementById('notice');
+          const saveProfileBtn = document.getElementById('saveProfileBtn');
+          const changePasswordBtn = document.getElementById('changePasswordBtn');
+          const resetProfileBtn = document.getElementById('resetProfileBtn');
+
+          let originalProfile = null;
+          let noticeTimer = null;
+
+          function getToken() {
+            return localStorage.getItem('token') ||
+              localStorage.getItem('accessToken') ||
+              '';
+          }
+
+          function showNotice(message, success) {
+            if (noticeTimer) {
+              clearTimeout(noticeTimer);
+              noticeTimer = null;
+            }
+
+            notice.textContent = message;
+            notice.className = 'mb-6 rounded-xl px-4 py-3 text-sm leading-6 ' +
+              (success ? 'notice-success' : 'notice-error');
+
+            notice.scrollIntoView({
+              behavior: 'smooth',
+              block: 'nearest'
+            });
+          }
+
+          function hideNotice() {
+            notice.className = 'hidden mb-6 rounded-xl px-4 py-3 text-sm leading-6';
+            notice.textContent = '';
+          }
+
+          async function apiRequest(url, options) {
+            options = options || {};
+
+            const headers = {
+              ...(options.headers || {})
+            };
+
+            if (options.body && !headers['Content-Type']) {
+              headers['Content-Type'] = 'application/json';
+            }
+
+            const token = getToken();
+
+            if (token) {
+              headers.Authorization = 'Bearer ' + token;
+            }
+
+            const response = await fetch(url, {
+              ...options,
+              headers,
+              credentials: 'same-origin'
+            });
+
+            const result = await response.json().catch(function () {
+              return {};
+            });
+
+            if (response.status === 401) {
+              throw new Error(
+                result.message ||
+                result.error ||
+                'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'
+              );
+            }
+
+            if (!response.ok || result.success === false) {
+              throw new Error(
+                result.message ||
+                result.error ||
+                'Yêu cầu không thành công. Vui lòng thử lại.'
+              );
+            }
+
+            return result;
+          }
+
+          function getProfilePayload() {
+            return {
+              name: document.getElementById('name').value.trim(),
+              email: document.getElementById('email').value.trim(),
+              phone: document.getElementById('phone').value.trim()
+            };
+          }
+
+          function setProfileFields(profile) {
+            document.getElementById('name').value = profile.name || '';
+            document.getElementById('email').value = profile.email || '';
+            document.getElementById('phone').value = profile.phone || '';
+          }
+
+          function renderAdmin(admin) {
+            if (!admin) return;
+
+            document.getElementById('adminId').value = admin._id || '';
+            document.getElementById('name').value = admin.name || '';
+            document.getElementById('email').value = admin.email || '';
+            document.getElementById('phone').value = admin.phone || '';
+
+            document.getElementById('summaryName').textContent =
+              admin.name || 'Admin';
+
+            document.getElementById('summaryEmail').textContent =
+              admin.email || 'Chưa cập nhật email';
+
+            const headerAdminName = document.getElementById('headerAdminName');
+
+            if (headerAdminName) {
+              headerAdminName.textContent = admin.name || 'Admin';
+            }
+
+            const statusLabels = {
+              active: 'Đang hoạt động',
+              pending: 'Chờ xác nhận',
+              blocked: 'Đã khóa',
+              rejected: 'Đã từ chối'
+            };
+
+            document.getElementById('summaryStatus').textContent =
+              statusLabels[admin.status] || 'Chưa xác định';
+
+            originalProfile = {
+              name: admin.name || '',
+              email: admin.email || '',
+              phone: admin.phone || ''
+            };
+          }
+
+          function setButtonLoading(button, loading, loadingText, originalHTML) {
+            button.disabled = loading;
+
+            if (loading) {
+              button.dataset.originalHtml = button.innerHTML;
+              button.innerHTML =
+                '<i class="fa-solid fa-spinner fa-spin"></i><span>' +
+                loadingText +
+                '</span>';
+            } else {
+              button.innerHTML =
+                originalHTML || button.dataset.originalHtml || button.innerHTML;
+              delete button.dataset.originalHtml;
+            }
+          }
+
+          async function loadProfile() {
+            try {
+              const result = await apiRequest('/api/admin/settings/profile', {
+                method: 'GET'
+              });
+
+              if (!result.data) {
+                throw new Error('Máy chủ không trả về dữ liệu tài khoản Admin.');
+              }
+
+              renderAdmin(result.data);
+            } catch (error) {
+              showNotice(
+                error.message || 'Không thể tải thông tin tài khoản.',
+                false
+              );
+            }
+          }
+
+          // LƯU THÔNG TIN CÁ NHÂN
+          profileForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            hideNotice();
+
+            const payload = getProfilePayload();
+
+            if (!payload.name) {
+              showNotice('Vui lòng nhập họ và tên.', false);
+              document.getElementById('name').focus();
+              return;
+            }
+
+            if (!payload.email) {
+              showNotice('Vui lòng nhập email.', false);
+              document.getElementById('email').focus();
+              return;
+            }
+
+            if (!document.getElementById('email').checkValidity()) {
+              showNotice('Email không đúng định dạng.', false);
+              document.getElementById('email').focus();
+              return;
+            }
+
+            if (!payload.phone) {
+              showNotice('Vui lòng nhập số điện thoại.', false);
+              document.getElementById('phone').focus();
+              return;
+            }
+
+            const originalHTML = saveProfileBtn.innerHTML;
+            setButtonLoading(saveProfileBtn, true, 'Đang lưu...');
+
+            try {
+              const result = await apiRequest('/api/admin/settings/profile', {
+                method: 'PUT',
+                body: JSON.stringify(payload)
+              });
+
+              if (result.data) {
+                renderAdmin(result.data);
+              } else {
+                originalProfile = { ...payload };
+              }
+
+              showNotice(
+                result.message || 'Cập nhật thông tin tài khoản thành công.',
+                true
+              );
+            } catch (error) {
+              showNotice(
+                error.message || 'Không thể cập nhật thông tin tài khoản.',
+                false
+              );
+            } finally {
+              setButtonLoading(saveProfileBtn, false, '', originalHTML);
+            }
+          });
+
+          // HOÀN TÁC THAY ĐỔI CHƯA LƯU
+          resetProfileBtn.addEventListener('click', function () {
+            if (!originalProfile) {
+              profileForm.reset();
+              return;
+            }
+
+            setProfileFields(originalProfile);
+            hideNotice();
+          });
+
+          // ĐỔI MẬT KHẨU
+          passwordForm.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            hideNotice();
+
+            const currentPassword =
+              document.getElementById('currentPassword').value;
+
+            const newPassword =
+              document.getElementById('newPassword').value;
+
+            const confirmPassword =
+              document.getElementById('confirmPassword').value;
+
+            if (!currentPassword) {
+              showNotice('Vui lòng nhập mật khẩu hiện tại.', false);
+              document.getElementById('currentPassword').focus();
+              return;
+            }
+
+            if (newPassword.length < 8) {
+              showNotice('Mật khẩu mới phải có ít nhất 8 ký tự.', false);
+              document.getElementById('newPassword').focus();
+              return;
+            }
+
+            if (newPassword.length > 128) {
+              showNotice('Mật khẩu mới không được vượt quá 128 ký tự.', false);
+              document.getElementById('newPassword').focus();
+              return;
+            }
+
+            if (newPassword !== confirmPassword) {
+              showNotice('Mật khẩu xác nhận không khớp.', false);
+              document.getElementById('confirmPassword').focus();
+              return;
+            }
+
+            if (currentPassword === newPassword) {
+              showNotice('Mật khẩu mới phải khác mật khẩu hiện tại.', false);
+              document.getElementById('newPassword').focus();
+              return;
+            }
+
+            const originalHTML = changePasswordBtn.innerHTML;
+            setButtonLoading(changePasswordBtn, true, 'Đang cập nhật...');
+
+            try {
+              const result = await apiRequest('/api/admin/settings/password', {
+                method: 'PUT',
+                body: JSON.stringify({
+                  currentPassword,
+                  newPassword,
+                  confirmPassword
+                })
+              });
+
+              passwordForm.reset();
+
+              showNotice(
+                result.message || 'Đổi mật khẩu thành công.',
+                true
+              );
+            } catch (error) {
+              showNotice(
+                error.message || 'Không thể đổi mật khẩu.',
+                false
+              );
+            } finally {
+              setButtonLoading(
+                changePasswordBtn,
+                false,
+                '',
+                originalHTML
+              );
+            }
+          });
+
+          // HIỆN / ẨN MẬT KHẨU
+          document.querySelectorAll('.toggle-password').forEach(function (button) {
+            button.addEventListener('click', function () {
+              const target = document.getElementById(button.dataset.target);
+
+              if (!target) return;
+
+              const icon = button.querySelector('i');
+              const showPassword = target.type === 'password';
+
+              target.type = showPassword ? 'text' : 'password';
+
+              if (icon) {
+                icon.classList.toggle('fa-eye', !showPassword);
+                icon.classList.toggle('fa-eye-slash', showPassword);
+              }
+
+              button.setAttribute(
+                'aria-label',
+                (showPassword ? 'Ẩn ' : 'Hiện ') + 'mật khẩu'
+              );
+            });
+          });
+
+          // ẨN THÔNG BÁO CŨ KHI NGƯỜI DÙNG SỬA DỮ LIỆU
+          [ 'name', 'email', 'phone', 'currentPassword', 'newPassword', 'confirmPassword' ]
+            .forEach(function (id) {
+              const input = document.getElementById(id);
+
+              if (input) {
+                input.addEventListener('input', hideNotice);
+              }
+            });
+
+          loadProfile();
+        })();

@@ -1,0 +1,2285 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    )
+    meta(
+      name="description"
+      content="Lịch sử đặt sân của khách hàng - SportHub"
+    )
+
+    title= title || 'Lịch sử đặt sân - SportHub'
+
+    script(src="https://cdn.tailwindcss.com")
+
+    link(
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    )
+
+    link(
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    )
+
+    link(
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    )
+
+    link(
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    )
+
+    style.
+      * {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: #f8fafc;
+      }
+
+      .booking-card {
+        transition: all .25s ease;
+      }
+
+      .booking-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 45px rgba(15, 23, 42, .08);
+      }
+
+      .status-badge {
+        white-space: nowrap;
+      }
+
+      .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      .loading-spinner {
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .filter-button.active {
+        background: #059669;
+        color: white;
+        border-color: #059669;
+      }
+
+  body(class="text-slate-800")
+
+    // ==================================================
+    // HEADER
+    // ==================================================
+
+    include header.pug
+
+    // ==================================================
+    // MAIN
+    // ==================================================
+
+    main(class="min-h-screen")
+
+      // ==================================================
+      // HERO
+      // ==================================================
+
+      section(class="bg-white border-b border-slate-100")
+        div(class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8")
+          div(class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6")
+
+            div
+              div(class="flex items-center gap-3 mb-3")
+
+              h1(class="text-2xl sm:text-3xl font-extrabold text-slate-900")
+                | Lịch sử đặt sân
+
+              p(class="text-sm text-slate-500 mt-2")
+                | Theo dõi các booking, thanh toán và đánh giá sân của bạn.
+
+            a(
+              href="/"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold shadow-lg shadow-emerald-200 transition"
+            )
+              i(class="fa-solid fa-plus")
+              | Đặt sân mới
+
+      // ==================================================
+      // CONTENT
+      // ==================================================
+
+      section(class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8")
+
+        // ==================================================
+        // FILTER
+        // ==================================================
+
+        div(class="bg-white rounded-3xl border border-slate-100 shadow-sm p-4 mb-6")
+          div(class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4")
+
+            div(class="flex flex-wrap items-center gap-2")
+
+              button.filter-button.active(
+                type="button"
+                data-filter="all"
+                onclick="changeBookingFilter('all')"
+                class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold transition"
+              )
+                | Tất cả
+
+              button.filter-button(
+                type="button"
+                data-filter="holding"
+                onclick="changeBookingFilter('holding')"
+                class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:border-emerald-300 hover:text-emerald-600 transition"
+              )
+                | Đang giữ sân
+
+              button.filter-button(
+                type="button"
+                data-filter="pending_payment"
+                onclick="changeBookingFilter('pending_payment')"
+                class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:border-emerald-300 hover:text-emerald-600 transition"
+              )
+                | Chờ xác nhận
+
+              button.filter-button(
+                type="button"
+                data-filter="paid"
+                onclick="changeBookingFilter('paid')"
+                class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:border-emerald-300 hover:text-emerald-600 transition"
+              )
+                | Đã thanh toán
+
+              button.filter-button(
+                type="button"
+                data-filter="cancelled"
+                onclick="changeBookingFilter('cancelled')"
+                class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:border-emerald-300 hover:text-emerald-600 transition"
+              )
+                | Đã hủy
+
+            button(
+              type="button"
+              onclick="loadBookings(true)"
+              class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50 transition"
+            )
+              i#refreshIcon(class="fa-solid fa-rotate-right")
+              | Làm mới
+
+        // ==================================================
+        // SUMMARY
+        // ==================================================
+
+        div#bookingSummary(class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6")
+
+          div(class="bg-white rounded-2xl border border-slate-100 p-4")
+            p(class="text-xs font-bold text-slate-400 uppercase")
+              | Tổng booking
+
+            p#totalBookingCount(class="text-2xl font-extrabold text-slate-900 mt-1")
+              | 0
+
+          div(class="bg-white rounded-2xl border border-slate-100 p-4")
+            p(class="text-xs font-bold text-slate-400 uppercase")
+              | Chờ thanh toán
+
+            p#holdingBookingCount(class="text-2xl font-extrabold text-amber-600 mt-1")
+              | 0
+
+          div(class="bg-white rounded-2xl border border-slate-100 p-4")
+            p(class="text-xs font-bold text-slate-400 uppercase")
+              | Đã thanh toán
+
+            p#paidBookingCount(class="text-2xl font-extrabold text-emerald-600 mt-1")
+              | 0
+
+          div(class="bg-white rounded-2xl border border-slate-100 p-4")
+            p(class="text-xs font-bold text-slate-400 uppercase")
+              | Đã hủy
+
+            p#cancelledBookingCount(class="text-2xl font-extrabold text-red-500 mt-1")
+              | 0
+
+        // ==================================================
+        // LOADING
+        // ==================================================
+
+        div#bookingLoading.hidden
+          div(class="bg-white rounded-3xl border border-slate-100 p-12 text-center")
+            div(class="w-12 h-12 rounded-full border-4 border-slate-200 border-t-emerald-600 loading-spinner mx-auto")
+
+            p(class="text-sm font-semibold text-slate-500 mt-4")
+              | Đang tải lịch sử đặt sân...
+
+        // ==================================================
+        // ERROR
+        // ==================================================
+
+        div#bookingError.hidden
+          div(class="bg-red-50 border border-red-100 rounded-2xl p-4 mb-6")
+            div(class="flex items-start gap-3")
+
+              div(class="w-9 h-9 rounded-xl bg-red-100 text-red-600 flex items-center justify-center flex-shrink-0")
+                i(class="fa-solid fa-triangle-exclamation")
+
+              div
+                p(class="text-sm font-extrabold text-red-700")
+                  | Không thể tải lịch sử đặt sân.
+
+                p#bookingErrorText(class="text-xs text-red-600 mt-1")
+
+        // ==================================================
+        // EMPTY
+        // ==================================================
+
+        div#bookingEmpty.hidden
+          div(class="bg-white rounded-3xl border border-slate-100 p-12 text-center")
+
+            div(class="w-20 h-20 rounded-3xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto")
+              i(class="fa-regular fa-calendar-xmark text-3xl")
+
+            h3(class="text-lg font-extrabold text-slate-800 mt-5")
+              | Chưa có booking nào
+
+            p(class="text-sm text-slate-500 mt-2")
+              | Bạn chưa có lịch đặt sân phù hợp với bộ lọc hiện tại.
+
+            a(
+              href="/"
+              class="inline-flex items-center gap-2 mt-5 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition"
+            )
+              i(class="fa-solid fa-calendar-plus")
+              | Đặt sân ngay
+
+        // ==================================================
+        // BOOKING LIST
+        // ==================================================
+
+        div#bookingList(class="space-y-5")
+
+    // ==================================================
+    // CANCEL MODAL
+    // ==================================================
+
+    div#cancelModal(
+      class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-center justify-center p-4"
+    )
+      div(class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden")
+
+        div(class="px-6 py-5 border-b border-slate-100 flex items-center justify-between")
+          div
+            h3(class="text-lg font-extrabold text-slate-900")
+              | Hủy booking
+
+            p(class="text-xs text-slate-500 mt-1")
+              | Bạn có chắc muốn hủy booking này?
+
+          button(
+            type="button"
+            onclick="closeCancelModal()"
+            class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition"
+          )
+            i(class="fa-solid fa-xmark")
+
+        div(class="p-6")
+
+          div(class="bg-slate-50 rounded-2xl p-4")
+            p(class="text-xs font-bold text-slate-400 uppercase")
+              | Mã booking
+
+            p#cancelBookingCode(class="text-sm font-extrabold text-slate-800 mt-1")
+              | -
+
+          label.block(
+            for="cancelReason"
+            class="text-sm font-bold text-slate-700 mt-5"
+          )
+            | Lý do hủy
+
+          textarea#cancelReason(
+            rows="4"
+            maxlength="500"
+            placeholder="Nhập lý do hủy booking..."
+            class="w-full mt-2 px-4 py-3 rounded-2xl border border-slate-200 focus:border-red-400 focus:ring-4 focus:ring-red-100 outline-none resize-none text-sm transition"
+          )
+
+          div#cancelError.hidden(
+            class="mt-4 p-3 rounded-xl bg-red-50 border border-red-100 text-sm text-red-600"
+          )
+
+          div(class="flex justify-end gap-3 mt-6")
+
+            button(
+              type="button"
+              onclick="closeCancelModal()"
+              class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-600 hover:bg-slate-50 transition"
+            )
+              | Đóng
+
+            button#confirmCancelButton(
+              type="button"
+              onclick="confirmCancelBooking()"
+              class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold transition"
+            )
+              i(class="fa-solid fa-ban mr-2")
+              | Hủy booking
+
+    // ==================================================
+    // PAYMENT MODAL
+    // ==================================================
+
+    div#paymentModal(
+      class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm items-center justify-center p-4"
+    )
+      div(class="w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto")
+
+        div(class="px-6 py-5 border-b border-slate-100 flex items-center justify-between")
+
+          div
+            h3(class="text-lg font-extrabold text-slate-900")
+              | Thanh toán booking
+
+            p(class="text-xs text-slate-500 mt-1")
+              | Vui lòng hoàn tất thanh toán trong thời gian giữ sân.
+
+          button(
+            type="button"
+            onclick="closePaymentModal()"
+            class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:bg-slate-100 transition"
+          )
+            i(class="fa-solid fa-xmark")
+
+        div(class="p-6")
+
+          div(class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 mb-5")
+
+            div(class="flex items-center justify-between")
+
+              div
+                p(class="text-xs font-bold text-emerald-600 uppercase")
+                  | Mã booking
+
+                p#paymentBookingCode(class="text-sm font-extrabold text-emerald-900 mt-1")
+                  | -
+
+              div(class="text-right")
+                p(class="text-xs font-bold text-emerald-600 uppercase")
+                  | Thời gian còn lại
+
+                p#paymentCountdown(class="text-sm font-extrabold text-red-600 mt-1")
+                  | --:--
+
+          div#paymentBookingInfo
+
+          div(class="mt-5")
+            a#paymentDetailButton(
+              href="#"
+              class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-extrabold transition"
+            )
+              i(class="fa-solid fa-credit-card")
+              | Tiếp tục thanh toán
+
+    // ==================================================
+    // REVIEW MODAL
+    // ==================================================
+
+    include partials/review-modal.pug
+
+    // ==================================================
+    // FOOTER
+    // ==================================================
+
+    include footer.pug
+
+    // ==================================================
+    // JAVASCRIPT
+    // ==================================================
+
+    script.
+      let allBookings = [];
+      let myVouchers = [];
+      let currentFilter = 'all';
+      let activeBookingId = null;
+      let paymentCountdownTimer = null;
+
+      const API_BOOKINGS = '/api/customer/bookings';
+      const API_VOUCHERS = '/api/customer/vouchers';
+
+      // ==================================================
+      // TOKEN
+      // ==================================================
+
+      function getToken() {
+        return (
+          localStorage.getItem('token') ||
+          localStorage.getItem('accessToken') ||
+          ''
+        );
+      }
+
+      // ==================================================
+      // ESCAPE HTML
+      // ==================================================
+
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // ==================================================
+      // ESCAPE JAVASCRIPT STRING
+      // ==================================================
+
+      function escapeJs(value) {
+        return String(value ?? '')
+          .replace(/\\/g, '\\\\')
+          .replace(/'/g, "\\'")
+          .replace(/\n/g, '\\n')
+          .replace(/\r/g, '\\r');
+      }
+
+      // ==================================================
+      // STATUS
+      // ==================================================
+
+      function normalizeStatus(status) {
+        const value = String(status || '')
+          .toLowerCase()
+          .trim();
+
+        if (
+          value === 'waiting' ||
+          value === 'submitted' ||
+          value === 'approved'
+        ) {
+          return 'pending_payment';
+        }
+
+        if (value === 'rejected') {
+          return 'cancelled';
+        }
+
+        return value;
+      }
+
+      function getStatusLabel(status) {
+        switch (normalizeStatus(status)) {
+          case 'holding':
+            return 'Đang giữ sân';
+
+          case 'pending_payment':
+            return 'Chờ xác nhận';
+
+          case 'paid':
+            return 'Đã thanh toán';
+
+          case 'cancelled':
+            return 'Đã hủy';
+
+          default:
+            return 'Không xác định';
+        }
+      }
+
+      function getStatusClass(status) {
+        switch (normalizeStatus(status)) {
+          case 'holding':
+            return 'bg-amber-50 text-amber-700 border-amber-100';
+
+          case 'pending_payment':
+            return 'bg-blue-50 text-blue-700 border-blue-100';
+
+          case 'paid':
+            return 'bg-emerald-50 text-emerald-700 border-emerald-100';
+
+          case 'cancelled':
+            return 'bg-red-50 text-red-700 border-red-100';
+
+          default:
+            return 'bg-slate-50 text-slate-600 border-slate-100';
+        }
+      }
+
+      // ==================================================
+      // BOOKING ID / CODE
+      // ==================================================
+
+      function getBookingId(booking) {
+        return String(
+          booking?._id ||
+          booking?.id ||
+          booking?.bookingId ||
+          ''
+        ).trim();
+      }
+
+      function getBookingCode(booking) {
+        return String(
+          booking?.bookingCode ||
+          booking?.code ||
+          ''
+        ).trim();
+      }
+
+      function getReviewForBooking(bookingId) {
+        if (
+          typeof window !== 'undefined' &&
+          typeof window.getBookingReview === 'function'
+        ) {
+          return window.getBookingReview(
+            bookingId
+          );
+        }
+
+        return null;
+      }
+
+      // ==================================================
+      // DATE
+      // ==================================================
+
+      function parseDateVN(value) {
+        if (!value) {
+          return null;
+        }
+
+        const parts = String(value)
+          .split('/')
+          .map(Number);
+
+        if (parts.length !== 3) {
+          return null;
+        }
+
+        const [day, month, year] = parts;
+
+        if (!day || !month || !year) {
+          return null;
+        }
+
+        const date = new Date(
+          year,
+          month - 1,
+          day
+        );
+
+        if (
+          date.getFullYear() !== year ||
+          date.getMonth() !== month - 1 ||
+          date.getDate() !== day
+        ) {
+          return null;
+        }
+
+        return date;
+      }
+
+      // ==================================================
+      // BOOKING END DATE
+      // ==================================================
+
+      function parseBookingEndDate(
+        dateValue,
+        endTimeValue
+      ) {
+        if (!dateValue || !endTimeValue) {
+          return null;
+        }
+
+        const dateParts = String(dateValue)
+          .split('/')
+          .map(Number);
+
+        const timeParts = String(endTimeValue)
+          .split(':')
+          .map(Number);
+
+        if (
+          dateParts.length !== 3 ||
+          timeParts.length < 2
+        ) {
+          return null;
+        }
+
+        const [day, month, year] = dateParts;
+        const [hour, minute] = timeParts;
+
+        if (
+          !day ||
+          !month ||
+          !year ||
+          Number.isNaN(hour) ||
+          Number.isNaN(minute)
+        ) {
+          return null;
+        }
+
+        // 24:00 = 00:00 ngày hôm sau
+        if (hour === 24 && minute === 0) {
+          return new Date(
+            year,
+            month - 1,
+            day + 1,
+            0,
+            0,
+            0,
+            0
+          );
+        }
+
+        if (
+          hour < 0 ||
+          hour > 23 ||
+          minute < 0 ||
+          minute > 59
+        ) {
+          return null;
+        }
+
+        return new Date(
+          year,
+          month - 1,
+          day,
+          hour,
+          minute,
+          0,
+          0
+        );
+      }
+
+      function hasBookingFinished(booking) {
+        if (!booking) {
+          return false;
+        }
+
+        if (
+          normalizeStatus(booking.status) !==
+          'paid'
+        ) {
+          return false;
+        }
+
+        const endTime =
+          booking.endTime ||
+          booking.timeEnd ||
+          booking.end ||
+          '';
+
+        const endDate = parseBookingEndDate(
+          booking.date,
+          endTime
+        );
+
+        if (!endDate) {
+          return false;
+        }
+
+        return endDate.getTime() <= Date.now();
+      }
+
+      // ==================================================
+      // YARD
+      // ==================================================
+
+      function getYardId(booking) {
+        return String(
+          booking?.yardId ||
+          booking?.yard?._id ||
+          booking?.yard?.id ||
+          booking?.yard ||
+          ''
+        ).trim();
+      }
+
+      function getYardName(booking) {
+        return (
+          booking?.yardName ||
+          booking?.yard?.name ||
+          booking?.yard?.yardName ||
+          'Sân thể thao'
+        );
+      }
+
+      // ==================================================
+      // TIME
+      // ==================================================
+
+      function getBookingTime(booking) {
+        const start =
+          booking?.startTime ||
+          booking?.timeStart ||
+          booking?.start ||
+          '';
+
+        const end =
+          booking?.endTime ||
+          booking?.timeEnd ||
+          booking?.end ||
+          '';
+
+        if (start && end) {
+          return `${start} - ${end}`;
+        }
+
+        return booking?.time || '-';
+      }
+
+      // ==================================================
+      // PRICE
+      // ==================================================
+
+      function getBookingTotal(booking) {
+        return Number(
+          booking?.totalPrice ??
+          booking?.total ??
+          booking?.payment?.amount ??
+          0
+        );
+      }
+
+      function formatMoney(value) {
+        const number = Number(value || 0);
+
+        return (
+          number.toLocaleString('vi-VN') +
+          ' ₫'
+        );
+      }
+
+      // ==================================================
+      // LOAD VOUCHERS
+      // ==================================================
+
+      async function loadVouchers() {
+        try {
+          const token = getToken();
+
+          if (!token) {
+            myVouchers = [];
+            return;
+          }
+
+          const response = await fetch(
+            API_VOUCHERS,
+            {
+              method: 'GET',
+              headers: {
+                Authorization:
+                  `Bearer ${token}`
+              }
+            }
+          );
+
+          if (!response.ok) {
+            myVouchers = [];
+            return;
+          }
+
+          const data =
+            await response.json();
+
+          myVouchers =
+            Array.isArray(data.vouchers)
+              ? data.vouchers
+              : [];
+
+        } catch (error) {
+          console.error(
+            'Lỗi load voucher:',
+            error
+          );
+
+          myVouchers = [];
+        }
+      }
+
+      // ==================================================
+      // LOAD BOOKINGS
+      // ==================================================
+
+      async function loadBookings(
+        showRefresh = false
+      ) {
+        const loading =
+          document.getElementById(
+            'bookingLoading'
+          );
+
+        const errorBox =
+          document.getElementById(
+            'bookingError'
+          );
+
+        const errorText =
+          document.getElementById(
+            'bookingErrorText'
+          );
+
+        const empty =
+          document.getElementById(
+            'bookingEmpty'
+          );
+
+        const list =
+          document.getElementById(
+            'bookingList'
+          );
+
+        const refreshIcon =
+          document.getElementById(
+            'refreshIcon'
+          );
+
+        if (loading) {
+          loading.classList.remove(
+            'hidden'
+          );
+        }
+
+        if (errorBox) {
+          errorBox.classList.add(
+            'hidden'
+          );
+        }
+
+        if (empty) {
+          empty.classList.add(
+            'hidden'
+          );
+        }
+
+        if (
+          showRefresh &&
+          refreshIcon
+        ) {
+          refreshIcon.classList.add(
+            'loading-spinner'
+          );
+        }
+
+        try {
+          const token = getToken();
+
+          if (!token) {
+            window.location.href =
+              '/auth?mode=login';
+
+            return;
+          }
+
+          const response =
+            await fetch(
+              API_BOOKINGS,
+              {
+                method: 'GET',
+                headers: {
+                  Authorization:
+                    `Bearer ${token}`
+                }
+              }
+            );
+
+          const data =
+            await response
+              .json()
+              .catch(function() {
+                return {};
+              });
+
+          if (
+            response.status === 401
+          ) {
+            localStorage.removeItem(
+              'token'
+            );
+
+            localStorage.removeItem(
+              'accessToken'
+            );
+
+            window.location.href =
+              '/auth?mode=login';
+
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error(
+              data.message ||
+              'Không thể tải lịch sử booking.'
+            );
+          }
+
+          allBookings =
+            Array.isArray(
+              data.bookings
+            )
+              ? data.bookings
+              : Array.isArray(
+                  data.data
+                )
+                ? data.data
+                : [];
+
+          allBookings =
+            allBookings.map(
+              function(item) {
+                return {
+                  ...item,
+                  status:
+                    normalizeStatus(
+                      item.status
+                    )
+                };
+              }
+            );
+
+          /*
+           * QUAN TRỌNG:
+           * review-modal.pug sử dụng window.allBookings.
+           */
+          window.allBookings =
+            allBookings;
+
+          updateSummary();
+
+          renderBookings();
+
+          /*
+           * Debug để kiểm tra booking
+           * và điều kiện đánh giá.
+           */
+          console.log(
+            '[MY-BOOKINGS] bookings:',
+            allBookings
+          );
+
+        } catch (error) {
+          console.error(
+            'Lỗi load bookings:',
+            error
+          );
+
+          if (errorText) {
+            errorText.textContent =
+              error.message ||
+              'Không thể tải lịch sử đặt sân.';
+          }
+
+          if (errorBox) {
+            errorBox.classList.remove(
+              'hidden'
+            );
+          }
+
+          if (list) {
+            list.innerHTML = '';
+          }
+
+        } finally {
+          if (loading) {
+            loading.classList.add(
+              'hidden'
+            );
+          }
+
+          if (
+            showRefresh &&
+            refreshIcon
+          ) {
+            refreshIcon.classList.remove(
+              'loading-spinner'
+            );
+          }
+        }
+      }
+
+      // ==================================================
+      // SUMMARY
+      // ==================================================
+
+      function updateSummary() {
+        const total =
+          allBookings.length;
+
+        const holding =
+          allBookings.filter(
+            function(item) {
+              return (
+                normalizeStatus(
+                  item.status
+                ) === 'holding'
+              );
+            }
+          ).length;
+
+        const paid =
+          allBookings.filter(
+            function(item) {
+              return (
+                normalizeStatus(
+                  item.status
+                ) === 'paid'
+              );
+            }
+          ).length;
+
+        const cancelled =
+          allBookings.filter(
+            function(item) {
+              return (
+                normalizeStatus(
+                  item.status
+                ) === 'cancelled'
+              );
+            }
+          ).length;
+
+        const totalEl =
+          document.getElementById(
+            'totalBookingCount'
+          );
+
+        const holdingEl =
+          document.getElementById(
+            'holdingBookingCount'
+          );
+
+        const paidEl =
+          document.getElementById(
+            'paidBookingCount'
+          );
+
+        const cancelledEl =
+          document.getElementById(
+            'cancelledBookingCount'
+          );
+
+        if (totalEl) {
+          totalEl.textContent = total;
+        }
+
+        if (holdingEl) {
+          holdingEl.textContent =
+            holding;
+        }
+
+        if (paidEl) {
+          paidEl.textContent =
+            paid;
+        }
+
+        if (cancelledEl) {
+          cancelledEl.textContent =
+            cancelled;
+        }
+      }
+
+      // ==================================================
+      // FILTER
+      // ==================================================
+
+      function changeBookingFilter(
+        filter
+      ) {
+        currentFilter = filter;
+
+        document
+          .querySelectorAll(
+            '.filter-button'
+          )
+          .forEach(
+            function(button) {
+              button.classList.remove(
+                'active'
+              );
+
+              if (
+                button.dataset.filter ===
+                filter
+              ) {
+                button.classList.add(
+                  'active'
+                );
+              }
+            }
+          );
+
+        renderBookings();
+      }
+
+      // ==================================================
+      // RENDER BOOKINGS
+      // ==================================================
+
+      function renderBookings() {
+        const list =
+          document.getElementById(
+            'bookingList'
+          );
+
+        const empty =
+          document.getElementById(
+            'bookingEmpty'
+          );
+
+        if (!list) {
+          return;
+        }
+
+        let bookings = [
+          ...allBookings
+        ];
+
+        if (
+          currentFilter !== 'all'
+        ) {
+          bookings =
+            bookings.filter(
+              function(item) {
+                return (
+                  normalizeStatus(
+                    item.status
+                  ) === currentFilter
+                );
+              }
+            );
+        }
+
+        bookings.sort(
+          function(a, b) {
+            const dateA =
+              parseDateVN(a.date);
+
+            const dateB =
+              parseDateVN(b.date);
+
+            if (
+              dateA &&
+              dateB
+            ) {
+              return (
+                dateB.getTime() -
+                dateA.getTime()
+              );
+            }
+
+            return 0;
+          }
+        );
+
+        if (
+          bookings.length === 0
+        ) {
+          list.innerHTML = '';
+
+          if (empty) {
+            empty.classList.remove(
+              'hidden'
+            );
+          }
+
+          return;
+        }
+
+        if (empty) {
+          empty.classList.add(
+            'hidden'
+          );
+        }
+
+        list.innerHTML =
+          bookings
+            .map(
+              function(item) {
+                return renderBookingCard(
+                  item
+                );
+              }
+            )
+            .join('');
+      }
+
+      // ==================================================
+      // RENDER BOOKING CARD
+      // ==================================================
+
+      function renderBookingCard(
+        booking
+      ) {
+        const bookingId =
+          getBookingId(booking);
+
+        const bookingCode =
+          getBookingCode(booking);
+
+        const status =
+          normalizeStatus(
+            booking.status
+          );
+
+        const yardId =
+          getYardId(booking);
+
+        const yardName =
+          getYardName(booking);
+
+        const total =
+          getBookingTotal(
+            booking
+          );
+
+        const finished =
+          hasBookingFinished(
+            booking
+          );
+
+        const existingReview =
+          getReviewForBooking(
+            bookingId
+          );
+
+        console.log(
+          '[REVIEW BUTTON CHECK]',
+          {
+            bookingId,
+            bookingCode,
+            status,
+            date: booking.date,
+            endTime:
+              booking.endTime ||
+              booking.timeEnd ||
+              booking.end,
+            finished,
+            existingReview
+          }
+        );
+
+        let actionButtons = '';
+
+        // ==================================================
+        // HOLDING
+        // ==================================================
+
+        if (
+          status === 'holding'
+        ) {
+          actionButtons = `
+            <div class="flex flex-wrap items-center gap-2">
+
+              <button
+                type="button"
+                onclick="openPaymentModal('${escapeJs(bookingCode)}')"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+              >
+                <i class="fa-solid fa-credit-card"></i>
+                Thanh toán
+              </button>
+
+              <button
+                type="button"
+                onclick="openCancelModal('${escapeJs(bookingId)}')"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-100 text-xs font-extrabold transition"
+              >
+                <i class="fa-solid fa-ban"></i>
+                Hủy
+              </button>
+
+            </div>
+          `;
+        }
+
+        // ==================================================
+        // PENDING PAYMENT
+        // ==================================================
+
+        else if (
+          status === 'pending_payment'
+        ) {
+          actionButtons = `
+            <div class="flex flex-wrap items-center gap-2">
+
+              <a
+                href="/payment/${encodeURIComponent(bookingCode)}"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-50 hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-100 text-xs font-extrabold transition"
+              >
+                <i class="fa-solid fa-receipt"></i>
+                Xem thanh toán
+              </a>
+
+              <button
+                type="button"
+                onclick="openCancelModal('${escapeJs(bookingId)}')"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-100 text-xs font-extrabold transition"
+              >
+                <i class="fa-solid fa-ban"></i>
+                Hủy
+              </button>
+
+            </div>
+          `;
+        }
+
+        // ==================================================
+        // PAID
+        // ==================================================
+
+        else if (
+          status === 'paid'
+        ) {
+          let reviewButton = '';
+
+          /*
+           * CHỈ HIỆN NÚT ĐÁNH GIÁ KHI:
+           *
+           * 1. Booking đã paid
+           * 2. Đã chơi xong
+           * 3. Chưa có review
+           */
+
+          if (
+            finished &&
+            !existingReview
+          ) {
+            reviewButton = `
+              <button
+                type="button"
+                onclick="console.log('[REVIEW CLICK]', '${escapeJs(bookingId)}'); openReviewModal('${escapeJs(bookingId)}')"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-100 text-xs font-extrabold transition"
+              >
+                <i class="fa-solid fa-star"></i>
+                Đánh giá
+              </button>
+            `;
+          }
+
+          /*
+           * ĐÃ ĐÁNH GIÁ
+           */
+
+          else if (
+            finished &&
+            existingReview
+          ) {
+            const rating =
+              Number(
+                existingReview.rating
+              ) || 0;
+
+            reviewButton = `
+              <span
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 text-xs font-extrabold"
+              >
+                <i class="fa-solid fa-star"></i>
+                Đã đánh giá ${rating}/5
+              </span>
+            `;
+          }
+
+          actionButtons = `
+            <div class="flex flex-wrap items-center gap-2">
+
+              ${
+                yardId
+                  ? `
+                    <a
+                      href="/booking/${encodeURIComponent(yardId)}"
+                      class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200 text-xs font-extrabold transition"
+                    >
+                      <i class="fa-solid fa-rotate-right"></i>
+                      &#272;&#7863;t l&#7841;i
+                    </a>
+                  `
+                  : ''
+              }
+
+              ${reviewButton}
+
+            </div>
+          `;
+        }
+
+        // ==================================================
+        // CANCELLED
+        // ==================================================
+
+        else if (
+          status === 'cancelled'
+        ) {
+          actionButtons = `
+            <div class="flex flex-wrap items-center gap-2">
+
+              ${
+                yardId
+                  ? `
+                    <a
+                      href="/booking/${encodeURIComponent(yardId)}"
+                      class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200 text-xs font-extrabold transition"
+                    >
+                      <i class="fa-solid fa-store"></i>
+                      Xem sân
+                    </a>
+                  `
+                  : ''
+              }
+
+            </div>
+          `;
+        }
+
+        // ==================================================
+        // CARD
+        // ==================================================
+
+        return `
+          <article
+            class="booking-card bg-white rounded-3xl border border-slate-100 overflow-hidden"
+          >
+            <div class="p-5 sm:p-6">
+
+              <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-5">
+
+                <div class="flex items-start gap-4 min-w-0">
+
+                  <div
+                    class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center flex-shrink-0"
+                  >
+                    <i class="fa-solid fa-futbol text-xl"></i>
+                  </div>
+
+                  <div class="min-w-0">
+
+                    <div class="flex flex-wrap items-center gap-2">
+
+                      <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
+                        ${escapeHtml(yardName)}
+                      </h2>
+
+                      <span
+                        class="status-badge inline-flex items-center px-2.5 py-1 rounded-full border text-[11px] font-extrabold ${getStatusClass(status)}"
+                      >
+                        ${escapeHtml(
+                          getStatusLabel(
+                            status
+                          )
+                        )}
+                      </span>
+
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-left lg:text-right flex-shrink-0">
+
+                  <p class="text-xs font-bold text-slate-400 uppercase">
+                    Tổng tiền
+                  </p>
+
+                  <p class="text-xl font-extrabold text-emerald-600 mt-1">
+                    ${formatMoney(total)}
+                  </p>
+
+                </div>
+
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+
+                <div class="rounded-2xl bg-slate-50 p-4">
+
+                  <div class="flex items-center gap-2 text-xs font-bold text-slate-400">
+                    <i class="fa-regular fa-calendar"></i>
+                    Ngày chơi
+                  </div>
+
+                  <p class="text-sm font-extrabold text-slate-800 mt-2">
+                    ${escapeHtml(
+                      booking.date ||
+                      '-'
+                    )}
+                  </p>
+
+                </div>
+
+                <div class="rounded-2xl bg-slate-50 p-4">
+
+                  <div class="flex items-center gap-2 text-xs font-bold text-slate-400">
+                    <i class="fa-regular fa-clock"></i>
+                    Thời gian
+                  </div>
+
+                  <p class="text-sm font-extrabold text-slate-800 mt-2">
+                    ${escapeHtml(
+                      getBookingTime(
+                        booking
+                      )
+                    )}
+                  </p>
+
+                </div>
+
+                <div class="rounded-2xl bg-slate-50 p-4">
+
+                  <div class="flex items-center gap-2 text-xs font-bold text-slate-400">
+                    <i class="fa-solid fa-tag"></i>
+                    Voucher
+                  </div>
+
+                  <p class="text-sm font-extrabold text-slate-800 mt-2">
+                    ${escapeHtml(
+                      (typeof booking.voucher === 'string'
+                        ? booking.voucher
+                        : booking.voucher?.code) ||
+                      booking.voucherCode ||
+                      'Không sử dụng'
+                    )}
+                  </p>
+
+                </div>
+
+              </div>
+
+              ${
+                booking.subFieldName ||
+                booking.subfieldName ||
+                booking.typeYardName
+                  ? `
+                    <div class="flex flex-wrap items-center gap-2 mt-4">
+
+                      ${
+                        booking.typeYardName
+                          ? `
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-xs font-bold text-slate-600">
+                              <i class="fa-solid fa-layer-group text-slate-400"></i>
+                              ${escapeHtml(
+                                booking.typeYardName
+                              )}
+                            </span>
+                          `
+                          : ''
+                      }
+
+                      ${
+                        booking.subFieldName ||
+                        booking.subfieldName
+                          ? `
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-100 text-xs font-bold text-slate-600">
+                              <i class="fa-solid fa-square text-slate-400"></i>
+                              ${escapeHtml(
+                                booking.subFieldName ||
+                                booking.subfieldName
+                              )}
+                            </span>
+                          `
+                          : ''
+                      }
+
+                    </div>
+                  `
+                  : ''
+              }
+
+              ${
+                status === 'cancelled'
+                  ? `
+                    <div class="mt-4 p-4 rounded-2xl bg-red-50 border border-red-100">
+
+                      <div class="flex items-start gap-3">
+
+                        <div class="w-8 h-8 rounded-xl bg-red-100 text-red-600 flex items-center justify-center flex-shrink-0">
+                          <i class="fa-solid fa-circle-exclamation"></i>
+                        </div>
+
+                        <div>
+
+                          <p class="text-xs font-extrabold text-red-700">
+                            Booking đã được hủy
+                          </p>
+
+                          ${
+                            (booking.cancelReason || booking.cancellationReason)
+                              ? `
+                                <p class="text-xs text-red-600 mt-1">
+                                  ${escapeHtml(
+                                    booking.cancelReason ||
+                                    booking.cancellationReason
+                                  )}
+                                </p>
+                              `
+                              : ''
+                          }
+
+                          ${
+                            booking.cancelledAt
+                              ? `
+                                <p class="text-[11px] text-red-500 mt-1">
+                                  ${escapeHtml(
+                                    booking.cancelledAt
+                                  )}
+                                </p>
+                              `
+                              : ''
+                          }
+
+                        </div>
+
+                      </div>
+
+                    </div>
+                  `
+                  : ''
+              }
+
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mt-6 pt-5 border-t border-slate-100">
+
+                <div class="text-xs text-slate-400">
+
+                  ${
+                    finished &&
+                    status === 'paid'
+                      ? `
+                        <span class="inline-flex items-center gap-1.5 text-emerald-600 font-bold">
+                          <i class="fa-solid fa-circle-check"></i>
+                          Đã hoàn thành buổi chơi
+                        </span>
+                      `
+                      : ''
+                  }
+
+                </div>
+
+                ${actionButtons}
+
+              </div>
+
+            </div>
+          </article>
+        `;
+      }
+
+      // ==================================================
+      // CANCEL MODAL
+      // ==================================================
+
+      function openCancelModal(
+        bookingId
+      ) {
+        const booking =
+          allBookings.find(
+            function(item) {
+              return (
+                getBookingId(item) ===
+                String(bookingId)
+              );
+            }
+          );
+
+        if (!booking) {
+          alert(
+            'Không tìm thấy booking.'
+          );
+
+          return;
+        }
+
+        activeBookingId =
+          String(bookingId);
+
+        const code =
+          document.getElementById(
+            'cancelBookingCode'
+          );
+
+        const reason =
+          document.getElementById(
+            'cancelReason'
+          );
+
+        const error =
+          document.getElementById(
+            'cancelError'
+          );
+
+        if (code) {
+          code.textContent =
+            getBookingCode(
+              booking
+            ) ||
+            getBookingId(
+              booking
+            );
+        }
+
+        if (reason) {
+          reason.value = '';
+        }
+
+        if (error) {
+          error.classList.add(
+            'hidden'
+          );
+
+          error.textContent = '';
+        }
+
+        const modal =
+          document.getElementById(
+            'cancelModal'
+          );
+
+        if (modal) {
+          modal.classList.remove(
+            'hidden'
+          );
+
+          modal.classList.add(
+            'flex'
+          );
+
+          document.body.classList.add(
+            'overflow-hidden'
+          );
+        }
+      }
+
+      function closeCancelModal() {
+        const modal =
+          document.getElementById(
+            'cancelModal'
+          );
+
+        if (modal) {
+          modal.classList.add(
+            'hidden'
+          );
+
+          modal.classList.remove(
+            'flex'
+          );
+        }
+
+        document.body.classList.remove(
+          'overflow-hidden'
+        );
+
+        activeBookingId = null;
+      }
+
+      // ==================================================
+      // CONFIRM CANCEL
+      // ==================================================
+
+      async function confirmCancelBooking() {
+        if (!activeBookingId) {
+          return;
+        }
+
+        const reason =
+          document
+            .getElementById(
+              'cancelReason'
+            )
+            ?.value.trim() || '';
+
+        const error =
+          document.getElementById(
+            'cancelError'
+          );
+
+        const button =
+          document.getElementById(
+            'confirmCancelButton'
+          );
+
+        try {
+          if (button) {
+            button.disabled = true;
+
+            button.innerHTML =
+              '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang hủy...';
+          }
+
+          const token =
+            getToken();
+
+          const response =
+            await fetch(
+              `${API_BOOKINGS}/${encodeURIComponent(activeBookingId)}/cancel`,
+              {
+                method: 'PATCH',
+
+                headers: {
+                  'Content-Type':
+                    'application/json',
+
+                  Authorization:
+                    `Bearer ${token}`
+                },
+
+                body: JSON.stringify({
+                  reason
+                })
+              }
+            );
+
+          const data =
+            await response
+              .json()
+              .catch(
+                function() {
+                  return {};
+                }
+              );
+
+          if (!response.ok) {
+            throw new Error(
+              data.message ||
+              'Không thể hủy booking.'
+            );
+          }
+
+          closeCancelModal();
+
+          await loadBookings(
+            false
+          );
+
+          alert(
+            'Đã hủy booking thành công.'
+          );
+
+        } catch (err) {
+          console.error(
+            'Lỗi cancel booking:',
+            err
+          );
+
+          if (error) {
+            error.textContent =
+              err.message ||
+              'Không thể hủy booking.';
+
+            error.classList.remove(
+              'hidden'
+            );
+          }
+
+        } finally {
+          if (button) {
+            button.disabled = false;
+
+            button.innerHTML =
+              '<i class="fa-solid fa-ban mr-2"></i>Hủy booking';
+          }
+        }
+      }
+
+      // ==================================================
+      // PAYMENT MODAL
+      // ==================================================
+
+      function openPaymentModal(
+        bookingCode
+      ) {
+        if (!bookingCode) {
+          return;
+        }
+
+        const booking =
+          allBookings.find(
+            function(item) {
+              return (
+                getBookingCode(
+                  item
+                ) ===
+                String(
+                  bookingCode
+                )
+              );
+            }
+          );
+
+        const modal =
+          document.getElementById(
+            'paymentModal'
+          );
+
+        const code =
+          document.getElementById(
+            'paymentBookingCode'
+          );
+
+        const info =
+          document.getElementById(
+            'paymentBookingInfo'
+          );
+
+        const detailButton =
+          document.getElementById(
+            'paymentDetailButton'
+          );
+
+        if (code) {
+          code.textContent =
+            bookingCode;
+        }
+
+        if (
+          info &&
+          booking
+        ) {
+          info.innerHTML = `
+            <div class="space-y-3">
+
+              <div class="flex items-center justify-between gap-4">
+
+                <span class="text-sm text-slate-500">
+                  Sân
+                </span>
+
+                <span class="text-sm font-bold text-slate-800 text-right">
+                  ${escapeHtml(
+                    getYardName(
+                      booking
+                    )
+                  )}
+                </span>
+
+              </div>
+
+              <div class="flex items-center justify-between gap-4">
+
+                <span class="text-sm text-slate-500">
+                  Ngày
+                </span>
+
+                <span class="text-sm font-bold text-slate-800">
+                  ${escapeHtml(
+                    booking.date ||
+                    '-'
+                  )}
+                </span>
+
+              </div>
+
+              <div class="flex items-center justify-between gap-4">
+
+                <span class="text-sm text-slate-500">
+                  Thời gian
+                </span>
+
+                <span class="text-sm font-bold text-slate-800">
+                  ${escapeHtml(
+                    getBookingTime(
+                      booking
+                    )
+                  )}
+                </span>
+
+              </div>
+
+              <div class="flex items-center justify-between gap-4 pt-3 border-t border-slate-100">
+
+                <span class="text-sm font-bold text-slate-700">
+                  Tổng tiền
+                </span>
+
+                <span class="text-lg font-extrabold text-emerald-600">
+                  ${formatMoney(
+                    getBookingTotal(
+                      booking
+                    )
+                  )}
+                </span>
+
+              </div>
+
+            </div>
+          `;
+        }
+
+        if (detailButton) {
+          detailButton.href =
+            `/payment/${encodeURIComponent(
+              bookingCode
+            )}`;
+        }
+
+        if (modal) {
+          modal.classList.remove(
+            'hidden'
+          );
+
+          modal.classList.add(
+            'flex'
+          );
+
+          document.body.classList.add(
+            'overflow-hidden'
+          );
+        }
+
+        startPaymentCountdown(
+          booking
+        );
+      }
+
+      function closePaymentModal() {
+        const modal =
+          document.getElementById(
+            'paymentModal'
+          );
+
+        if (modal) {
+          modal.classList.add(
+            'hidden'
+          );
+
+          modal.classList.remove(
+            'flex'
+          );
+        }
+
+        document.body.classList.remove(
+          'overflow-hidden'
+        );
+
+        if (
+          paymentCountdownTimer
+        ) {
+          clearInterval(
+            paymentCountdownTimer
+          );
+
+          paymentCountdownTimer =
+            null;
+        }
+      }
+
+      // ==================================================
+      // PAYMENT COUNTDOWN
+      // ==================================================
+
+      function startPaymentCountdown(
+        booking
+      ) {
+        if (
+          paymentCountdownTimer
+        ) {
+          clearInterval(
+            paymentCountdownTimer
+          );
+        }
+
+        const element =
+          document.getElementById(
+            'paymentCountdown'
+          );
+
+        if (!element) {
+          return;
+        }
+
+        const expiresAt =
+          booking?.expiresAt ||
+          booking?.holdingExpiresAt ||
+          booking?.paymentExpiresAt;
+
+        if (!expiresAt) {
+          element.textContent =
+            '--:--';
+
+          return;
+        }
+
+        function update() {
+          const remaining =
+            new Date(
+              expiresAt
+            ).getTime() -
+            Date.now();
+
+          if (
+            remaining <= 0
+          ) {
+            element.textContent =
+              '00:00';
+
+            clearInterval(
+              paymentCountdownTimer
+            );
+
+            return;
+          }
+
+          const totalSeconds =
+            Math.floor(
+              remaining / 1000
+            );
+
+          const minutes =
+            Math.floor(
+              totalSeconds / 60
+            );
+
+          const seconds =
+            totalSeconds % 60;
+
+          element.textContent =
+            `${String(
+              minutes
+            ).padStart(
+              2,
+              '0'
+            )}:${String(
+              seconds
+            ).padStart(
+              2,
+              '0'
+            )}`;
+        }
+
+        update();
+
+        paymentCountdownTimer =
+          setInterval(
+            update,
+            1000
+          );
+      }
+
+      // ==================================================
+      // CLICK OUTSIDE MODALS
+      // ==================================================
+
+      document.addEventListener(
+        'click',
+        function(event) {
+          const cancelModal =
+            document.getElementById(
+              'cancelModal'
+            );
+
+          const paymentModal =
+            document.getElementById(
+              'paymentModal'
+            );
+
+          if (
+            cancelModal &&
+            event.target ===
+              cancelModal
+          ) {
+            closeCancelModal();
+          }
+
+          if (
+            paymentModal &&
+            event.target ===
+              paymentModal
+          ) {
+            closePaymentModal();
+          }
+        }
+      );
+
+      // ==================================================
+      // ESC
+      // ==================================================
+
+      document.addEventListener(
+        'keydown',
+        function(event) {
+          if (
+            event.key !==
+            'Escape'
+          ) {
+            return;
+          }
+
+          closeCancelModal();
+          closePaymentModal();
+
+          if (
+            typeof closeReviewModal ===
+            'function'
+          ) {
+            closeReviewModal();
+          }
+        }
+      );
+
+      // ==================================================
+      // INIT
+      // ==================================================
+
+      document.addEventListener(
+        'DOMContentLoaded',
+        async function() {
+          const token =
+            getToken();
+
+          if (!token) {
+            window.location.href =
+              '/auth?mode=login';
+
+            return;
+          }
+
+          /*
+           * Chỉ customer-bookings.pug
+           * gọi loadMyReviews().
+           *
+           * Không gọi lại trong
+           * review-modal.pug.
+           */
+
+          if (
+            typeof window.loadMyReviews ===
+            'function'
+          ) {
+            console.log(
+              '[MY-BOOKINGS] Bắt đầu loadMyReviews()'
+            );
+
+            await window.loadMyReviews();
+
+            console.log(
+              '[MY-BOOKINGS] loadMyReviews() hoàn tất'
+            );
+          }
+
+          await loadVouchers();
+
+          await loadBookings(
+            false
+          );
+        }
+      );

@@ -1,0 +1,1264 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    )
+
+    title Quản lý loại sân - Admin
+
+    script(src="https://cdn.tailwindcss.com")
+
+    link(
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    )
+
+  body(class="bg-gray-50 text-gray-800")
+
+    include admin-sidebar.pug
+
+    main(class="ml-64 min-h-screen")
+
+      include admin-header.pug
+
+      section(class="px-8 pt-8")
+
+        div(class="flex items-center justify-between")
+
+          div
+            h1(class="text-2xl font-bold text-gray-900")
+              | Quản lý loại sân
+
+            p(class="text-sm text-gray-500 mt-1")
+              | Quản lý các loại sân thuộc từng danh mục thể thao
+
+          button(
+            type="button"
+            onclick="openCreateModal()"
+            class="admin-add-button"
+          )
+            i(class="fas fa-plus")
+            | Thêm loại sân
+
+      section(class="p-8")
+
+        div(class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-7")
+
+          // TOTAL
+          div(class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm")
+
+            div(class="flex items-center justify-between")
+
+              div
+                p(class="text-sm text-gray-500")
+                  | Tổng loại sân
+
+                p(
+                  id="totalTypeYards"
+                  class="text-3xl font-bold text-gray-900 mt-2"
+                )
+                  | 0
+
+              div(class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center")
+                i(class="fas fa-layer-group text-xl")
+
+          // ACTIVE
+          div(class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm")
+
+            div(class="flex items-center justify-between")
+
+              div
+                p(class="text-sm text-gray-500")
+                  | Đang hoạt động
+
+                p(
+                  id="activeTypeYards"
+                  class="text-3xl font-bold text-green-600 mt-2"
+                )
+                  | 0
+
+              div(class="w-12 h-12 rounded-xl bg-green-100 text-green-600 flex items-center justify-center")
+                i(class="fas fa-check-circle text-xl")
+
+          // INACTIVE
+          div(class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm")
+
+            div(class="flex items-center justify-between")
+
+              div
+                p(class="text-sm text-gray-500")
+                  | Đang khóa
+
+                p(
+                  id="inactiveTypeYards"
+                  class="text-3xl font-bold text-red-600 mt-2"
+                )
+                  | 0
+
+              div(class="w-12 h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center")
+                i(class="fas fa-ban text-xl")
+
+        // ===================================================
+        // FILTER
+        // ===================================================
+
+        div(class="bg-white rounded-2xl border border-gray-200 shadow-sm mb-6")
+
+          div(class="p-5")
+
+            div(class="grid grid-cols-1 md:grid-cols-3 gap-4")
+
+              // SEARCH
+              div
+
+                label(class="block text-sm font-medium text-gray-700 mb-2")
+                  | Tìm kiếm
+
+                div(class="relative")
+
+                  i(
+                    class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                  )
+
+                  input#searchInput(
+                    type="text"
+                    placeholder="Mã hoặc tên loại sân..."
+                    class="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
+                  )
+
+              // CATEGORY
+              div
+
+                label(class="block text-sm font-medium text-gray-700 mb-2")
+                  | Danh mục
+
+                select#categoryFilter(
+                  class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
+                )
+
+                  option(value="")
+                    | Tất cả danh mục
+
+                  if categories && categories.length
+
+                    each category in categories
+
+                      option(value=category._id)
+                        | #{category.name}
+
+              // STATUS
+              div
+
+                label(class="block text-sm font-medium text-gray-700 mb-2")
+                  | Trạng thái
+
+                select#statusFilter(
+                  class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
+                )
+
+                  option(value="")
+                    | Tất cả trạng thái
+
+                  option(value="active")
+                    | Đang hoạt động
+
+                  option(value="inactive")
+                    | Đang khóa
+
+        // ===================================================
+        // TABLE
+        // ===================================================
+
+        div(class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden")
+
+          div(class="px-6 py-5 border-b border-gray-200 flex items-center justify-between")
+
+            div
+
+              h2(class="text-lg font-bold text-gray-900")
+                | Danh sách loại sân
+
+              p(class="text-sm text-gray-500 mt-1")
+                | Các loại sân được phân loại theo danh mục
+
+            div(
+              id="resultCount"
+              class="text-sm text-gray-500"
+            )
+              | 0 loại sân
+
+          div(class="overflow-x-auto")
+
+            table(class="min-w-full")
+
+              thead(class="bg-gray-50")
+
+                tr
+
+                  th(class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase")
+                    | Loại sân
+
+                  th(class="text-left px-6 py-4 text-xs font-semibold text-gray-500 uppercase")
+                    | Danh mục
+
+                  th(class="text-center px-6 py-4 text-xs font-semibold text-gray-500 uppercase")
+                    | Trạng thái
+
+                  th(class="text-right px-6 py-4 text-xs font-semibold text-gray-500 uppercase")
+                    | Thao tác
+
+              tbody#typeYardTableBody(class="divide-y divide-gray-100")
+
+        // ===================================================
+        // EMPTY
+        // ===================================================
+
+        div#emptyState(
+          class="hidden text-center py-16"
+        )
+
+          div(class="w-20 h-20 mx-auto rounded-full bg-gray-100 flex items-center justify-center mb-4")
+            i(class="fas fa-layer-group text-3xl text-gray-400")
+
+          h3(class="text-lg font-semibold text-gray-700")
+            | Chưa có loại sân
+
+          p(class="text-gray-500 mt-1")
+            | Hãy thêm loại sân đầu tiên.
+
+
+    // =====================================================
+    // MODAL
+    // =====================================================
+
+    div#typeYardModal(
+      class="fixed inset-0 bg-black/50 hidden items-center justify-center z-[2000] p-4"
+    )
+
+      div(class="bg-white rounded-2xl shadow-xl w-full max-w-lg")
+
+        // HEADER
+
+        div(class="px-6 py-5 border-b border-gray-200 flex items-center justify-between")
+
+          div
+
+            h3(
+              id="modalTitle"
+              class="text-xl font-bold text-gray-900"
+            )
+              | Thêm loại sân
+
+            p(class="text-sm text-gray-500 mt-1")
+              | Nhập thông tin loại sân
+
+          button(
+            type="button"
+            onclick="closeModal()"
+            class="w-9 h-9 rounded-lg hover:bg-gray-100 flex items-center justify-center"
+          )
+            i(class="fas fa-times")
+
+        // FORM
+
+        form#typeYardForm
+
+          div(class="p-6 space-y-5")
+
+            input#typeYardId(
+              type="hidden"
+            )
+
+            // CATEGORY
+
+            div
+
+              label(class="block text-sm font-semibold text-gray-700 mb-2")
+
+                | Danh mục sân
+
+                span(class="text-red-500 ml-1")
+                  | *
+
+              select#categoryId(
+                required
+                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
+              )
+
+                option(value="")
+                  | -- Chọn danh mục sân --
+
+                if categories && categories.length
+
+                  each category in categories
+
+                    if category.status === 'active'
+
+                      option(value=category._id)
+                        | #{category.name}
+
+            // NAME
+
+            div
+
+              label(class="block text-sm font-semibold text-gray-700 mb-2")
+
+                | Tên loại sân
+
+                span(class="text-red-500 ml-1")
+                  | *
+
+              input#typeYardName(
+                type="text"
+                required
+                maxlength="150"
+                placeholder="Ví dụ: Sân bóng đá 5 người"
+                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
+              )
+
+          // FOOTER
+
+          div(class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-end gap-3")
+
+            button(
+              type="button"
+              onclick="closeModal()"
+              class="px-5 py-3 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 font-medium"
+            )
+              | Hủy
+
+            button#saveButton(
+              type="submit"
+              class="px-5 py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold"
+            )
+              i(class="fas fa-save mr-2")
+              | Lưu
+
+
+    // =====================================================
+    // TOAST
+    // =====================================================
+
+    div#toast(
+      class="fixed right-6 bottom-6 hidden z-[3000]"
+    )
+
+      div#toastContent(
+        class="px-5 py-4 rounded-xl shadow-lg text-white font-medium"
+      )
+
+
+    // =====================================================
+    // JAVASCRIPT
+    // =====================================================
+
+    script.
+      let typeYards = [];
+      let editingId = null;
+
+      // ===================================================
+      // ELEMENTS
+      // ===================================================
+
+      const tableBody =
+        document.getElementById('typeYardTableBody');
+
+      const emptyState =
+        document.getElementById('emptyState');
+
+      const searchInput =
+        document.getElementById('searchInput');
+
+      const categoryFilter =
+        document.getElementById('categoryFilter');
+
+      const statusFilter =
+        document.getElementById('statusFilter');
+
+
+      // ===================================================
+      // LOAD DATA
+      // ===================================================
+
+      async function loadTypeYards() {
+
+        try {
+
+          const params =
+            new URLSearchParams();
+
+          const search =
+            searchInput.value.trim();
+
+          const categoryId =
+            categoryFilter.value;
+
+          const status =
+            statusFilter.value;
+
+          if (search) {
+            params.set('search', search);
+          }
+
+          if (categoryId) {
+            params.set('categoryId', categoryId);
+          }
+
+          if (status) {
+            params.set('status', status);
+          }
+
+          const response =
+            await fetch(
+              '/api/admin/type-yards?' +
+              params.toString(),
+              {
+                credentials: 'include'
+              }
+            );
+
+          const result =
+            await response.json();
+
+          if (
+            !response.ok ||
+            !result.success
+          ) {
+
+            throw new Error(
+              result.message ||
+              'Không thể tải dữ liệu'
+            );
+
+          }
+
+          typeYards =
+            result.data || [];
+
+          renderTypeYards();
+
+          updateStatistics();
+
+        } catch (error) {
+
+          console.error(
+            'loadTypeYards error:',
+            error
+          );
+
+          showToast(
+            error.message ||
+            'Không thể tải danh sách loại sân',
+            'error'
+          );
+
+        }
+
+      }
+
+
+      // ===================================================
+      // RENDER
+      // ===================================================
+
+      function renderTypeYards() {
+
+        tableBody.innerHTML = '';
+
+        document.getElementById(
+          'resultCount'
+        ).textContent =
+          `${typeYards.length} loại sân`;
+
+        if (!typeYards.length) {
+
+          emptyState.classList.remove(
+            'hidden'
+          );
+
+          return;
+        }
+
+        emptyState.classList.add(
+          'hidden'
+        );
+
+        typeYards.forEach(
+          function(item) {
+
+            const tr =
+              document.createElement('tr');
+
+            tr.className =
+              'hover:bg-gray-50 transition';
+
+            const categoryName =
+              item.category
+                ? item.category.name
+                : 'Không xác định';
+
+            const statusHtml =
+              item.status === 'active'
+                ? `
+                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold">
+                    <i class="fas fa-check-circle"></i>
+                    Hoạt động
+                  </span>
+                `
+                : `
+                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-red-100 text-red-700 text-xs font-semibold">
+                    <i class="fas fa-ban"></i>
+                    Đã khóa
+                  </span>
+                `;
+
+            tr.innerHTML = `
+
+              <td class="px-6 py-4">
+                <div class="font-semibold text-gray-900">
+                  ${escapeHtml(item.name)}
+                </div>
+              </td>
+
+              <td class="px-6 py-4">
+                <div class="flex flex-col">
+                  <span class="font-medium text-gray-700">
+                    ${escapeHtml(categoryName)}
+                  </span>
+                </div>
+              </td>
+
+              <td class="px-6 py-4 text-center">
+                ${statusHtml}
+              </td>
+
+              <td class="px-6 py-4">
+
+                <div class="flex items-center justify-end gap-2">
+
+                  <button
+                    type="button"
+                    onclick="editTypeYard('${escapeJs(item._id)}')"
+                    class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100"
+                    title="Chỉnh sửa"
+                  >
+                    <i class="fas fa-edit"></i>
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="toggleStatus('${escapeJs(item._id)}', '${escapeJs(item.status)}')"
+                    class="w-9 h-9 rounded-lg ${
+                      item.status === 'active'
+                        ? 'bg-orange-50 text-orange-600 hover:bg-orange-100'
+                        : 'bg-green-50 text-green-600 hover:bg-green-100'
+                    }"
+                    title="${
+                      item.status === 'active'
+                        ? 'Khóa'
+                        : 'Kích hoạt'
+                    }"
+                  >
+                    <i class="fas ${
+                      item.status === 'active'
+                        ? 'fa-lock'
+                        : 'fa-unlock'
+                    }"></i>
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="deleteTypeYard('${escapeJs(item._id)}')"
+                    class="w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"
+                    title="Xóa"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </button>
+
+                </div>
+
+              </td>
+            `;
+
+            tableBody.appendChild(tr);
+
+          }
+        );
+
+      }
+
+
+      // ===================================================
+      // STATISTICS
+      // ===================================================
+
+      function updateStatistics() {
+
+        const total =
+          typeYards.length;
+
+        const active =
+          typeYards.filter(
+            item =>
+              item.status === 'active'
+          ).length;
+
+        const inactive =
+          typeYards.filter(
+            item =>
+              item.status === 'inactive'
+          ).length;
+
+        document.getElementById(
+          'totalTypeYards'
+        ).textContent =
+          total;
+
+        document.getElementById(
+          'activeTypeYards'
+        ).textContent =
+          active;
+
+        document.getElementById(
+          'inactiveTypeYards'
+        ).textContent =
+          inactive;
+
+      }
+
+
+      // ===================================================
+      // CREATE MODAL
+      // ===================================================
+
+      function openCreateModal() {
+
+        editingId = null;
+
+        document.getElementById(
+          'modalTitle'
+        ).textContent =
+          'Thêm loại sân';
+
+        document.getElementById(
+          'saveButton'
+        ).innerHTML =
+          '<i class="fas fa-save mr-2"></i>Lưu';
+
+        document.getElementById(
+          'typeYardForm'
+        ).reset();
+
+        document.getElementById(
+          'typeYardId'
+        ).value = '';
+
+        const modal =
+          document.getElementById(
+            'typeYardModal'
+          );
+
+        modal.classList.remove(
+          'hidden'
+        );
+
+        modal.classList.add(
+          'flex'
+        );
+
+      }
+
+
+      // ===================================================
+      // CLOSE MODAL
+      // ===================================================
+
+      function closeModal() {
+
+        const modal =
+          document.getElementById(
+            'typeYardModal'
+          );
+
+        modal.classList.add(
+          'hidden'
+        );
+
+        modal.classList.remove(
+          'flex'
+        );
+
+        editingId = null;
+
+      }
+
+
+      // ===================================================
+      // EDIT
+      // ===================================================
+
+      async function editTypeYard(id) {
+
+        try {
+
+          const response =
+            await fetch(
+              `/api/admin/type-yards/${encodeURIComponent(id)}`,
+              {
+                credentials: 'include'
+              }
+            );
+
+          const result =
+            await response.json();
+
+          if (
+            !response.ok ||
+            !result.success
+          ) {
+
+            throw new Error(
+              result.message ||
+              'Không thể lấy thông tin'
+            );
+
+          }
+
+          const item =
+            result.data;
+
+          editingId =
+            item._id;
+
+          document.getElementById(
+            'modalTitle'
+          ).textContent =
+            'Chỉnh sửa loại sân';
+
+          document.getElementById(
+            'saveButton'
+          ).innerHTML =
+            '<i class="fas fa-save mr-2"></i>Cập nhật';
+
+          document.getElementById(
+            'typeYardId'
+          ).value =
+            item._id;
+
+          document.getElementById(
+            'categoryId'
+          ).value =
+            item.categoryId || '';
+
+          document.getElementById(
+            'typeYardName'
+          ).value =
+            item.name || '';
+
+          const modal =
+            document.getElementById(
+              'typeYardModal'
+            );
+
+          modal.classList.remove(
+            'hidden'
+          );
+
+          modal.classList.add(
+            'flex'
+          );
+
+        } catch (error) {
+
+          console.error(
+            'editTypeYard error:',
+            error
+          );
+
+          showToast(
+            error.message ||
+            'Không thể lấy thông tin loại sân',
+            'error'
+          );
+
+        }
+
+      }
+
+
+      // ===================================================
+      // SUBMIT
+      // ===================================================
+
+      document.getElementById(
+        'typeYardForm'
+      ).addEventListener(
+        'submit',
+        async function(event) {
+
+          event.preventDefault();
+
+          const categoryId =
+            document.getElementById(
+              'categoryId'
+            ).value;
+
+          const name =
+            document.getElementById(
+              'typeYardName'
+            ).value.trim();
+
+          if (!categoryId) {
+
+            showToast(
+              'Vui lòng chọn danh mục sân',
+              'error'
+            );
+
+            return;
+          }
+
+          if (!name) {
+
+            showToast(
+              'Vui lòng nhập tên loại sân',
+              'error'
+            );
+
+            return;
+          }
+
+          const body = {
+            categoryId,
+            name
+          };
+
+          try {
+
+            let url =
+              '/api/admin/type-yards';
+
+            let method =
+              'POST';
+
+            if (editingId) {
+
+              url =
+                `/api/admin/type-yards/${encodeURIComponent(editingId)}`;
+
+              method =
+                'PUT';
+            }
+
+            const response =
+              await fetch(
+                url,
+                {
+                  method,
+
+                  headers: {
+                    'Content-Type':
+                      'application/json'
+                  },
+
+                  credentials:
+                    'include',
+
+                  body:
+                    JSON.stringify(body)
+                }
+              );
+
+            const result =
+              await response.json();
+
+            if (
+              !response.ok ||
+              !result.success
+            ) {
+
+              throw new Error(
+                result.message ||
+                'Không thể lưu loại sân'
+              );
+
+            }
+
+            showToast(
+              result.message ||
+              'Lưu thành công',
+              'success'
+            );
+
+            closeModal();
+
+            await loadTypeYards();
+
+          } catch (error) {
+
+            console.error(
+              'submit type yard error:',
+              error
+            );
+
+            showToast(
+              error.message ||
+              'Có lỗi xảy ra',
+              'error'
+            );
+
+          }
+
+        }
+      );
+
+
+      // ===================================================
+      // STATUS
+      // ===================================================
+
+      async function toggleStatus(
+        id,
+        currentStatus
+      ) {
+
+        const newStatus =
+          currentStatus === 'active'
+            ? 'inactive'
+            : 'active';
+
+        const message =
+          newStatus === 'active'
+            ? 'Bạn có muốn kích hoạt loại sân này?'
+            : 'Bạn có muốn khóa loại sân này?';
+
+        if (!confirm(message)) {
+          return;
+        }
+
+        try {
+
+          const response =
+            await fetch(
+              `/api/admin/type-yards/${encodeURIComponent(id)}/status`,
+              {
+                method: 'PATCH',
+
+                headers: {
+                  'Content-Type':
+                    'application/json'
+                },
+
+                credentials:
+                  'include',
+
+                body:
+                  JSON.stringify({
+                    status: newStatus
+                  })
+              }
+            );
+
+          const result =
+            await response.json();
+
+          if (
+            !response.ok ||
+            !result.success
+          ) {
+
+            throw new Error(
+              result.message ||
+              'Không thể cập nhật trạng thái'
+            );
+
+          }
+
+          showToast(
+            result.message ||
+            'Cập nhật thành công',
+            'success'
+          );
+
+          await loadTypeYards();
+
+        } catch (error) {
+
+          console.error(
+            'toggleStatus error:',
+            error
+          );
+
+          showToast(
+            error.message ||
+            'Không thể cập nhật trạng thái',
+            'error'
+          );
+
+        }
+
+      }
+
+
+      // ===================================================
+      // DELETE
+      // ===================================================
+
+      async function deleteTypeYard(id) {
+
+        const item =
+          typeYards.find(
+            item =>
+              item._id === id
+          );
+
+        if (!item) {
+          return;
+        }
+
+        if (
+          !confirm(
+            `Bạn có chắc muốn xóa loại sân "${item.name}"?`
+          )
+        ) {
+
+          return;
+        }
+
+        try {
+
+          const response =
+            await fetch(
+              `/api/admin/type-yards/${encodeURIComponent(id)}`,
+              {
+                method: 'DELETE',
+
+                credentials: 'include'
+              }
+            );
+
+          const result =
+            await response.json();
+
+          if (
+            !response.ok ||
+            !result.success
+          ) {
+
+            throw new Error(
+              result.message ||
+              'Không thể xóa loại sân'
+            );
+
+          }
+
+          showToast(
+            result.message ||
+            'Xóa thành công',
+            'success'
+          );
+
+          await loadTypeYards();
+
+        } catch (error) {
+
+          console.error(
+            'deleteTypeYard error:',
+            error
+          );
+
+          showToast(
+            error.message ||
+            'Không thể xóa loại sân',
+            'error'
+          );
+
+        }
+
+      }
+
+
+      // ===================================================
+      // TOAST
+      // ===================================================
+
+      function showToast(
+        message,
+        type
+      ) {
+
+        const toast =
+          document.getElementById(
+            'toast'
+          );
+
+        const content =
+          document.getElementById(
+            'toastContent'
+          );
+
+        content.textContent =
+          message;
+
+        content.className =
+          'px-5 py-4 rounded-xl shadow-lg text-white font-medium ' +
+          (
+            type === 'success'
+              ? 'bg-green-600'
+              : 'bg-red-600'
+          );
+
+        toast.classList.remove(
+          'hidden'
+        );
+
+        setTimeout(
+          function() {
+
+            toast.classList.add(
+              'hidden'
+            );
+
+          },
+          3000
+        );
+
+      }
+
+
+      // ===================================================
+      // ESCAPE HTML
+      // ===================================================
+
+      function escapeHtml(value) {
+
+        return String(
+          value ?? ''
+        )
+          .replace(
+            /&/g,
+            '&amp;'
+          )
+          .replace(
+            /</g,
+            '&lt;'
+          )
+          .replace(
+            />/g,
+            '&gt;'
+          )
+          .replace(
+            /"/g,
+            '&quot;'
+          )
+          .replace(
+            /'/g,
+            '&#039;'
+          );
+
+      }
+
+
+      // ===================================================
+      // ESCAPE JAVASCRIPT
+      // ===================================================
+
+      function escapeJs(value) {
+
+        return String(
+          value ?? ''
+        )
+          .replace(
+            /\\/g,
+            '\\\\'
+          )
+          .replace(
+            /'/g,
+            "\\'"
+          )
+          .replace(
+            /"/g,
+            '\\"'
+          )
+          .replace(
+            /\n/g,
+            '\\n'
+          )
+          .replace(
+            /\r/g,
+            '\\r'
+          );
+
+      }
+
+
+      // ===================================================
+      // FILTER EVENTS
+      // ===================================================
+
+      let searchTimer;
+
+      searchInput.addEventListener(
+        'input',
+        function() {
+
+          clearTimeout(
+            searchTimer
+          );
+
+          searchTimer =
+            setTimeout(
+              loadTypeYards,
+              300
+            );
+
+        }
+      );
+
+      categoryFilter.addEventListener(
+        'change',
+        loadTypeYards
+      );
+
+      statusFilter.addEventListener(
+        'change',
+        loadTypeYards
+      );
+
+      document
+        .getElementById(
+          'typeYardModal'
+        )
+        .addEventListener(
+          'click',
+          function(event) {
+
+            if (
+              event.target === this
+            ) {
+
+              closeModal();
+
+            }
+
+          }
+        );
+
+      document.addEventListener(
+        'keydown',
+        function(event) {
+
+          if (
+            event.key === 'Escape'
+          ) {
+
+            closeModal();
+
+          }
+
+        }
+      );
+
+      loadTypeYards();

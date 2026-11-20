@@ -1,0 +1,99 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content="Khám phá những sân thể thao được đánh giá cao gần khu vực của bạn.")
+    title= title || 'Sân nổi bật - SportHub'
+    script(src="https://cdn.tailwindcss.com")
+    link(rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css")
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet")
+    style.
+      body { font-family: 'Plus Jakarta Sans', sans-serif; }
+      .prominent-hero { height: clamp(300px, 28vw, 640px); isolation: isolate; }
+      .prominent-hero-image { z-index: -2; object-fit: contain; object-position: center; background: #020617; }
+      .prominent-hero-overlay { z-index: -1; background: linear-gradient(90deg, rgb(2 6 23 / 92%) 0%, rgb(2 6 23 / 74%) 48%, rgb(2 6 23 / 20%) 100%), linear-gradient(0deg, rgb(2 6 23 / 30%), transparent 65%); }
+      @media (max-width: 640px) { .prominent-hero { height: 360px; } .prominent-hero-image { object-position: center; } }
+      .venue-card { transition: transform .2s ease, box-shadow .2s ease; }
+      .venue-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(15, 23, 42, .12); }
+  body(class="min-h-screen bg-slate-50 text-slate-800")
+    include header.pug
+
+    main
+      section(class="prominent-hero relative isolate overflow-hidden bg-slate-950 text-white")
+        img(class="prominent-hero-image absolute inset-0 h-full w-full object-cover" src="/images/sporthub/hero-poster.png" alt="" aria-hidden="true" fetchpriority="high")
+        div(class="prominent-hero-overlay absolute inset-0")
+        div(class="relative z-10 mx-auto flex h-full max-w-7xl items-center px-4 py-8 sm:px-6 sm:py-10 lg:px-8")
+          div(class="max-w-3xl")
+            span(class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-emerald-100")
+              i(class="fa-solid fa-star")
+              | Gợi ý dành cho bạn
+            h1(class="mt-5 text-3xl font-extrabold leading-tight text-white sm:text-5xl")
+              | Sân nổi bật, trải nghiệm tuyệt vời
+            p(class="mt-4 max-w-2xl text-sm leading-7 text-emerald-50/85 sm:text-base")
+              | Khám phá những sân được khách hàng đánh giá cao. Chọn khu vực gần bạn để tìm sân thuận tiện hơn.
+
+      section(class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8")
+        div(class="mb-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5")
+          div
+            h2(class="text-lg font-extrabold text-slate-900")
+              | Sân được yêu thích
+            p(class="mt-1 text-sm text-slate-500")
+              | Ưu tiên điểm đánh giá và số lượng nhận xét thực tế.
+          form(action="/prominent" method="GET" class="flex flex-col gap-2 sm:flex-row")
+            label(for="location" class="sr-only") Chọn khu vực
+            select#location(name="location" class="min-h-11 min-w-52 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100")
+              option(value="") Tất cả khu vực
+              each area in areas
+                option(value=area._id selected=(selectedArea === String(area._id)))= area.city
+            button(type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-800")
+              i(class="fa-solid fa-location-dot")
+              | Tìm sân gần bạn
+
+        if loadError
+          div(class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center text-sm font-medium text-rose-700")
+            | Chưa tải được danh sách sân. Vui lòng tải lại trang sau.
+        else if venues && venues.length
+          p(class="mb-4 text-sm text-slate-500")
+            | Tìm thấy #[strong.text-slate-800= venues.length] sân phù hợp
+          div(class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3")
+            each venue, index in venues
+              - const venuePrices = [Number(venue.priceMorning || 0), Number(venue.priceEvening || 0)].filter((price) => price > 0)
+              article(class="venue-card overflow-hidden rounded-2xl border border-slate-200 bg-white")
+                a(href='/booking/' + encodeURIComponent(venue._id) class="group block")
+                  div(class="relative h-52 overflow-hidden bg-slate-100")
+                    img(src=venue.image || (venue.subImages && venue.subImages[0]) || '/uploads/default-yard.jpg' alt=venue.name loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" onerror="this.src='/uploads/default-yard.jpg'")
+                    div(class="absolute left-3 top-3 inline-flex items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-xs font-extrabold text-emerald-800 shadow")
+                      i(class="fa-solid fa-trophy text-amber-500")
+                      | Nổi bật ##{index + 1}
+                    div(class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-4 pb-4 pt-12")
+                      h3(class="truncate text-lg font-extrabold text-white")= venue.name
+                      p(class="mt-1 truncate text-xs text-white/85")
+                        i(class="fa-solid fa-location-dot mr-1")
+                        = venue.location || 'Đang cập nhật địa chỉ'
+                  div(class="p-4")
+                    div(class="flex items-center justify-between gap-3")
+                      div(class="flex items-center gap-1.5 text-amber-500")
+                        i(class="fa-solid fa-star")
+                        span(class="font-extrabold text-slate-900")= Number(venue.rating || 0).toFixed(1)
+                        span(class="text-xs font-medium text-slate-500")= '(' + Number(venue.reviewCount || 0) + ' đánh giá)'
+                      span(class="rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-700")
+                        | Được yêu thích
+                    div(class="mt-4 flex items-end justify-between border-t border-slate-100 pt-4")
+                      div
+                        p(class="text-[11px] font-semibold uppercase tracking-wide text-slate-400") Giá từ
+                        p(class="mt-0.5 font-extrabold text-slate-900")= venuePrices.length ? new Intl.NumberFormat('vi-VN').format(Math.min(...venuePrices)) + ' ₫' : 'Liên hệ'
+                      span(class="inline-flex items-center gap-2 text-sm font-bold text-emerald-700")
+                        | Xem sân
+                        i(class="fa-solid fa-arrow-right")
+        else
+          div(class="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center")
+            div(class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700")
+              i(class="fa-solid fa-location-dot text-2xl")
+            h3(class="mt-5 text-lg font-extrabold text-slate-900") Chưa có sân nổi bật ở khu vực này
+            p(class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500") Hãy chọn khu vực khác hoặc xem toàn bộ sân để tìm địa điểm phù hợp.
+            a(href="/" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white no-underline hover:bg-emerald-800")
+              i(class="fa-solid fa-futbol")
+              | Khám phá tất cả sân
+include footer.pug

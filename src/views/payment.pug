@@ -1,0 +1,2595 @@
+html(lang="vi")
+head
+meta(charset="UTF-8")
+meta(name="viewport", content="width=device-width, initial-scale=1.0")
+meta(name="description", content="Thanh toán đặt sân - SportHub")
+
+title= title || 'Thanh toán đặt sân - SportHub'
+
+script(src="https://cdn.tailwindcss.com")
+
+link(
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+)
+
+link(
+  rel="preconnect"
+  href="https://fonts.googleapis.com"
+)
+
+link(
+  rel="preconnect"
+  href="https://fonts.gstatic.com"
+  crossorigin
+)
+
+link(
+  href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+  rel="stylesheet"
+)
+
+style.
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    background:
+      radial-gradient(
+        circle at 0% 0%,
+        rgba(13, 148, 136, 0.22),
+        transparent 30%
+      ),
+      radial-gradient(
+        circle at 100% 15%,
+        rgba(6, 182, 212, 0.16),
+        transparent 30%
+      ),
+      radial-gradient(
+        circle at 70% 100%,
+        rgba(16, 185, 129, 0.18),
+        transparent 35%
+      ),
+      linear-gradient(
+        135deg,
+        #ecfdf5 0%,
+        #dff7f1 45%,
+        #effcf9 100%
+      );
+    background-attachment: fixed;
+    color: #0f172a;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .payment-card {
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 24px;
+    box-shadow:
+      0 1px 2px rgba(15, 23, 42, 0.04),
+      0 12px 32px -12px rgba(15, 23, 42, 0.10);
+  }
+
+  .card-head {
+    background: linear-gradient(
+      180deg,
+      #fbfdfc 0%,
+      #ffffff 100%
+    );
+  }
+
+  .upload-box {
+    border: 2px dashed #cbd5e1;
+    background: #fafcff;
+    transition: all 0.2s ease;
+  }
+
+  .upload-box:hover {
+    border-color: #16a34a;
+    background: #f0fdf4;
+    transform: translateY(-1px);
+  }
+
+  .upload-box.has-file {
+    border-color: #16a34a;
+    background: #f0fdf4;
+  }
+
+  .upload-box.dragover {
+    border-color: #16a34a;
+    background: #dcfce7;
+    transform: scale(1.01);
+  }
+
+  .spin {
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    from {
+      transform: rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .fade-in {
+    animation: fadeIn 0.25s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  #voucherCode {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 46px;
+    padding: 0 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    background: #f8fafc;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #0f172a;
+    outline: none;
+    transition: all 0.15s ease;
+  }
+
+  #voucherCode::placeholder {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+    color: #94a3b8;
+  }
+
+  #voucherCode:focus {
+    border-color: #16a34a;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.12);
+  }
+
+  #applyVoucherButton {
+    height: 46px;
+    padding: 0 18px;
+    border-radius: 14px;
+    border: 0;
+    background: #0f172a;
+    color: #ffffff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  #applyVoucherButton:hover:not(:disabled) {
+    background: #1e293b;
+  }
+
+  #submitPaymentButton {
+    width: 100%;
+    margin-top: 24px;
+    height: 54px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(
+      135deg,
+      #16a34a 0%,
+      #15803d 100%
+    );
+    color: #ffffff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 22px -8px rgba(22, 163, 74, 0.55);
+    transition: all 0.2s ease;
+  }
+
+  #submitPaymentButton:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 14px 26px -8px rgba(22, 163, 74, 0.6);
+  }
+
+  #submitPaymentButton:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  #applyVoucherButton:disabled,
+  #voucherCode:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  #submitPaymentButton:disabled {
+    background: #cbd5e1;
+    color: #475569;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  #proofPreview {
+    display: block;
+    width: 100%;
+    max-height: 500px;
+    object-fit: contain;
+  }
+
+  #successDetailButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 50px;
+    border-radius: 14px;
+    background: linear-gradient(
+      135deg,
+      #16a34a 0%,
+      #15803d 100%
+    );
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+    box-shadow: 0 10px 20px -8px rgba(22, 163, 74, 0.55);
+    transition: all 0.15s ease;
+  }
+
+  #successDetailButton:hover {
+    transform: translateY(-1px);
+  }
+
+  #successCloseButton {
+    width: 100%;
+    height: 50px;
+    margin-top: 10px;
+    border-radius: 14px;
+    border: 1.5px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
+    font: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  #successCloseButton:hover {
+    background: #f8fafc;
+  }
+
+  #toastContainer {
+    position: fixed;
+    top: 80px;
+    right: 16px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  #toastContainer > div {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    pointer-events: auto;
+    animation: fadeIn 0.25s ease-out;
+  }
+
+body(
+data-booking-code=String(bookingCode || '').trim().toUpperCase()
+)
+
+main.max-w-7xl.mx-auto.px-4.py-8(class="sm:px-6 lg:px-8")
+  .mb-8
+    a#backToBookingButton.inline-flex.items-center.gap-2.px-5.py-3.rounded-xl.border.text-sm.font-semibold.text-slate-600.shadow-sm.transition(
+      class="border-white/70 bg-white/80 hover:border-green-200 hover:bg-white hover:text-green-700"
+      href="/booking"
+    )
+      i.fa-solid.fa-arrow-left
+      | Quay lại đặt sân
+
+    .mt-6.flex.flex-col.items-center.text-center
+      .flex.items-center.justify-center.gap-3.mb-2
+        .w-12.h-12.rounded-2xl.bg-green-100.text-green-700.flex.items-center.justify-center.shadow-sm
+          i.fa-solid.fa-credit-card
+
+        h1.text-2xl.font-extrabold.text-slate-900.tracking-tight(
+          class="md:text-3xl"
+        )
+          | Thanh toán đặt sân
+
+      p.text-sm.text-slate-500
+        | Hoàn tất thanh toán và tải ảnh bill để chủ sân kiểm tra.
+
+  #pageLoading.payment-card.p-8
+    .flex.flex-col.items-center.justify-center.py-12
+      .w-12.h-12.rounded-full.border-4.border-slate-200.border-t-green-600.spin
+      p.mt-4.text-sm.text-slate-500
+        | Đang tải thông tin booking...
+
+  #pageError.hidden.payment-card.p-8
+    .flex.flex-col.items-center.justify-center.py-12.text-center
+      .w-14.h-14.rounded-full.bg-red-100.text-red-600.flex.items-center.justify-center
+        i.fa-solid.fa-circle-exclamation.text-xl
+
+      h2.mt-4.text-lg.font-bold.text-slate-900
+        | Không thể tải thông tin thanh toán
+
+      p#pageErrorMessage.mt-2.text-sm.text-slate-500
+        | Đã xảy ra lỗi.
+
+      button#retryButton.inline-flex.items-center.gap-2.mt-5.px-5.py-3.rounded-xl.bg-green-600.text-white.font-semibold.shadow-md.transition(
+        class="hover:bg-green-700"
+        type="button"
+      )
+        i.fa-solid.fa-rotate-right
+        | Thử lại
+
+  #paymentContent.hidden
+    .grid.grid-cols-1.gap-6.items-start(class="lg:grid-cols-12")
+
+      .space-y-6(class="lg:col-span-8")
+
+        .payment-card.overflow-hidden
+          .card-head.px-6.py-5.border-b.border-slate-100
+            .flex.items-center.justify-between.gap-4
+              div
+                h2.text-lg.font-bold.text-slate-900
+                  | Thông tin đặt sân
+
+                p.text-sm.text-slate-500.mt-1
+                  | Kiểm tra thông tin trước khi thanh toán.
+
+              #bookingStatusBadge.inline-flex.items-center.gap-2.px-3.py-2.rounded-full.bg-amber-100.text-amber-700.text-xs.font-bold.whitespace-nowrap
+                span.w-2.h-2.rounded-full.bg-current
+                span#bookingStatusText
+                  | Đang giữ sân
+
+          .p-6
+            .grid.grid-cols-1.gap-4(class="md:grid-cols-2")
+
+              .flex.items-start.gap-3.p-4.rounded-2xl.bg-slate-50
+                .w-10.h-10.rounded-xl.bg-green-100.text-green-600.flex.items-center.justify-center.flex-shrink-0
+                  i.fa-solid.fa-building
+
+                div.min-w-0
+                  p.text-xs.text-slate-500
+                    | Cơ sở sân
+                  p#yardName.mt-1.font-bold.text-slate-900
+                    | --
+
+              .flex.items-start.gap-3.p-4.rounded-2xl.bg-slate-50
+                .w-10.h-10.rounded-xl.bg-blue-100.text-blue-600.flex.items-center.justify-center.flex-shrink-0
+                  i.fa-solid.fa-location-dot
+
+                div.min-w-0
+                  p.text-xs.text-slate-500
+                    | Khu vực
+                  p#areaName.mt-1.font-bold.text-slate-900
+                    | --
+
+              .flex.items-start.gap-3.p-4.rounded-2xl.bg-slate-50
+                .w-10.h-10.rounded-xl.bg-purple-100.text-purple-600.flex.items-center.justify-center.flex-shrink-0
+                  i.fa-solid.fa-futbol
+
+                div.min-w-0
+                  p.text-xs.text-slate-500
+                    | Sân
+                  p#subfieldName.mt-1.font-bold.text-slate-900
+                    | --
+
+              .flex.items-start.gap-3.p-4.rounded-2xl.bg-slate-50
+                .w-10.h-10.rounded-xl.bg-orange-100.text-orange-600.flex.items-center.justify-center.flex-shrink-0
+                  i.fa-solid.fa-calendar-days
+
+                div.min-w-0
+                  p.text-xs.text-slate-500
+                    | Ngày đặt
+                  p#bookingDate.mt-1.font-bold.text-slate-900
+                    | --
+
+              .flex.items-start.gap-3.p-4.rounded-2xl.bg-slate-50
+                .w-10.h-10.rounded-xl.bg-cyan-100.text-cyan-600.flex.items-center.justify-center.flex-shrink-0
+                  i.fa-solid.fa-clock
+
+                div.min-w-0
+                  p.text-xs.text-slate-500
+                    | Thời gian
+                  p#bookingTime.mt-1.font-bold.text-slate-900
+                    | --
+
+              .flex.items-start.gap-3.p-4.rounded-2xl.bg-slate-50
+                .w-10.h-10.rounded-xl.bg-pink-100.text-pink-600.flex.items-center.justify-center.flex-shrink-0
+                  i.fa-solid.fa-layer-group
+
+                div.min-w-0
+                  p.text-xs.text-slate-500
+                    | Loại sân
+                  p#typeYardName.mt-1.font-bold.text-slate-900
+                    | --
+
+            .mt-5.pt-5.border-t.border-slate-100
+              p.text-xs.font-semibold.text-slate-500.mb-3.uppercase.tracking-wide
+                | Các khung giờ đã chọn
+
+              #bookingSlots.flex.flex-wrap.gap-2
+                span.text-sm.text-slate-400
+                  | Chưa có dữ liệu
+
+        .payment-card.overflow-hidden
+          .card-head.px-6.py-5.border-b.border-slate-100
+            .flex.items-center.gap-3
+              .w-10.h-10.rounded-xl.bg-green-100.text-green-700.flex.items-center.justify-center
+                i.fa-solid.fa-qrcode
+
+              div
+                h2.text-lg.font-bold.text-slate-900
+                  | Thanh toán chuyển khoản
+
+                p.text-sm.text-slate-500.mt-1
+                  | Quét mã QR để thanh toán nhanh chóng.
+
+          .p-6
+            include partials/payment-qr.pug
+
+        .payment-card.overflow-hidden
+          .card-head.px-6.py-5.border-b.border-slate-100
+            .flex.items-start.gap-4
+              .w-10.h-10.rounded-xl.bg-blue-100.text-blue-700.flex.items-center.justify-center.flex-shrink-0
+                i.fa-solid.fa-image
+
+              div
+                h2.text-lg.font-bold.text-slate-900
+                  | Xác nhận giao dịch
+
+                p.text-sm.text-slate-500.mt-1
+                  | Tải ảnh bill chuyển khoản để chủ sân kiểm tra và xác nhận.
+
+          .p-6
+            .rounded-2xl.bg-amber-50.border.border-amber-200.p-4.mb-5
+              .flex.items-start.gap-3
+                .w-9.h-9.rounded-lg.bg-amber-100.text-amber-700.flex.items-center.justify-center.flex-shrink-0
+                  i.fa-solid.fa-circle-info
+
+                div.text-sm.text-amber-900
+                  p.font-bold.mb-1
+                    | Lưu ý khi thanh toán
+
+                  ul.list-disc.pl-5.space-y-1.text-amber-800
+                    li
+                      | Kiểm tra đúng số tiền cần thanh toán.
+                    li
+                      | Chuyển khoản đúng tài khoản hiển thị trên mã QR.
+                    li
+                      | Giữ nguyên mã booking trong nội dung chuyển khoản nếu hệ thống yêu cầu.
+                    li
+                      | Tải ảnh bill rõ ràng, không bị che thông tin.
+                    li
+                      | Sau khi gửi, booking sẽ chuyển sang trạng thái Chờ duyệt.
+
+            input#proofImage.hidden(
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+            )
+
+            label#proofUploadBox.upload-box.block.rounded-2xl.cursor-pointer.p-7.text-center(
+              for="proofImage"
+            )
+              #proofUploadPlaceholder
+                .w-14.h-14.mx-auto.rounded-2xl.bg-white.text-green-600.flex.items-center.justify-center.shadow-sm.border.border-slate-100
+                  i.fa-solid.fa-cloud-arrow-up.text-2xl
+
+                h3.mt-4.font-bold.text-slate-900
+                  | Tải ảnh bill lên
+
+                p.mt-2.text-sm.text-slate-500
+                  | Nhấn để chọn ảnh từ máy tính
+
+                p.mt-1.text-xs.text-slate-400
+                  | JPG, PNG hoặc WEBP - Tối đa 5MB
+
+            #proofPreviewWrapper.hidden.mt-5
+              .rounded-2xl.border.border-slate-200.bg-slate-50.p-4
+                .flex.items-center.justify-between.gap-4.mb-4
+                  div.min-w-0
+                    p.text-sm.font-bold.text-slate-900
+                      | Ảnh bill đã chọn
+
+                    p#proofFileName.mt-1.text-xs.text-slate-500.truncate
+                      | --
+
+                  button#removeProofButton.inline-flex.items-center.gap-2.px-3.py-2.rounded-xl.text-sm.font-semibold.text-red-600.bg-red-50.transition.flex-shrink-0(
+                    class="hover:bg-red-100"
+                    type="button"
+                  )
+                    i.fa-solid.fa-trash
+                    | Xóa ảnh
+
+                .rounded-xl.overflow-hidden.bg-white.border.border-slate-200
+                  img#proofPreview(
+                    src=""
+                    alt="Ảnh bill thanh toán"
+                  )
+
+                p#proofFileSize.mt-3.text-xs.text-slate-500
+                  | --
+
+            #proofImageError.hidden.mt-3.rounded-xl.bg-red-50.border.border-red-200.p-3.text-sm.text-red-700
+
+      .lg-sticky-wrap(
+        class="lg:col-span-4 lg:sticky lg:top-24"
+      )
+        .payment-card.overflow-hidden
+          .card-head.px-6.py-5.border-b.border-slate-100
+            .flex.items-center.gap-3
+              .w-10.h-10.rounded-xl.bg-green-100.text-green-700.flex.items-center.justify-center
+                i.fa-solid.fa-receipt
+
+              div
+                h2.text-lg.font-bold.text-slate-900
+                  | Chi tiết thanh toán
+
+          .p-6
+            .space-y-4
+              .flex.items-center.justify-between.gap-4
+                span.text-sm.text-slate-500
+                  | Tạm tính
+                span#subtotal.font-semibold.text-slate-900
+                  | 0 ₫
+
+              .flex.items-center.justify-between.gap-4
+                span.text-sm.text-slate-500
+                  | Giảm giá
+                span#discount.font-semibold.text-green-600
+                  | -0 ₫
+
+              .pt-4.border-t.border-dashed.border-slate-300.flex.items-end.justify-between.gap-4
+                div
+                  p.text-sm.font-semibold.text-slate-700
+                    | Tổng thanh toán
+
+                  p.text-xs.text-slate-400.mt-1
+                    | Đã bao gồm giảm giá
+
+                span#totalPrice.text-2xl.font-extrabold.text-green-600
+                  | 0 ₫
+
+            .mt-6.pt-6.border-t.border-slate-100
+              label.block.text-sm.font-bold.text-slate-900.mb-2(
+                for="voucherCode"
+              )
+                i.fa-solid.fa-ticket.text-green-600.mr-2
+                | Mã giảm giá
+
+              .flex.gap-2
+                input#voucherCode(
+                  type="text"
+                  placeholder="Nhập mã voucher"
+                  autocomplete="off"
+                )
+
+                button#applyVoucherButton(
+                  type="button"
+                )
+                  | Áp dụng
+
+              #voucherMessage.hidden.mt-2.text-xs
+
+              .mt-4
+                .flex.items-center.justify-between.gap-3
+                  p(class="text-xs font-bold uppercase tracking-wide text-slate-500") Voucher đã lưu
+                  button#reloadSavedVouchers(type="button" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800")
+                    i(class="fa-solid fa-rotate-right mr-1")
+                    | Tải lại
+                #savedVouchersList(class="mt-2 space-y-2")
+                  p(class="rounded-xl bg-slate-50 px-3 py-3 text-xs text-slate-500") Đang tải voucher đã lưu...
+
+            .mt-6.pt-6.border-t.border-slate-100
+              .rounded-2xl.bg-red-50.border.border-red-100.p-4
+                .flex.items-center.justify-between.gap-3
+                  .flex.items-center.gap-3
+                    .w-9.h-9.rounded-full.bg-red-100.text-red-600.flex.items-center.justify-center.flex-shrink-0
+                      i.fa-solid.fa-hourglass-half
+
+                    div
+                      p.text-xs.text-red-600.font-semibold
+                        | Thời gian giữ sân
+
+                      p.text-xs.text-red-500.mt-1
+                        | Vui lòng thanh toán trước khi hết thời gian.
+
+                  #countdown.text-xl.font-extrabold.text-red-600(
+                    style="font-variant-numeric: tabular-nums;"
+                  )
+                    | --:--
+
+            button#submitPaymentButton(
+              type="button"
+            )
+              i.fa-solid.fa-check-circle
+              span#submitPaymentButtonText
+                | Tôi đã chuyển khoản
+
+            p.mt-3.text-center.text-xs.text-slate-400
+              | Sau khi gửi, chủ sân sẽ kiểm tra ảnh bill trước khi xác nhận booking.
+
+#successModal.hidden.fixed.inset-0.z-50
+  .absolute.inset-0(
+    style="background: rgba(15,23,42,0.55); backdrop-filter: blur(4px);"
+  )
+
+  .relative.min-h-screen.flex.items-center.justify-center.p-4
+    .w-full.max-w-md.bg-white.rounded-3xl.shadow-2xl.p-7.text-center.fade-in
+      .w-16.h-16.mx-auto.rounded-full.bg-green-100.text-green-600.flex.items-center.justify-center
+        i.fa-solid.fa-check.text-2xl
+
+      h2.mt-5.text-2xl.font-extrabold.text-slate-900
+        | Gửi thanh toán thành công
+
+      p.mt-3.text-sm.text-slate-500.leading-6
+        | Ảnh bill đã được gửi cho chủ sân.
+        | Booking của bạn đang ở trạng thái Chờ duyệt.
+        
+      .mt-6
+        a#successDetailButton(href="/customer/my-bookings")
+          i.fa-solid.fa-receipt
+          | Xem booking của tôi
+
+        button#successCloseButton(
+          type="button"
+        )
+          | Đóng
+
+#toastContainer
+
+script.
+  (function () {
+    'use strict';
+
+    var BOOKING_CODE = String(
+      document.body.dataset.bookingCode || ''
+    ).trim().toUpperCase();
+
+    var API_BASE = '/api/customer/bookings';
+
+    var MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+    var ALLOWED_IMAGE_TYPES = [
+      'image/jpeg',
+      'image/png',
+      'image/webp'
+    ];
+
+    var state = {
+      booking: null,
+      yard: null,
+      area: null,
+      subfield: null,
+      typeYard: null,
+      voucherCode: '',
+      voucher: null,
+      savedVouchers: [],
+      proofImageFile: null,
+      proofImageData: '',
+      countdownTimer: null,
+      pollingTimer: null,
+      submitting: false
+    };
+
+    function getElement(id) {
+      return document.getElementById(id);
+    }
+
+    function formatMoney(value) {
+      var number = Number(value || 0);
+      return number.toLocaleString('vi-VN') + ' ₫';
+    }
+
+    function formatFileSize(bytes) {
+      var size = Number(bytes || 0);
+
+      if (size < 1024) {
+        return size + ' B';
+      }
+
+      if (size < 1024 * 1024) {
+        return (size / 1024).toFixed(1) + ' KB';
+      }
+
+      return (size / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type) {
+      var container = getElement('toastContainer');
+
+      if (!container) {
+        return;
+      }
+
+      var toast = document.createElement('div');
+
+      toast.className =
+        'fixed top-20 right-4 z-50 max-w-sm rounded-xl shadow-lg px-4 py-3 text-white flex items-start gap-3';
+
+      if (type === 'success') {
+        toast.classList.add('bg-green-600');
+      } else if (type === 'error') {
+        toast.classList.add('bg-red-600');
+      } else if (type === 'warning') {
+        toast.classList.add('bg-amber-500');
+      } else {
+        toast.classList.add('bg-slate-900');
+      }
+
+      toast.innerHTML =
+        '<div class="flex-1 text-sm font-medium">' +
+        escapeHtml(message) +
+        '</div>' +
+        '<button type="button" class="opacity-80 hover:opacity-100">' +
+        '<i class="fa-solid fa-xmark"></i>' +
+        '</button>';
+
+      var closeButton = toast.querySelector('button');
+
+      if (closeButton) {
+        closeButton.addEventListener(
+          'click',
+          function () {
+            toast.remove();
+          }
+        );
+      }
+
+      container.appendChild(toast);
+
+      setTimeout(
+        function () {
+          if (toast.parentNode) {
+            toast.remove();
+          }
+        },
+        4500
+      );
+    }
+
+    async function apiRequest(url, options) {
+      options = options || {};
+
+      var headers = {};
+
+      if (!(options.body instanceof FormData)) {
+        headers['Content-Type'] = 'application/json';
+      }
+
+      if (options.headers) {
+        Object.assign(headers, options.headers);
+      }
+
+      var response = await fetch(
+        url,
+        {
+          credentials: 'same-origin',
+          method: options.method || 'GET',
+          headers: headers,
+          body: options.body
+        }
+      );
+
+      var data = null;
+
+      try {
+        data = await response.json();
+      } catch (error) {
+        data = null;
+      }
+
+      if (!response.ok) {
+        var message =
+          data &&
+          (
+            data.message ||
+            data.error
+          );
+
+        throw new Error(
+          message ||
+          (
+            'Yêu cầu thất bại. Mã lỗi: ' +
+            response.status
+          )
+        );
+      }
+
+      return data;
+    }
+
+    function getBookingCode(data) {
+      return String(
+        (data && data.bookingCode) ||
+        (
+          data &&
+          data.booking &&
+          data.booking.bookingCode
+        ) ||
+        BOOKING_CODE ||
+        ''
+      ).trim().toUpperCase();
+    }
+
+    function getBookingStatus(data) {
+      return String(
+        (data && data.status) ||
+        (
+          data &&
+          data.booking &&
+          data.booking.status
+        ) ||
+        ''
+      ).trim().toLowerCase();
+    }
+
+    function getPaymentStatus(data) {
+      return String(
+        (data && data.paymentStatus) ||
+        (
+          data &&
+          data.booking &&
+          data.booking.paymentStatus
+        ) ||
+        (
+          data &&
+          data.payment &&
+          data.payment.status
+        ) ||
+        (
+          data &&
+          data.booking &&
+          data.booking.payment &&
+          data.booking.payment.status
+        ) ||
+        ''
+      ).trim().toLowerCase();
+    }
+
+    function getStatusLabel(status) {
+      var labels = {
+        holding: 'Đang giữ sân',
+        pending_payment: 'Chờ duyệt',
+        paid: 'Đã xác nhận',
+        cancelled: 'Đã hủy'
+      };
+
+      return labels[status] || 'Không xác định';
+    }
+
+    function showSubmittedProof(data) {
+      var booking =
+        (data && data.booking) ||
+        data ||
+        {};
+      var payment = booking.payment || {};
+      var image =
+        payment.billImage ||
+        payment.proofImage ||
+        booking.billImage ||
+        booking.proofImage ||
+        '';
+
+      if (!image) return;
+
+      var preview = getElement('proofPreview');
+      var previewWrapper = getElement('proofPreviewWrapper');
+      var fileName = getElement('proofFileName');
+      var fileSize = getElement('proofFileSize');
+      var placeholder = getElement('proofUploadPlaceholder');
+      var uploadBox = getElement('proofUploadBox');
+      var removeButton = getElement('removeProofButton');
+
+      if (preview) preview.src = image;
+      if (previewWrapper) previewWrapper.classList.remove('hidden');
+      if (fileName) fileName.textContent = 'Bill bạn đã gửi cho chủ sân';
+      if (fileSize) fileSize.textContent = 'Đang chờ chủ sân kiểm tra và duyệt';
+      if (placeholder) placeholder.classList.add('hidden');
+      if (uploadBox) uploadBox.classList.add('hidden');
+      if (removeButton) removeButton.classList.add('hidden');
+    }
+
+    function updateStatusUI(data) {
+      var status = getBookingStatus(data);
+      var paymentStatus = getPaymentStatus(data);
+
+      var badge = getElement('bookingStatusBadge');
+      var statusText = getElement('bookingStatusText');
+
+      if (badge && statusText) {
+        statusText.textContent = getStatusLabel(status);
+
+        badge.className =
+          'inline-flex items-center gap-2 px-3 py-2 rounded-full text-xs font-bold';
+
+        if (status === 'holding') {
+          badge.classList.add(
+            'bg-amber-100',
+            'text-amber-700'
+          );
+        } else if (status === 'pending_payment') {
+          badge.classList.add(
+            'bg-blue-100',
+            'text-blue-700'
+          );
+        } else if (status === 'paid') {
+          badge.classList.add(
+            'bg-green-100',
+            'text-green-700'
+          );
+        } else if (status === 'cancelled') {
+          badge.classList.add(
+            'bg-red-100',
+            'text-red-700'
+          );
+        } else {
+          badge.classList.add(
+            'bg-slate-100',
+            'text-slate-700'
+          );
+        }
+      }
+
+      if (
+        status === 'pending_payment' ||
+        paymentStatus === 'pending_payment'
+      ) {
+        showSubmittedProof(data);
+        disablePaymentForm(
+          'Đã gửi - Chờ chủ sân duyệt'
+        );
+        return;
+      }
+
+      if (status === 'paid') {
+        disablePaymentForm(
+          'Booking đã được xác nhận'
+        );
+        return;
+      }
+
+      if (status === 'cancelled') {
+        disablePaymentForm(
+          'Booking đã bị hủy'
+        );
+        return;
+      }
+
+      enablePaymentForm();
+    }
+
+    function getAreaObject(data, booking) {
+      data = data || {};
+      booking = booking || {};
+
+      if (
+        data.area &&
+        typeof data.area === 'object'
+      ) {
+        return data.area;
+      }
+
+      if (
+        booking.area &&
+        typeof booking.area === 'object'
+      ) {
+        return booking.area;
+      }
+
+      if (
+        data.yard &&
+        typeof data.yard === 'object' &&
+        data.yard.area &&
+        typeof data.yard.area === 'object'
+      ) {
+        return data.yard.area;
+      }
+
+      if (
+        booking.yard &&
+        typeof booking.yard === 'object' &&
+        booking.yard.area &&
+        typeof booking.yard.area === 'object'
+      ) {
+        return booking.yard.area;
+      }
+
+      return null;
+    }
+
+    function getAreaName(data, booking) {
+      data = data || {};
+      booking = booking || {};
+
+      var area = getAreaObject(
+        data,
+        booking
+      );
+
+      var areaName =
+        (
+          area &&
+          (
+            area.name ||
+            area.areaName ||
+            area.city ||
+            area.title
+          )
+        ) ||
+        data.areaName ||
+        data.area_name ||
+        booking.areaName ||
+        booking.area_name ||
+        (
+          booking.yard &&
+          typeof booking.yard === 'object' &&
+          booking.yard.area &&
+          (
+            booking.yard.area.name ||
+            booking.yard.area.areaName ||
+            booking.yard.area.city ||
+            booking.yard.area.title
+          )
+        ) ||
+        '';
+
+      return String(areaName).trim() || '--';
+    }
+
+    function renderBooking(data) {
+      var booking =
+        (data && data.booking) ||
+        data ||
+        {};
+
+      state.booking = booking;
+
+      state.yard =
+        (
+          data &&
+          data.yard &&
+          typeof data.yard === 'object'
+        )
+          ? data.yard
+          : (
+              booking.yard &&
+              typeof booking.yard === 'object'
+                ? booking.yard
+                : null
+            );
+
+      state.area = getAreaObject(
+        data,
+        booking
+      );
+
+      state.subfield =
+        (
+          data &&
+          data.subfield
+        ) ||
+        booking.subfield ||
+        null;
+
+      state.typeYard =
+        (
+          data &&
+          data.typeYard
+        ) ||
+        booking.typeYard ||
+        null;
+
+      var bookingYardId =
+        (data && data.yard && (data.yard._id || data.yard.id)) ||
+        booking.yardId ||
+        (booking.yard && (booking.yard._id || booking.yard.id));
+      var backToBookingButton =
+        getElement('backToBookingButton');
+
+      if (backToBookingButton && bookingYardId) {
+        backToBookingButton.href =
+          '/booking/' + encodeURIComponent(String(bookingYardId));
+      }
+
+      var code = getBookingCode(data);
+
+      var headerCode =
+        getElement('headerBookingCode');
+
+      var summaryCode =
+        getElement('summaryBookingCode');
+
+      if (headerCode) {
+        headerCode.textContent =
+          code || '--';
+      }
+
+      if (summaryCode) {
+        summaryCode.textContent =
+          code || '--';
+      }
+
+      var yardName =
+        (
+          data &&
+          data.yard &&
+          data.yard.name
+        ) ||
+        booking.yardName ||
+        (
+          booking.yard &&
+          typeof booking.yard === 'object' &&
+          booking.yard.name
+        ) ||
+        '--';
+
+      var areaName =
+        getAreaName(
+          data,
+          booking
+        );
+
+      var subfieldName =
+        (
+          data &&
+          data.subfield &&
+          data.subfield.name
+        ) ||
+        booking.subFieldName ||
+        booking.subfieldName ||
+        (
+          booking.subfield &&
+          typeof booking.subfield === 'object' &&
+          booking.subfield.name
+        ) ||
+        '--';
+
+      var typeYardName =
+        (
+          data &&
+          data.typeYard &&
+          data.typeYard.name
+        ) ||
+        booking.typeYardName ||
+        (
+          booking.typeYard &&
+          typeof booking.typeYard === 'object' &&
+          booking.typeYard.name
+        ) ||
+        '--';
+
+      var date =
+        booking.date ||
+        booking.bookingDate ||
+        '--';
+
+      var startTime =
+        booking.startTime ||
+        '--';
+
+      var endTime =
+        booking.endTime ||
+        '--';
+
+      var yardElement =
+        getElement('yardName');
+
+      var areaElement =
+        getElement('areaName');
+
+      var subfieldElement =
+        getElement('subfieldName');
+
+      var typeYardElement =
+        getElement('typeYardName');
+
+      var dateElement =
+        getElement('bookingDate');
+
+      var timeElement =
+        getElement('bookingTime');
+
+      if (yardElement) {
+        yardElement.textContent =
+          yardName;
+      }
+
+      if (areaElement) {
+        areaElement.textContent =
+          areaName;
+      }
+
+      if (subfieldElement) {
+        subfieldElement.textContent =
+          subfieldName;
+      }
+
+      if (typeYardElement) {
+        typeYardElement.textContent =
+          typeYardName;
+      }
+
+      if (dateElement) {
+        dateElement.textContent =
+          date;
+      }
+
+      if (timeElement) {
+        timeElement.textContent =
+          startTime + ' - ' + endTime;
+      }
+
+      renderSlots(
+        booking.slots || []
+      );
+
+      updateSummary(data);
+      updateStatusUI(data);
+    }
+
+    function renderSlots(slots) {
+      var container =
+        getElement('bookingSlots');
+
+      if (!container) {
+        return;
+      }
+
+      container.innerHTML = '';
+
+      if (
+        !Array.isArray(slots) ||
+        slots.length === 0
+      ) {
+        container.innerHTML =
+          '<span class="text-sm text-slate-400">' +
+          'Không có dữ liệu khung giờ' +
+          '</span>';
+
+        return;
+      }
+
+      slots.forEach(
+        function (slot) {
+          var element =
+            document.createElement('span');
+
+          element.className =
+            'inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-green-50 text-green-700 text-xs font-bold';
+
+          element.innerHTML =
+            '<i class="fa-solid fa-clock"></i>' +
+            escapeHtml(slot);
+
+          container.appendChild(
+            element
+          );
+        }
+      );
+    }
+
+    function getSubtotal(data) {
+      var booking =
+        (data && data.booking) ||
+        data ||
+        {};
+
+      return Number(
+        booking.subtotal ||
+        (data && data.subtotal) ||
+        0
+      );
+    }
+
+    function getDiscount(data) {
+      var booking =
+        (data && data.booking) ||
+        data ||
+        {};
+
+      return Number(
+        booking.discountAmount ||
+        (data && data.discountAmount) ||
+        0
+      );
+    }
+
+    function getTotalPrice(data) {
+      var booking =
+        (data && data.booking) ||
+        data ||
+        {};
+
+      return Number(
+        booking.totalPrice ||
+        (data && data.totalPrice) ||
+        booking.finalAmount ||
+        (data && data.finalAmount) ||
+        0
+      );
+    }
+
+    function updateSummary(data) {
+      var subtotal =
+        getSubtotal(data);
+
+      var discount =
+        getDiscount(data);
+
+      var total =
+        getTotalPrice(data);
+
+      var subtotalElement =
+        getElement('subtotal');
+
+      var discountElement =
+        getElement('discount');
+
+      var totalElement =
+        getElement('totalPrice');
+
+      if (subtotalElement) {
+        subtotalElement.textContent =
+          formatMoney(subtotal);
+      }
+
+      if (discountElement) {
+        discountElement.textContent =
+          '-' + formatMoney(discount);
+      }
+
+      if (totalElement) {
+        totalElement.textContent =
+          formatMoney(total);
+      }
+
+      if (
+        window.PaymentQR &&
+        typeof window.PaymentQR.update === 'function'
+      ) {
+        window.PaymentQR.update(
+          total,
+          data,
+          getBookingCode(data)
+        );
+      }
+    }
+
+    function resetProofImage() {
+      state.proofImageFile = null;
+      state.proofImageData = '';
+
+      var input =
+        getElement('proofImage');
+
+      var previewWrapper =
+        getElement('proofPreviewWrapper');
+
+      var preview =
+        getElement('proofPreview');
+
+      var fileName =
+        getElement('proofFileName');
+
+      var fileSize =
+        getElement('proofFileSize');
+
+      var placeholder =
+        getElement('proofUploadPlaceholder');
+
+      var uploadBox =
+        getElement('proofUploadBox');
+
+      var error =
+        getElement('proofImageError');
+
+      if (input) {
+        input.value = '';
+      }
+
+      if (previewWrapper) {
+        previewWrapper.classList.add('hidden');
+      }
+
+      if (preview) {
+        preview.src = '';
+      }
+
+      if (fileName) {
+        fileName.textContent = '--';
+      }
+
+      if (fileSize) {
+        fileSize.textContent = '--';
+      }
+
+      if (placeholder) {
+        placeholder.classList.remove('hidden');
+      }
+
+      if (uploadBox) {
+        uploadBox.classList.remove('has-file');
+      }
+
+      if (error) {
+        error.classList.add('hidden');
+        error.textContent = '';
+      }
+    }
+
+    function showProofError(message) {
+      var error =
+        getElement('proofImageError');
+
+      if (!error) {
+        return;
+      }
+
+      error.textContent =
+        message;
+
+      error.classList.remove('hidden');
+    }
+
+    function readProofImage(file) {
+      return new Promise(
+        function (resolve, reject) {
+          var reader =
+            new FileReader();
+
+          reader.onload =
+            function () {
+              resolve(
+                reader.result
+              );
+            };
+
+          reader.onerror =
+            function () {
+              reject(
+                new Error(
+                  'Không thể đọc file ảnh.'
+                )
+              );
+            };
+
+          reader.readAsDataURL(file);
+        }
+      );
+    }
+
+    async function handleProofImageChange(event) {
+      var file =
+        event &&
+        event.target &&
+        event.target.files &&
+        event.target.files[0];
+
+      if (!file) {
+        return;
+      }
+
+      if (
+        ALLOWED_IMAGE_TYPES.indexOf(
+          file.type
+        ) === -1
+      ) {
+        resetProofImage();
+
+        showProofError(
+          'Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP.'
+        );
+
+        return;
+      }
+
+      if (file.size > MAX_FILE_SIZE) {
+        resetProofImage();
+
+        showProofError(
+          'Ảnh bill không được vượt quá 5MB.'
+        );
+
+        return;
+      }
+
+      try {
+        var dataUrl =
+          await readProofImage(file);
+
+        state.proofImageFile =
+          file;
+
+        state.proofImageData =
+          String(dataUrl || '');
+
+        var preview =
+          getElement('proofPreview');
+
+        var wrapper =
+          getElement('proofPreviewWrapper');
+
+        var placeholder =
+          getElement('proofUploadPlaceholder');
+
+        var uploadBox =
+          getElement('proofUploadBox');
+
+        var fileName =
+          getElement('proofFileName');
+
+        var fileSize =
+          getElement('proofFileSize');
+
+        if (preview) {
+          preview.src =
+            state.proofImageData;
+
+          preview.style.width =
+            '100%';
+
+          preview.style.maxHeight =
+            '500px';
+
+          preview.style.objectFit =
+            'contain';
+        }
+
+        if (wrapper) {
+          wrapper.classList.remove('hidden');
+        }
+
+        if (placeholder) {
+          placeholder.classList.add('hidden');
+        }
+
+        if (uploadBox) {
+          uploadBox.classList.add('has-file');
+        }
+
+        if (fileName) {
+          fileName.textContent =
+            file.name;
+        }
+
+        if (fileSize) {
+          fileSize.textContent =
+            formatFileSize(file.size);
+        }
+
+        showToast(
+          'Đã tải ảnh bill thành công.',
+          'success'
+        );
+
+      } catch (error) {
+        resetProofImage();
+
+        showProofError(
+          error.message ||
+          'Không thể đọc ảnh bill.'
+        );
+      }
+    }
+
+    function disablePaymentForm(message) {
+      var submitButton =
+        getElement('submitPaymentButton');
+
+      var submitText =
+        getElement('submitPaymentButtonText');
+
+      var voucherInput =
+        getElement('voucherCode');
+
+      var voucherButton =
+        getElement('applyVoucherButton');
+
+      if (submitButton) {
+        submitButton.disabled = true;
+      }
+
+      if (voucherInput) {
+        voucherInput.disabled = true;
+      }
+
+      if (voucherButton) {
+        voucherButton.disabled = true;
+      }
+
+      if (submitText) {
+        submitText.textContent =
+          message ||
+          'Không thể thanh toán';
+      }
+    }
+
+    function enablePaymentForm() {
+      if (state.submitting) {
+        return;
+      }
+
+      var submitButton =
+        getElement('submitPaymentButton');
+
+      var submitText =
+        getElement('submitPaymentButtonText');
+
+      var voucherInput =
+        getElement('voucherCode');
+
+      var voucherButton =
+        getElement('applyVoucherButton');
+
+      if (submitButton) {
+        submitButton.disabled = false;
+      }
+
+      if (voucherInput) {
+        voucherInput.disabled = false;
+      }
+
+      if (voucherButton) {
+        voucherButton.disabled = false;
+      }
+
+      if (submitText) {
+        submitText.textContent =
+          'Tôi đã chuyển khoản';
+      }
+    }
+
+    function stopCountdown() {
+      if (state.countdownTimer) {
+        clearInterval(
+          state.countdownTimer
+        );
+
+        state.countdownTimer = null;
+      }
+    }
+
+    function startCountdown(data) {
+      stopCountdown();
+
+      var expiresAt =
+        (data && data.expiresAt) ||
+        (
+          data &&
+          data.booking &&
+          data.booking.expiresAt
+        );
+
+      if (!expiresAt) {
+        updateCountdown(0);
+        return;
+      }
+
+      var expiresTimestamp =
+        new Date(expiresAt).getTime();
+
+      if (
+        !Number.isFinite(
+          expiresTimestamp
+        )
+      ) {
+        updateCountdown(0);
+        return;
+      }
+
+      function tick() {
+        var remaining =
+          Math.max(
+            0,
+            Math.ceil(
+              (
+                expiresTimestamp -
+                Date.now()
+              ) / 1000
+            )
+          );
+
+        updateCountdown(
+          remaining
+        );
+
+        if (remaining <= 0) {
+          stopCountdown();
+
+          showToast(
+            'Thời gian giữ sân đã hết.',
+            'warning'
+          );
+
+          loadBooking();
+        }
+      }
+
+      tick();
+
+      state.countdownTimer =
+        setInterval(
+          tick,
+          1000
+        );
+    }
+
+    function updateCountdown(seconds) {
+      var element =
+        getElement('countdown');
+
+      if (!element) {
+        return;
+      }
+
+      var safeSeconds =
+        Math.max(
+          0,
+          Math.floor(
+            Number(seconds || 0)
+          )
+        );
+
+      var minutes =
+        Math.floor(
+          safeSeconds / 60
+        );
+
+      var secondsLeft =
+        safeSeconds % 60;
+
+      element.textContent =
+        String(minutes).padStart(2, '0') +
+        ':' +
+        String(secondsLeft).padStart(2, '0');
+    }
+
+    async function applyVoucher() {
+      var input =
+        getElement('voucherCode');
+
+      var button =
+        getElement('applyVoucherButton');
+
+      var message =
+        getElement('voucherMessage');
+
+      if (
+        !input ||
+        !button ||
+        !message
+      ) {
+        return;
+      }
+
+      var voucherCode =
+        String(
+          input.value || ''
+        )
+          .trim()
+          .toUpperCase();
+
+      if (!voucherCode) {
+        message.textContent =
+          'Vui lòng nhập mã voucher.';
+
+        message.className =
+          'mt-2 text-xs text-red-600';
+
+        return;
+      }
+
+      button.disabled = true;
+
+      button.textContent =
+        'Đang kiểm tra...';
+
+      try {
+        var data =
+          await apiRequest(
+            API_BASE +
+            '/' +
+            encodeURIComponent(
+              BOOKING_CODE
+            ) +
+            '/voucher',
+            {
+              method: 'POST',
+              body: JSON.stringify({
+                voucherCode: voucherCode
+              })
+            }
+          );
+
+        state.voucherCode =
+          voucherCode;
+
+        state.voucher =
+          data &&
+          data.voucher
+            ? data.voucher
+            : null;
+
+        updateSummary(data);
+        renderSavedVouchers();
+
+        message.textContent =
+          data.message ||
+          'Áp dụng voucher thành công.';
+
+        message.className =
+          'mt-2 text-xs text-green-600 font-semibold';
+
+        showToast(
+          'Áp dụng voucher thành công.',
+          'success'
+        );
+
+      } catch (error) {
+        message.textContent =
+          error.message ||
+          'Không thể áp dụng voucher.';
+
+        message.className =
+          'mt-2 text-xs text-red-600';
+
+        showToast(
+          error.message ||
+          'Không thể áp dụng voucher.',
+          'error'
+        );
+
+      } finally {
+        button.disabled = false;
+
+        button.textContent =
+          'Áp dụng';
+      }
+    }
+
+    function getCurrentYardId() {
+      var yard = state.yard;
+      var booking = state.booking || {};
+      var yardValue = booking.yard;
+
+      return String(
+        (yard && (yard._id || yard.id)) ||
+        booking.yardId ||
+        (yardValue && typeof yardValue === 'object' && (yardValue._id || yardValue.id)) ||
+        (typeof yardValue === 'string' ? yardValue : '') ||
+        ''
+      ).trim();
+    }
+
+    function renderSavedVouchers() {
+      var container = getElement('savedVouchersList');
+      if (!container) return;
+
+      var availableVouchers = state.savedVouchers.filter(function (item) {
+        return item && item.available && item.voucher && item.voucher.code;
+      });
+
+      if (!availableVouchers.length) {
+        container.innerHTML = '<p class="rounded-xl bg-slate-50 px-3 py-3 text-xs text-slate-500">Bạn chưa có voucher khả dụng cho sân này.</p>';
+        return;
+      }
+
+      container.innerHTML = availableVouchers.map(function (item) {
+        var voucher = item.voucher;
+        var code = String(voucher.code || '').toUpperCase();
+        var isApplied = state.voucherCode === code;
+        var expiry = voucher.endDate
+          ? new Date(voucher.endDate).toLocaleDateString('vi-VN')
+          : '';
+
+        return '<div class="flex items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50/60 p-3">' +
+          '<div class="min-w-0">' +
+            '<p class="truncate text-sm font-extrabold tracking-wide text-emerald-900">' + escapeHtml(code) + '</p>' +
+            '<p class="mt-1 text-xs text-slate-600">Giảm ' + formatMoney(voucher.discountValue) + (expiry ? ' · HSD ' + escapeHtml(expiry) : '') + '</p>' +
+          '</div>' +
+          '<button type="button" data-use-saved-voucher="' + escapeHtml(code) + '" class="shrink-0 rounded-lg px-3 py-2 text-xs font-bold ' + (isApplied ? 'bg-emerald-700 text-white' : 'bg-white text-emerald-800 ring-1 ring-emerald-200 hover:bg-emerald-100') + '" ' + (isApplied ? 'disabled' : '') + '>' +
+            (isApplied ? 'Đang dùng' : 'Sử dụng') +
+          '</button>' +
+        '</div>';
+      }).join('');
+
+      container.querySelectorAll('[data-use-saved-voucher]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var input = getElement('voucherCode');
+          if (!input) return;
+          input.value = button.dataset.useSavedVoucher || '';
+          applyVoucher();
+        });
+      });
+    }
+
+    async function loadSavedVouchers() {
+      var container = getElement('savedVouchersList');
+      var yardId = getCurrentYardId();
+
+      if (!container || !yardId) {
+        state.savedVouchers = [];
+        renderSavedVouchers();
+        return;
+      }
+
+      container.innerHTML = '<p class="rounded-xl bg-slate-50 px-3 py-3 text-xs text-slate-500"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang tải voucher đã lưu...</p>';
+
+      try {
+        var result = await apiRequest(
+          '/api/customer/vouchers?yardId=' + encodeURIComponent(yardId)
+        );
+        state.savedVouchers = Array.isArray(result.vouchers) ? result.vouchers : [];
+        renderSavedVouchers();
+      } catch (error) {
+        container.innerHTML = '<p class="rounded-xl bg-amber-50 px-3 py-3 text-xs text-amber-800">Không tải được ví voucher. Hãy đăng nhập lại hoặc thử tải lại.</p>';
+      }
+    }
+
+    async function submitPayment() {
+      if (state.submitting) {
+        return;
+      }
+
+      var status =
+        getBookingStatus(
+          state.booking
+        );
+
+      if (status === 'pending_payment') {
+        showToast(
+          'Booking đã được gửi và đang chờ chủ sân duyệt.',
+          'info'
+        );
+
+        return;
+      }
+
+      if (status === 'paid') {
+        showToast(
+          'Booking đã được chủ sân xác nhận.',
+          'info'
+        );
+
+        return;
+      }
+
+      if (status === 'cancelled') {
+        showToast(
+          'Booking đã bị hủy.',
+          'error'
+        );
+
+        return;
+      }
+
+      if (!state.proofImageData) {
+        showProofError(
+          'Bạn cần tải ảnh bill chuyển khoản trước khi xác nhận.'
+        );
+
+        var uploadBox =
+          getElement('proofUploadBox');
+
+        if (uploadBox) {
+          uploadBox.scrollIntoView({
+            behavior: 'smooth',
+            block: 'center'
+          });
+        }
+
+        showToast(
+          'Vui lòng tải ảnh bill lên.',
+          'warning'
+        );
+
+        return;
+      }
+
+      state.submitting = true;
+
+      var button =
+        getElement('submitPaymentButton');
+
+      var buttonText =
+        getElement('submitPaymentButtonText');
+
+      if (button) {
+        button.disabled = true;
+      }
+
+      if (buttonText) {
+        buttonText.innerHTML =
+          '<i class="fa-solid fa-spinner spin"></i> Đang gửi...';
+      }
+
+      try {
+        var payload = {
+          paymentMethod: 'bank_transfer',
+          proofImage: state.proofImageData
+        };
+
+        if (state.voucherCode) {
+          payload.voucherCode =
+            state.voucherCode;
+        }
+
+        var data =
+          await apiRequest(
+            API_BASE +
+            '/' +
+            encodeURIComponent(
+              BOOKING_CODE
+            ) +
+            '/payment',
+            {
+              method: 'POST',
+              body: JSON.stringify(payload)
+            }
+          );
+
+        state.booking =
+          data.booking ||
+          data ||
+          state.booking;
+
+        showSuccessModal(data);
+
+        startPolling();
+
+      } catch (error) {
+        state.submitting = false;
+
+        enablePaymentForm();
+
+        showToast(
+          error.message ||
+          'Không thể gửi thanh toán.',
+          'error'
+        );
+      }
+    }
+
+    function showSuccessModal(data) {
+      var modal =
+        getElement('successModal');
+
+      var code =
+        getElement('successBookingCode');
+
+      if (code) {
+        code.textContent =
+          getBookingCode(data);
+      }
+
+      if (modal) {
+        modal.classList.remove('hidden');
+      }
+
+      disablePaymentForm(
+        'Đã gửi - Chờ chủ sân duyệt'
+      );
+    }
+
+    function closeSuccessModal() {
+      var modal =
+        getElement('successModal');
+
+      if (modal) {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function stopPolling() {
+      if (state.pollingTimer) {
+        clearInterval(
+          state.pollingTimer
+        );
+
+        state.pollingTimer = null;
+      }
+    }
+
+    function startPolling() {
+      stopPolling();
+
+      state.pollingTimer =
+        setInterval(
+          async function () {
+            try {
+              var data =
+                await apiRequest(
+                  API_BASE +
+                  '/' +
+                  encodeURIComponent(
+                    BOOKING_CODE
+                  ) +
+                  '/status'
+                );
+
+              var status =
+                getBookingStatus(data);
+
+              if (
+                status === 'paid' ||
+                status === 'cancelled'
+              ) {
+                stopPolling();
+
+                state.booking =
+                  data.booking ||
+                  data ||
+                  state.booking;
+
+                updateStatusUI(data);
+
+                if (status === 'paid') {
+                  showToast(
+                    'Chủ sân đã xác nhận booking.',
+                    'success'
+                  );
+                }
+
+                if (status === 'cancelled') {
+                  showToast(
+                    'Booking đã bị hủy.',
+                    'error'
+                  );
+                }
+              }
+
+            } catch (error) {
+              // Không hiển thị lỗi polling
+            }
+          },
+          10000
+        );
+    }
+
+    async function loadBooking() {
+      if (!BOOKING_CODE) {
+        showPageError(
+          'Không thể xác định mã booking.'
+        );
+
+        return;
+      }
+
+      showLoading();
+
+      try {
+        var data =
+          await apiRequest(
+            API_BASE +
+            '/' +
+            encodeURIComponent(
+              BOOKING_CODE
+            ) +
+            '/payment'
+          );
+
+        renderBooking(data);
+
+        loadSavedVouchers();
+
+        startCountdown(data);
+
+        showContent();
+
+      } catch (error) {
+        showPageError(
+          error.message ||
+          'Không thể tải thông tin booking.'
+        );
+      }
+    }
+
+    function showLoading() {
+      var loading =
+        getElement('pageLoading');
+
+      var error =
+        getElement('pageError');
+
+      var content =
+        getElement('paymentContent');
+
+      if (loading) {
+        loading.classList.remove('hidden');
+      }
+
+      if (error) {
+        error.classList.add('hidden');
+      }
+
+      if (content) {
+        content.classList.add('hidden');
+      }
+    }
+
+    function showContent() {
+      var loading =
+        getElement('pageLoading');
+
+      var error =
+        getElement('pageError');
+
+      var content =
+        getElement('paymentContent');
+
+      if (loading) {
+        loading.classList.add('hidden');
+      }
+
+      if (error) {
+        error.classList.add('hidden');
+      }
+
+      if (content) {
+        content.classList.remove('hidden');
+      }
+    }
+
+    function showPageError(message) {
+      var loading =
+        getElement('pageLoading');
+
+      var error =
+        getElement('pageError');
+
+      var content =
+        getElement('paymentContent');
+
+      var messageElement =
+        getElement('pageErrorMessage');
+
+      if (loading) {
+        loading.classList.add('hidden');
+      }
+
+      if (content) {
+        content.classList.add('hidden');
+      }
+
+      if (messageElement) {
+        messageElement.textContent =
+          message;
+      }
+
+      if (error) {
+        error.classList.remove('hidden');
+      }
+    }
+
+    function setProofFile(file) {
+      if (!file) {
+        return;
+      }
+
+      if (
+        ALLOWED_IMAGE_TYPES.indexOf(
+          file.type
+        ) === -1
+      ) {
+        showProofError(
+          'Chỉ chấp nhận ảnh JPG, PNG hoặc WEBP.'
+        );
+
+        return;
+      }
+
+      if (file.size > MAX_FILE_SIZE) {
+        showProofError(
+          'Ảnh bill không được vượt quá 5MB.'
+        );
+
+        return;
+      }
+
+      readProofImage(file)
+        .then(
+          function (dataUrl) {
+            state.proofImageFile =
+              file;
+
+            state.proofImageData =
+              String(dataUrl || '');
+
+            var preview =
+              getElement('proofPreview');
+
+            var wrapper =
+              getElement('proofPreviewWrapper');
+
+            var placeholder =
+              getElement('proofUploadPlaceholder');
+
+            var uploadBox =
+              getElement('proofUploadBox');
+
+            var fileName =
+              getElement('proofFileName');
+
+            var fileSize =
+              getElement('proofFileSize');
+
+            var error =
+              getElement('proofImageError');
+
+            if (preview) {
+              preview.src =
+                state.proofImageData;
+
+              preview.style.width =
+                '100%';
+
+              preview.style.maxHeight =
+                '500px';
+
+              preview.style.objectFit =
+                'contain';
+            }
+
+            if (wrapper) {
+              wrapper.classList.remove('hidden');
+            }
+
+            if (placeholder) {
+              placeholder.classList.add('hidden');
+            }
+
+            if (uploadBox) {
+              uploadBox.classList.add('has-file');
+            }
+
+            if (fileName) {
+              fileName.textContent =
+                file.name;
+            }
+
+            if (fileSize) {
+              fileSize.textContent =
+                formatFileSize(file.size);
+            }
+
+            if (error) {
+              error.classList.add('hidden');
+              error.textContent = '';
+            }
+
+            showToast(
+              'Đã tải ảnh bill thành công.',
+              'success'
+            );
+          }
+        )
+        .catch(
+          function (error) {
+            resetProofImage();
+
+            showProofError(
+              error.message ||
+              'Không thể đọc ảnh bill.'
+            );
+          }
+        );
+    }
+
+    function initDragAndDrop() {
+      var uploadBox =
+        getElement('proofUploadBox');
+
+      if (!uploadBox) {
+        return;
+      }
+
+      uploadBox.addEventListener(
+        'dragover',
+        function (event) {
+          event.preventDefault();
+
+          uploadBox.classList.add(
+            'dragover'
+          );
+        }
+      );
+
+      uploadBox.addEventListener(
+        'dragleave',
+        function () {
+          uploadBox.classList.remove(
+            'dragover'
+          );
+        }
+      );
+
+      uploadBox.addEventListener(
+        'drop',
+        function (event) {
+          event.preventDefault();
+
+          uploadBox.classList.remove(
+            'dragover'
+          );
+
+          var file =
+            event.dataTransfer &&
+            event.dataTransfer.files &&
+            event.dataTransfer.files[0];
+
+          setProofFile(file);
+        }
+      );
+    }
+
+    function bindEvents() {
+      var proofInput =
+        getElement('proofImage');
+
+      if (proofInput) {
+        proofInput.addEventListener(
+          'change',
+          handleProofImageChange
+        );
+      }
+
+      var removeButton =
+        getElement('removeProofButton');
+
+      if (removeButton) {
+        removeButton.addEventListener(
+          'click',
+          function (event) {
+            event.preventDefault();
+
+            resetProofImage();
+
+            showToast(
+              'Đã xóa ảnh bill.',
+              'info'
+            );
+          }
+        );
+      }
+
+      var submitButton =
+        getElement('submitPaymentButton');
+
+      if (submitButton) {
+        submitButton.addEventListener(
+          'click',
+          submitPayment
+        );
+      }
+
+      var voucherButton =
+        getElement('applyVoucherButton');
+
+      if (voucherButton) {
+        voucherButton.addEventListener(
+          'click',
+          applyVoucher
+        );
+      }
+
+      var voucherInput =
+        getElement('voucherCode');
+
+      if (voucherInput) {
+        voucherInput.addEventListener(
+          'keydown',
+          function (event) {
+            if (event.key === 'Enter') {
+              event.preventDefault();
+              applyVoucher();
+            }
+          }
+        );
+      }
+
+      var reloadSavedVouchersButton =
+        getElement('reloadSavedVouchers');
+
+      if (reloadSavedVouchersButton) {
+        reloadSavedVouchersButton.addEventListener(
+          'click',
+          loadSavedVouchers
+        );
+      }
+
+      var retryButton =
+        getElement('retryButton');
+
+      if (retryButton) {
+        retryButton.addEventListener(
+          'click',
+          loadBooking
+        );
+      }
+
+      var closeButton =
+        getElement('successCloseButton');
+
+      if (closeButton) {
+        closeButton.addEventListener(
+          'click',
+          closeSuccessModal
+        );
+      }
+    }
+
+    function init() {
+      bindEvents();
+
+      initDragAndDrop();
+
+      if (!BOOKING_CODE) {
+        showPageError(
+          'Không thể xác định mã booking.'
+        );
+
+        return;
+      }
+
+      loadBooking();
+    }
+
+    document.addEventListener(
+      'DOMContentLoaded',
+      init
+    );
+
+    window.addEventListener(
+      'beforeunload',
+      function () {
+        stopCountdown();
+        stopPolling();
+      }
+    );
+  })();

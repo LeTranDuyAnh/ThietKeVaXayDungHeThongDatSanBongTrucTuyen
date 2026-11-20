@@ -1,0 +1,878 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    )
+    meta(
+      name="description"
+      content="Cài đặt tài khoản chủ sân SportHub"
+    )
+
+    title= title || 'Cài đặt tài khoản - SportHub'
+
+    script(src="https://cdn.tailwindcss.com")
+    link(
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    )
+    link(
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    )
+    link(
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    )
+    link(
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    )
+
+    style.
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background: #f8fafc;
+        color: #0f172a;
+      }
+
+      /*
+       * Chỉ phần nội dung chính được cuộn.
+       * Sidebar và footer giữ nguyên vị trí trong khung màn hình.
+       */
+      .owner-layout {
+        display: flex;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+
+      .owner-workspace {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .owner-scroll-area {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+        scrollbar-gutter: stable;
+      }
+
+      .owner-scroll-area::-webkit-scrollbar {
+        width: 7px;
+      }
+
+      .owner-scroll-area::-webkit-scrollbar-track {
+        background: #f8fafc;
+      }
+
+      .owner-scroll-area::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 999px;
+      }
+
+      .owner-scroll-area::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+      }
+
+      /*
+       * Footer không nằm trong vùng cuộn.
+       * Footer luôn hiển thị dưới đáy workspace.
+       */
+      .owner-footer-fixed {
+        position: relative;
+        z-index: 20;
+        flex: 0 0 auto;
+        width: 100%;
+        background: #ffffff;
+        border-top: 1px solid #e2e8f0;
+      }
+
+      .settings-card {
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+      }
+
+      .settings-card-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 20px 24px;
+        border-bottom: 1px solid #f1f5f9;
+      }
+
+      .settings-card-body {
+        padding: 24px;
+      }
+
+      .settings-icon {
+        display: flex;
+        width: 46px;
+        height: 46px;
+        flex: 0 0 46px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: #ecfdf5;
+        color: #059669;
+        font-size: 18px;
+      }
+
+      .settings-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .settings-input {
+        display: block;
+        width: 100%;
+        min-height: 46px;
+        padding: 11px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        outline: none;
+        background: #ffffff;
+        color: #0f172a;
+        font-family: inherit;
+        font-size: 14px;
+        transition: border-color .2s, box-shadow .2s;
+      }
+
+      .settings-input:focus {
+        border-color: #10b981;
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, .12);
+      }
+
+      .settings-input:disabled {
+        cursor: not-allowed;
+        background: #f8fafc;
+        color: #64748b;
+      }
+
+      .settings-submit {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 11px 18px;
+        border: 0;
+        border-radius: 10px;
+        background: #059669;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background .2s, transform .2s;
+      }
+
+      .settings-submit:hover {
+        background: #047857;
+      }
+
+      .settings-submit:active {
+        transform: translateY(1px);
+      }
+
+      .settings-submit:disabled {
+        cursor: wait;
+        opacity: .65;
+      }
+
+      .settings-secondary {
+        display: inline-flex;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #334155;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .settings-secondary:hover {
+        background: #f8fafc;
+      }
+
+      .notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .notice-success {
+        border: 1px solid #a7f3d0;
+        background: #ecfdf5;
+        color: #065f46;
+      }
+
+      .notice-error {
+        border: 1px solid #fecaca;
+        background: #fef2f2;
+        color: #991b1b;
+      }
+
+      .category-item {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        background: #ffffff;
+      }
+
+      .category-icon {
+        display: flex;
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #f0fdf4;
+        color: #15803d;
+      }
+
+      .password-wrapper {
+        position: relative;
+      }
+
+      .password-wrapper .settings-input {
+        padding-right: 46px;
+      }
+
+      .password-toggle {
+        position: absolute;
+        top: 0;
+        right: 0;
+        display: flex;
+        width: 44px;
+        height: 46px;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        background: transparent;
+        color: #64748b;
+        cursor: pointer;
+      }
+
+      .password-toggle:hover {
+        color: #059669;
+      }
+
+      @media (max-width: 640px) {
+        .settings-card-header {
+          padding: 17px;
+        }
+
+        .settings-card-body {
+          padding: 17px;
+        }
+
+        .settings-submit {
+          width: 100%;
+        }
+      }
+
+  body
+    // Khung tổng: sidebar bên trái, workspace bên phải
+    div.owner-layout
+
+      // Sidebar chủ sân
+      include owner-sidebar.pug
+
+      // Workspace bên phải
+      div.owner-workspace#ownerMainLayout
+
+        // Header
+        include owner-header.pug
+
+        // Chỉ khu vực này được cuộn
+        main.owner-scroll-area#ownerMainContent
+          div(class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8")
+
+            // Tiêu đề trang
+            div(class="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center")
+              div
+                h1(class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl")
+                  | Cài đặt tài khoản
+
+                p(class="mt-2 text-sm leading-6 text-slate-500")
+                  | Quản lý thông tin cá nhân, danh mục sân và bảo mật tài khoản của bạn.
+
+              div(class="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-700")
+                i(class="fa-solid fa-shield-halved")
+                span Tài khoản chủ sân
+
+            // Thông báo
+            div(
+              id="notice"
+              class="mb-6"
+              role="status"
+              aria-live="polite"
+            )
+              if success
+                div.notice.notice-success
+                  i(class="fa-solid fa-circle-check mt-0.5")
+                  div= success
+              else if error
+                div.notice.notice-error
+                  i(class="fa-solid fa-circle-exclamation mt-0.5")
+                  div= error
+
+            // Danh mục được hiển thị cho chủ sân
+            section(class="settings-card mb-6")
+              div.settings-card-header
+                div.settings-icon
+                  i(class="fa-solid fa-futbol")
+                div(class="min-w-0 flex-1")
+                  h2(class="text-base font-extrabold text-slate-900")
+                    | Danh mục sân
+                  p(class="mt-1 text-xs leading-5 text-slate-500")
+                    | Danh sách danh mục hiện có trong hệ thống.
+
+              div.settings-card-body
+                if ownerCategories && ownerCategories.length
+                  div(class="grid grid-cols-1 gap-3 sm:grid-cols-2")
+                    each category in ownerCategories
+                      div.category-item
+                        div.category-icon
+                          i(class="fa-solid fa-volleyball")
+                        div(class="min-w-0 flex-1")
+                          p(class="break-words text-sm font-bold text-slate-800")
+                            = category.name
+                else
+                  div(class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-5 py-8 text-center")
+                    div(class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-slate-400 shadow-sm")
+                      i(class="fa-solid fa-folder-open text-lg")
+                    p(class="text-sm font-bold text-slate-700")
+                      | Chưa có danh mục để hiển thị
+                    p(class="mt-1 text-xs leading-5 text-slate-500")
+                      | Danh mục sẽ xuất hiện tại đây khi có dữ liệu phù hợp.
+
+            // Cập nhật thông tin cá nhân
+            section.settings-card.mb-6
+              div.settings-card-header
+                div.settings-icon
+                  i(class="fa-solid fa-user-pen")
+                div(class="min-w-0 flex-1")
+                  h2(class="text-base font-extrabold text-slate-900")
+                    | Thông tin cá nhân
+                  p(class="mt-1 text-xs leading-5 text-slate-500")
+                    | Cập nhật họ tên, email và số điện thoại liên hệ.
+
+              div.settings-card-body
+                form#profileForm(
+                  action="/owner/settings/profile"
+                  method="POST"
+                  novalidate
+                )
+                  div(class="grid grid-cols-1 gap-5 sm:grid-cols-2")
+
+                    div
+                      label.settings-label(for="profileName")
+                        | Họ và tên
+                      input.settings-input(
+                        id="profileName"
+                        name="name"
+                        type="text"
+                        placeholder="Nhập họ và tên"
+                        autocomplete="name"
+                        maxlength="100"
+                        required
+                        value=(settingsUser && settingsUser.name) || (user && user.name) || ''
+                      )
+
+                    div
+                      label.settings-label(for="profileEmail")
+                        | Địa chỉ email
+                      input.settings-input(
+                        id="profileEmail"
+                        name="email"
+                        type="email"
+                        placeholder="example@email.com"
+                        autocomplete="email"
+                        maxlength="150"
+                        required
+                        value=(settingsUser && settingsUser.email) || (user && user.email) || ''
+                      )
+
+                    div
+                      label.settings-label(for="profilePhone")
+                        | Số điện thoại
+                      input.settings-input(
+                        id="profilePhone"
+                        name="phone"
+                        type="tel"
+                        placeholder="Nhập số điện thoại"
+                        autocomplete="tel"
+                        maxlength="20"
+                        value=(settingsUser && settingsUser.phone) || (user && user.phone) || ''
+                      )
+
+                    div
+                      label.settings-label(for="profileRole")
+                        | Vai trò tài khoản
+                      input.settings-input(
+                        id="profileRole"
+                        type="text"
+                        value="Chủ sân"
+                        disabled
+                        readonly
+                      )
+
+                  div(class="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between")
+                    p(class="text-xs leading-5 text-slate-500")
+                      i(class="fa-solid fa-circle-info mr-1")
+                      | Kiểm tra thông tin trước khi lưu thay đổi.
+                    button.settings-submit#saveProfileBtn(
+                      type="submit"
+                    )
+                      i(class="fa-solid fa-floppy-disk")
+                      span Lưu thông tin
+
+            // Đổi mật khẩu
+            section.settings-card.mb-6
+              div.settings-card-header
+                div.settings-icon
+                  i(class="fa-solid fa-lock")
+                div(class="min-w-0 flex-1")
+                  h2(class="text-base font-extrabold text-slate-900")
+                    | Bảo mật tài khoản
+                  p(class="mt-1 text-xs leading-5 text-slate-500")
+                    | Thay đổi mật khẩu để bảo vệ tài khoản của bạn.
+
+              div.settings-card-body
+                form#passwordForm(
+                  action="/owner/settings/password"
+                  method="POST"
+                  novalidate
+                )
+                  div(class="grid grid-cols-1 gap-5")
+
+                    div
+                      label.settings-label(for="currentPassword")
+                        | Mật khẩu hiện tại
+                      div.password-wrapper
+                        input.settings-input(
+                          id="currentPassword"
+                          name="currentPassword"
+                          type="password"
+                          placeholder="Nhập mật khẩu hiện tại"
+                          autocomplete="current-password"
+                          required
+                        )
+                        button.password-toggle(
+                          type="button"
+                          data-password-target="currentPassword"
+                          aria-label="Hiện hoặc ẩn mật khẩu hiện tại"
+                        )
+                          i.fa-solid.fa-eye
+
+                    div(class="grid grid-cols-1 gap-5 sm:grid-cols-2")
+                      div
+                        label.settings-label(for="newPassword")
+                          | Mật khẩu mới
+                        div.password-wrapper
+                          input.settings-input(
+                            id="newPassword"
+                            name="newPassword"
+                            type="password"
+                            placeholder="Ít nhất 8 ký tự"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                          )
+                          button.password-toggle(
+                            type="button"
+                            data-password-target="newPassword"
+                            aria-label="Hiện hoặc ẩn mật khẩu mới"
+                          )
+                            i.fa-solid.fa-eye
+
+                      div
+                        label.settings-label(for="confirmPassword")
+                          | Xác nhận mật khẩu mới
+                        div.password-wrapper
+                          input.settings-input(
+                            id="confirmPassword"
+                            name="confirmPassword"
+                            type="password"
+                            placeholder="Nhập lại mật khẩu mới"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                          )
+                          button.password-toggle(
+                            type="button"
+                            data-password-target="confirmPassword"
+                            aria-label="Hiện hoặc ẩn mật khẩu xác nhận"
+                          )
+                            i.fa-solid.fa-eye
+
+                  div(class="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4")
+                    div(class="flex items-start gap-3")
+                      i(class="fa-solid fa-shield-halved mt-0.5 text-amber-600")
+                      div
+                        p(class="text-xs font-bold text-amber-900")
+                          | Lưu ý bảo mật
+                        p(class="mt-1 text-xs leading-5 text-amber-800")
+                          | Không chia sẻ mật khẩu với người khác. Nên sử dụng mật khẩu có chữ hoa, chữ thường, số và ký tự đặc biệt.
+
+                  div(class="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between")
+                    p(class="text-xs leading-5 text-slate-500")
+                      i(class="fa-solid fa-circle-info mr-1")
+                      | Bạn cần nhập mật khẩu hiện tại để xác nhận.
+                    button.settings-submit#changePasswordBtn(
+                      type="submit"
+                    )
+                      i(class="fa-solid fa-key")
+                      span Đổi mật khẩu
+
+            // Khoảng đệm cuối trang để nội dung không sát footer
+            div(class="h-4")
+
+        // Footer luôn nằm dưới workspace, ngoài vùng cuộn main
+        div.owner-footer-fixed#ownerFooter
+          include owner-footer.pug
+
+    script.
+      (() => {
+        'use strict';
+
+        const notice = document.getElementById('notice');
+        const profileForm = document.getElementById('profileForm');
+        const passwordForm = document.getElementById('passwordForm');
+
+        function showNotice(message, type = 'success') {
+          if (!notice) return;
+
+          notice.replaceChildren();
+
+          const wrapper = document.createElement('div');
+          wrapper.className = type === 'success'
+            ? 'notice notice-success'
+            : 'notice notice-error';
+
+          const icon = document.createElement('i');
+          icon.className = type === 'success'
+            ? 'fa-solid fa-circle-check mt-0.5'
+            : 'fa-solid fa-circle-exclamation mt-0.5';
+
+          const text = document.createElement('div');
+          text.textContent = message || (
+            type === 'success'
+              ? 'Thao tác thành công.'
+              : 'Đã xảy ra lỗi. Vui lòng thử lại.'
+          );
+
+          wrapper.append(icon, text);
+          notice.appendChild(wrapper);
+
+          const main = document.getElementById('ownerMainContent');
+          if (main) {
+            main.scrollTo({
+              top: 0,
+              behavior: 'smooth'
+            });
+          }
+        }
+
+        function getAuthToken() {
+          try {
+            return localStorage.getItem('token')
+              || localStorage.getItem('accessToken')
+              || '';
+          } catch (error) {
+            return '';
+          }
+        }
+
+        async function postForm(url, payload) {
+          const token = getAuthToken();
+
+          const headers = {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          };
+
+          if (token) {
+            headers.Authorization = `Bearer ${token}`;
+          }
+
+          const response = await fetch(url, {
+            method: 'POST',
+            headers,
+            credentials: 'same-origin',
+            body: JSON.stringify(payload)
+          });
+
+          const contentType = response.headers.get('content-type') || '';
+
+          let result = {};
+
+          if (contentType.includes('application/json')) {
+            result = await response.json();
+          } else {
+            const responseText = await response.text();
+
+            if (response.redirected) {
+              throw new Error(
+                'Phiên đăng nhập có thể đã hết hạn. Vui lòng đăng nhập lại.'
+              );
+            }
+
+            throw new Error(
+              responseText
+                ? 'Máy chủ không trả về dữ liệu JSON hợp lệ.'
+                : 'Không nhận được phản hồi hợp lệ từ máy chủ.'
+            );
+          }
+
+          if (!response.ok || result.success === false) {
+            throw new Error(
+              result.message || 'Yêu cầu không thành công. Vui lòng thử lại.'
+            );
+          }
+
+          return result;
+        }
+
+        function setLoading(button, loading, loadingText, normalText) {
+          if (!button) return;
+
+          button.disabled = loading;
+
+          const span = button.querySelector('span');
+
+          if (span) {
+            span.textContent = loading ? loadingText : normalText;
+          }
+
+          button.classList.toggle('opacity-60', loading);
+          button.classList.toggle('cursor-wait', loading);
+        }
+
+        // Cập nhật thông tin cá nhân
+        if (profileForm) {
+          profileForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            if (!profileForm.reportValidity()) return;
+
+            const name = document
+              .getElementById('profileName')
+              .value.trim();
+
+            const email = document
+              .getElementById('profileEmail')
+              .value.trim();
+
+            const phone = document
+              .getElementById('profilePhone')
+              .value.trim();
+
+            if (!name) {
+              showNotice('Vui lòng nhập họ và tên.', 'error');
+              return;
+            }
+
+            if (!email) {
+              showNotice('Vui lòng nhập địa chỉ email.', 'error');
+              return;
+            }
+
+            const button = document.getElementById('saveProfileBtn');
+
+            setLoading(
+              button,
+              true,
+              'Đang lưu...',
+              'Lưu thông tin'
+            );
+
+            try {
+              const result = await postForm(
+                profileForm.action,
+                { name, email, phone }
+              );
+
+              showNotice(
+                result.message || 'Cập nhật thông tin thành công.',
+                'success'
+              );
+            } catch (error) {
+              showNotice(
+                error.message || 'Không thể cập nhật thông tin.',
+                'error'
+              );
+            } finally {
+              setLoading(
+                button,
+                false,
+                'Đang lưu...',
+                'Lưu thông tin'
+              );
+            }
+          });
+        }
+
+        // Đổi mật khẩu
+        if (passwordForm) {
+          passwordForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            if (!passwordForm.reportValidity()) return;
+
+            const currentPassword = document
+              .getElementById('currentPassword')
+              .value;
+
+            const newPassword = document
+              .getElementById('newPassword')
+              .value;
+
+            const confirmPassword = document
+              .getElementById('confirmPassword')
+              .value;
+
+            if (!currentPassword) {
+              showNotice('Vui lòng nhập mật khẩu hiện tại.', 'error');
+              return;
+            }
+
+            if (newPassword.length < 8) {
+              showNotice(
+                'Mật khẩu mới phải có ít nhất 8 ký tự.',
+                'error'
+              );
+              return;
+            }
+
+            if (newPassword !== confirmPassword) {
+              showNotice(
+                'Mật khẩu xác nhận không khớp với mật khẩu mới.',
+                'error'
+              );
+
+              document.getElementById('confirmPassword').focus();
+              return;
+            }
+
+            if (currentPassword === newPassword) {
+              showNotice(
+                'Mật khẩu mới phải khác mật khẩu hiện tại.',
+                'error'
+              );
+              return;
+            }
+
+            const button = document.getElementById('changePasswordBtn');
+
+            setLoading(
+              button,
+              true,
+              'Đang cập nhật...',
+              'Đổi mật khẩu'
+            );
+
+            try {
+              const result = await postForm(
+                passwordForm.action,
+                {
+                  currentPassword,
+                  newPassword,
+                  confirmPassword
+                }
+              );
+
+              passwordForm.reset();
+
+              showNotice(
+                result.message || 'Đổi mật khẩu thành công.',
+                'success'
+              );
+            } catch (error) {
+              showNotice(
+                error.message || 'Không thể đổi mật khẩu.',
+                'error'
+              );
+            } finally {
+              setLoading(
+                button,
+                false,
+                'Đang cập nhật...',
+                'Đổi mật khẩu'
+              );
+            }
+          });
+        }
+
+        // Hiện / ẩn mật khẩu
+        document.querySelectorAll('[data-password-target]')
+          .forEach((button) => {
+            button.addEventListener('click', () => {
+              const targetId = button.dataset.passwordTarget;
+              const input = document.getElementById(targetId);
+
+              if (!input) return;
+
+              const shouldShow = input.type === 'password';
+              input.type = shouldShow ? 'text' : 'password';
+
+              const icon = button.querySelector('i');
+
+              if (icon) {
+                icon.classList.toggle('fa-eye', !shouldShow);
+                icon.classList.toggle('fa-eye-slash', shouldShow);
+              }
+
+              button.setAttribute(
+                'aria-label',
+                shouldShow ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'
+              );
+            });
+          });
+      })();

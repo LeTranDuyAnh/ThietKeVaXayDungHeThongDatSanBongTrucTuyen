@@ -1,0 +1,53 @@
+style.
+  .admin-footer {
+    min-height: 60px;
+    background: #ffffff;
+    border-top: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    padding: 0 32px;
+    margin-top: auto;
+  }
+
+  .admin-footer-content {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #6b7280;
+    font-size: 13px;
+  }
+
+  .admin-footer-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .admin-footer-left i {
+    color: #16a34a;
+  }
+
+  .admin-footer-right {
+    color: #9ca3af;
+  }
+
+  @media (max-width: 768px) {
+    .admin-footer {
+      padding: 10px 16px;
+    }
+
+    .admin-footer-content {
+      flex-direction: column;
+      gap: 4px;
+    }
+  }
+
+footer.admin-footer
+  div.admin-footer-content
+    div.admin-footer-left
+      i.fas.fa-futbol
+      span © 2026 Sàn Thể Thao
+
+    div.admin-footer-right
+      span Admin Panel

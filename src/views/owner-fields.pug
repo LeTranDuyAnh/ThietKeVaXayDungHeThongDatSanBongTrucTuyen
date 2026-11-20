@@ -1,0 +1,1068 @@
+html(lang="vi")
+head
+meta(charset="UTF-8")
+meta(
+  name="viewport"
+  content="width=device-width, initial-scale=1.0"
+)
+
+meta(
+  name="description"
+  content="Quản lý sân bãi dành cho chủ sân"
+)
+
+title= title || 'Quản lý sân bãi'
+
+script(src="https://cdn.tailwindcss.com")
+
+link(
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+)
+
+body(class="bg-gray-50 text-gray-800")
+
+div(class="flex h-screen overflow-hidden")
+
+  include owner-sidebar.pug
+
+  div(class="flex-1 flex flex-col min-w-0 overflow-hidden")
+
+    include owner-header.pug
+
+    main(
+      class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8"
+    )
+
+      div(class="max-w-[1800px] mx-auto")
+
+        // =====================================================
+        // HEADER
+        // =====================================================
+
+        div(
+          class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6"
+        )
+
+          div
+
+            h1(
+              class="text-2xl font-bold text-gray-900"
+            )
+              | Sân bãi
+
+            p(
+              class="text-sm text-gray-500 mt-1"
+            )
+              | Quản lý thông tin cơ sở, giá thuê, thời gian hoạt động và trạng thái.
+
+          a(
+            href="/owner-fields/create"
+            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium rounded-lg transition shadow-sm"
+          )
+            i(class="fa-solid fa-plus")
+            | Thêm cơ sở mới
+
+
+        // =====================================================
+        // DATA
+        // =====================================================
+
+        -
+          const yardList = Array.isArray(yards) ? yards : []
+
+          const totalFields =
+            statistics && statistics.totalFields !== undefined
+              ? statistics.totalFields
+              : yardList.length
+
+          const activeFields =
+            statistics && statistics.activeFields !== undefined
+              ? statistics.activeFields
+              : yardList.filter(y => y.status === 'active').length
+
+          const inactiveFields =
+            statistics && statistics.inactiveFields !== undefined
+              ? statistics.inactiveFields
+              : yardList.filter(y => y.status === 'inactive').length
+
+
+        // =====================================================
+        // STATISTICS
+        // =====================================================
+
+        div(
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6"
+        )
+
+          // Tổng số cơ sở
+
+          div(
+            class="bg-white rounded-xl border border-gray-100 p-5 shadow-sm"
+          )
+
+            div(
+              class="flex items-center justify-between gap-4"
+            )
+
+              div
+
+                p(
+                  class="text-sm text-gray-500"
+                )
+                  | Tổng số cơ sở
+
+                p#totalFields(
+                  class="text-2xl font-bold text-gray-900 mt-1"
+                )
+                  = totalFields
+
+              div(
+                class="w-11 h-11 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center flex-shrink-0"
+              )
+                i(class="fa-solid fa-building")
+
+
+          // Đang hoạt động
+
+          div(
+            class="bg-white rounded-xl border border-gray-100 p-5 shadow-sm"
+          )
+
+            div(
+              class="flex items-center justify-between gap-4"
+            )
+
+              div
+
+                p(
+                  class="text-sm text-gray-500"
+                )
+                  | Đang hoạt động
+
+                p#activeFields(
+                  class="text-2xl font-bold text-green-600 mt-1"
+                )
+                  = activeFields
+
+              div(
+                class="w-11 h-11 rounded-lg bg-green-50 text-green-600 flex items-center justify-center flex-shrink-0"
+              )
+                i(class="fa-solid fa-circle-check")
+
+
+          // Tạm đóng
+
+          div(
+            class="bg-white rounded-xl border border-gray-100 p-5 shadow-sm"
+          )
+
+            div(
+              class="flex items-center justify-between gap-4"
+            )
+
+              div
+
+                p(
+                  class="text-sm text-gray-500"
+                )
+                  | Tạm đóng
+
+                p#inactiveFields(
+                  class="text-2xl font-bold text-red-600 mt-1"
+                )
+                  = inactiveFields
+
+              div(
+                class="w-11 h-11 rounded-lg bg-red-50 text-red-600 flex items-center justify-center flex-shrink-0"
+              )
+                i(class="fa-solid fa-circle-pause")
+
+
+        // =====================================================
+        // SEARCH + FILTER
+        // =====================================================
+
+        div(
+          class="bg-white rounded-xl border border-gray-100 shadow-sm mb-6"
+        )
+
+          div(class="p-4")
+
+            div(
+              class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+            )
+
+              // Search
+
+              div(
+                class="relative w-full lg:w-96"
+              )
+
+                i(
+                  class="fa-solid fa-magnifying-glass absolute left-3 text-gray-400"
+                  style="top: 50%; transform: translateY(-50%);"
+                )
+
+                input#searchField(
+                  type="text"
+                  placeholder="Tìm tên cơ sở, địa điểm, khu vực..."
+                  autocomplete="off"
+                  class="w-full pl-10 pr-4 py-2.5 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-200 focus:border-indigo-400 transition"
+                )
+
+
+              // Filter
+
+              div(
+                class="flex items-center gap-2 flex-wrap"
+              )
+
+                button.filter-btn.active(
+                  type="button"
+                  data-filter="all"
+                  class="px-4 py-2 text-sm rounded-lg bg-indigo-600 text-white transition"
+                )
+                  | Tất cả
+                  span#allCount(class="ml-1")
+                    = `(${totalFields})`
+
+                button.filter-btn(
+                  type="button"
+                  data-filter="active"
+                  class="px-4 py-2 text-sm rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 transition"
+                )
+                  | Đang mở
+                  span#activeCount(class="ml-1")
+                    = `(${activeFields})`
+
+                button.filter-btn(
+                  type="button"
+                  data-filter="inactive"
+                  class="px-4 py-2 text-sm rounded-lg bg-gray-100 text-gray-600 hover:bg-gray-200 transition"
+                )
+                  | Tạm đóng
+                  span#inactiveCount(class="ml-1")
+                    = `(${inactiveFields})`
+
+
+        // =====================================================
+        // FIELD CARDS (ô sân)
+        // =====================================================
+
+        div(
+          class="bg-white rounded-xl border border-gray-100 shadow-sm overflow-hidden"
+        )
+
+          div(class="p-4 sm:p-5")
+
+            div#fieldsTable(
+              class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4"
+            )
+
+              if yardList.length
+
+                each yard in yardList
+
+                  -
+                    const isActive = yard.status === 'active'
+
+                    const areaName =
+                      yard.areaName ||
+                      (yard.area && yard.area.city) ||
+                      yard.areaId ||
+                      'Chưa xác định'
+
+                    const location =
+                      yard.location ||
+                      'Chưa cập nhật'
+
+                    const searchText =
+                      `${yard.name || ''}
+                      ${yard.areaId || ''}
+                      ${areaName}
+                      ${yard.location || ''}`
+                        .toLowerCase()
+
+                    const cardClass =
+                      (isActive
+                        ? 'border-green-200 bg-green-50/50'
+                        : 'border-red-200 bg-red-50/50') +
+                      ' flex flex-col rounded-2xl border overflow-hidden transition hover:shadow-md'
+
+                  div.field-row(
+                    data-status=isActive ? 'active' : 'inactive'
+                    data-search=searchText
+                    class=cardClass
+                  )
+
+                    // =================================================
+                    // ẢNH + TRẠNG THÁI
+                    // =================================================
+
+                    div(
+                      class="relative h-36 bg-gray-100 flex-shrink-0"
+                    )
+
+                      if yard.image
+
+                        img.yard-image(
+                          src=yard.image
+                          alt=yard.name || 'Cơ sở sân thể thao'
+                          class="w-full h-full object-cover"
+                          loading="lazy"
+                          onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                        )
+
+                        // Fallback khi ảnh lỗi
+
+                        div(
+                          class="absolute inset-0 bg-indigo-50 text-indigo-600 items-center justify-center"
+                          style="display:none;"
+                        )
+                          i(
+                            class="fa-solid fa-futbol text-4xl"
+                          )
+
+                      else
+
+                        div(
+                          class="w-full h-full bg-indigo-50 text-indigo-600 flex items-center justify-center"
+                        )
+                          i(
+                            class="fa-solid fa-futbol text-4xl"
+                          )
+
+                      div(
+                        class="absolute top-3 right-3"
+                      )
+
+                        if isActive
+
+                          span(
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green-50 text-green-700 text-xs font-medium whitespace-nowrap shadow-sm"
+                          )
+
+                            i(
+                              class="fa-solid fa-circle text-[7px]"
+                            )
+
+                            | Đang hoạt động
+
+                        else
+
+                          span(
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-50 text-red-700 text-xs font-medium whitespace-nowrap shadow-sm"
+                          )
+
+                            i(
+                              class="fa-solid fa-circle text-[7px]"
+                            )
+
+                            | Ngừng hoạt động
+
+
+                    // =================================================
+                    // THÔNG TIN
+                    // =================================================
+
+                    div(
+                      class="flex-1 p-4 space-y-3"
+                    )
+
+                      // CƠ SỞ SÂN / TÊN
+
+                      div(class="min-w-0")
+
+                        p(
+                          class="font-semibold text-gray-900 truncate"
+                          title=yard.name || ''
+                        )
+                          = yard.name || 'Chưa đặt tên'
+
+                      // KHU VỰC
+
+                      div(
+                        class="flex items-center gap-2 text-sm text-gray-700"
+                      )
+
+                        i(
+                          class="fa-solid fa-map-location-dot text-gray-400"
+                        )
+
+                        span(class="truncate")
+                          = areaName
+
+
+                      // ĐỊA ĐIỂM
+
+                      div(
+                        class="flex items-start gap-2 text-sm"
+                      )
+
+                        i(
+                          class="fa-solid fa-location-dot text-gray-400 mt-1 flex-shrink-0"
+                        )
+
+                        span(
+                          class="text-gray-600 leading-5 line-clamp-2"
+                          title=location
+                        )
+                          = location
+
+
+                      // GIÁ THUÊ
+
+                      div(
+                        class="grid grid-cols-2 gap-2"
+                      )
+
+                        div(
+                          class="bg-white/80 border border-gray-100 rounded-lg px-3 py-2"
+                        )
+
+                          p(
+                            class="text-xs text-gray-400"
+                          )
+                            | Sáng
+
+                          p(
+                            class="font-semibold text-gray-900 whitespace-nowrap"
+                          )
+                            = Number(yard.priceMorning || 0).toLocaleString('vi-VN')
+                            | đ
+
+                        div(
+                          class="bg-white/80 border border-gray-100 rounded-lg px-3 py-2"
+                        )
+
+                          p(
+                            class="text-xs text-gray-400"
+                          )
+                            | Tối
+
+                          p(
+                            class="font-semibold text-gray-700 whitespace-nowrap"
+                          )
+                            = Number(yard.priceEvening || 0).toLocaleString('vi-VN')
+                            | đ
+
+
+                      // THỜI GIAN
+
+                      div(
+                        class="inline-flex items-center gap-2 px-3 py-2 bg-white/80 border border-gray-100 rounded-lg text-sm whitespace-nowrap"
+                      )
+
+                        i(
+                          class="fa-regular fa-clock text-indigo-500"
+                        )
+
+                        span(
+                          class="font-medium text-gray-700"
+                        )
+                          = yard.openingTime || '06:00'
+
+                        span(
+                          class="text-gray-300"
+                        )
+                          | →
+
+                        span(
+                          class="font-medium text-gray-700"
+                        )
+                          = yard.closingTime || '23:00'
+
+
+                    // =================================================
+                    // THAO TÁC
+                    // =================================================
+
+                    div(
+                      class="flex items-center justify-end gap-2 px-4 py-3 border-t border-black/5 bg-white/60"
+                    )
+
+                      // EDIT
+
+                      a(
+                        href=`/owner-fields/${yard._id}/edit`
+                        class="w-9 h-9 rounded-lg bg-gray-50 hover:bg-indigo-50 text-gray-500 hover:text-indigo-600 flex items-center justify-center transition"
+                        title="Chỉnh sửa"
+                      )
+                        i(
+                          class="fa-solid fa-pen-to-square"
+                        )
+
+
+                      // STATUS
+
+                      button.toggle-status(
+                        type="button"
+                        data-id=yard._id
+                        data-name=yard.name || ''
+                        class="w-9 h-9 rounded-lg bg-gray-50 hover:bg-yellow-50 text-gray-500 hover:text-yellow-600 flex items-center justify-center transition"
+                        title="Đổi trạng thái"
+                      )
+                        i(
+                          class="fa-solid fa-power-off"
+                        )
+
+
+                      // DELETE
+
+                      button.delete-field(
+                        type="button"
+                        data-id=yard._id
+                        data-name=yard.name || ''
+                        class="w-9 h-9 rounded-lg bg-gray-50 hover:bg-red-50 text-gray-500 hover:text-red-600 flex items-center justify-center transition"
+                        title="Xóa cơ sở"
+                      )
+                        i(
+                          class="fa-solid fa-trash"
+                        )
+
+
+              else
+
+                div(
+                  class="col-span-full py-16 text-center"
+                )
+
+                  div(
+                    class="flex flex-col items-center justify-center"
+                  )
+
+                    div(
+                      class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-4"
+                    )
+                      i(
+                        class="fa-solid fa-futbol text-2xl text-gray-400"
+                      )
+
+                    h3(
+                      class="text-base font-semibold text-gray-700"
+                    )
+                      | Chưa có cơ sở sân
+
+                    p(
+                      class="text-sm text-gray-400 mt-1 mb-4"
+                    )
+                      | Hãy thêm cơ sở sân đầu tiên của bạn.
+
+                    a(
+                      href="/owner-fields/create"
+                      class="inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium transition"
+                    )
+                      i(class="fa-solid fa-plus")
+                      | Thêm cơ sở mới
+
+
+              // Kết quả tìm kiếm rỗng
+
+              div#noSearchResult.hidden(
+                class="col-span-full py-12 text-center"
+              )
+
+                div(
+                  class="flex flex-col items-center justify-center"
+                )
+
+                  div(
+                    class="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mb-3"
+                  )
+                    i(
+                      class="fa-solid fa-magnifying-glass text-xl text-gray-400"
+                    )
+
+                  h3(
+                    class="text-sm font-semibold text-gray-700"
+                  )
+                    | Không tìm thấy cơ sở
+
+                  p(
+                    class="text-sm text-gray-400 mt-1"
+                  )
+                    | Thử thay đổi từ khóa hoặc bộ lọc.
+
+
+          // =====================================================
+          // FOOTER
+          // =====================================================
+
+          div(
+            class="px-6 py-4 border-t border-gray-100"
+          )
+
+            p(class="text-sm text-gray-500")
+
+              | Hiển thị
+
+              span#visibleCount(
+                class="font-medium text-gray-800 mx-1"
+              )
+                = yardList.length
+
+              | cơ sở
+
+
+    include owner-footer.pug
+
+
+// =========================================================
+// JAVASCRIPT
+// =========================================================
+
+script.
+  document.addEventListener('DOMContentLoaded', () => {
+
+    const rows =
+      Array.from(
+        document.querySelectorAll('.field-row')
+      );
+
+    const searchInput =
+      document.getElementById('searchField');
+
+    const filterButtons =
+      document.querySelectorAll('.filter-btn');
+
+    const visibleCount =
+      document.getElementById('visibleCount');
+
+    const noSearchResult =
+      document.getElementById('noSearchResult');
+
+    const allCount =
+      document.getElementById('allCount');
+
+    const activeCount =
+      document.getElementById('activeCount');
+
+    const inactiveCount =
+      document.getElementById('inactiveCount');
+
+    let currentFilter = 'all';
+
+
+    // =====================================================
+    // UPDATE COUNTS
+    // =====================================================
+
+    function updateCounts() {
+
+      const all =
+        rows.length;
+
+      const active =
+        rows.filter(row =>
+          row.dataset.status === 'active'
+        ).length;
+
+      const inactive =
+        rows.filter(row =>
+          row.dataset.status === 'inactive'
+        ).length;
+
+
+      if (allCount) {
+        allCount.textContent = `(${all})`;
+      }
+
+      if (activeCount) {
+        activeCount.textContent = `(${active})`;
+      }
+
+      if (inactiveCount) {
+        inactiveCount.textContent = `(${inactive})`;
+      }
+
+    }
+
+
+    // =====================================================
+    // FILTER + SEARCH
+    // =====================================================
+
+    function applyFilter() {
+
+      const keyword =
+        searchInput
+          ? searchInput.value.trim().toLowerCase()
+          : '';
+
+      let visible = 0;
+
+
+      rows.forEach(row => {
+
+        const status =
+          row.dataset.status || '';
+
+        const searchText =
+          row.dataset.search || '';
+
+
+        const matchStatus =
+          currentFilter === 'all' ||
+          status === currentFilter;
+
+
+        const matchSearch =
+          !keyword ||
+          searchText.includes(keyword);
+
+
+        const shouldShow =
+          matchStatus &&
+          matchSearch;
+
+
+        row.style.display =
+          shouldShow
+            ? ''
+            : 'none';
+
+
+        if (shouldShow) {
+          visible++;
+        }
+
+      });
+
+
+      if (visibleCount) {
+        visibleCount.textContent =
+          visible;
+      }
+
+
+      if (noSearchResult) {
+
+        if (
+          rows.length > 0 &&
+          visible === 0
+        ) {
+
+          noSearchResult.classList.remove(
+            'hidden'
+          );
+
+        } else {
+
+          noSearchResult.classList.add(
+            'hidden'
+          );
+
+        }
+
+      }
+
+    }
+
+
+    // =====================================================
+    // FILTER BUTTONS
+    // =====================================================
+
+    filterButtons.forEach(button => {
+
+      button.addEventListener(
+        'click',
+        () => {
+
+          currentFilter =
+            button.dataset.filter ||
+            'all';
+
+
+          filterButtons.forEach(btn => {
+
+            btn.classList.remove(
+              'bg-indigo-600',
+              'text-white'
+            );
+
+            btn.classList.add(
+              'bg-gray-100',
+              'text-gray-600'
+            );
+
+          });
+
+
+          button.classList.remove(
+            'bg-gray-100',
+            'text-gray-600'
+          );
+
+          button.classList.add(
+            'bg-indigo-600',
+            'text-white'
+          );
+
+
+          applyFilter();
+
+        }
+      );
+
+    });
+
+
+    // =====================================================
+    // SEARCH
+    // =====================================================
+
+    if (searchInput) {
+
+      searchInput.addEventListener(
+        'input',
+        applyFilter
+      );
+
+    }
+
+
+    // =====================================================
+    // TOGGLE STATUS
+    // =====================================================
+
+    document
+      .querySelectorAll('.toggle-status')
+      .forEach(button => {
+
+        button.addEventListener(
+          'click',
+          async () => {
+
+            const id =
+              button.dataset.id;
+
+            const name =
+              button.dataset.name ||
+              'cơ sở này';
+
+
+            if (!id) {
+
+              alert(
+                'Không xác định được cơ sở sân.'
+              );
+
+              return;
+
+            }
+
+
+            const confirmed =
+              confirm(
+                `Bạn có muốn thay đổi trạng thái của "${name}" không?`
+              );
+
+
+            if (!confirmed) {
+              return;
+            }
+
+
+            button.disabled = true;
+
+
+            try {
+
+              const response =
+                await fetch(
+                  `/api/owner-fields/${encodeURIComponent(id)}/status`,
+                  {
+                    method: 'PATCH',
+                    credentials: 'include',
+                    headers: {
+                      'Accept':
+                        'application/json'
+                    }
+                  }
+                );
+
+
+              let result = {};
+
+              try {
+
+                result =
+                  await response.json();
+
+              } catch (error) {
+
+                result = {};
+
+              }
+
+
+              if (!response.ok) {
+
+                throw new Error(
+                  result.message ||
+                  'Không thể thay đổi trạng thái cơ sở.'
+                );
+
+              }
+
+
+              alert(
+                result.message ||
+                'Đã thay đổi trạng thái thành công.'
+              );
+
+
+              location.reload();
+
+            } catch (error) {
+
+              console.error(
+                'Toggle status error:',
+                error
+              );
+
+
+              alert(
+                error.message ||
+                'Đã xảy ra lỗi khi thay đổi trạng thái.'
+              );
+
+
+              button.disabled = false;
+
+            }
+
+          }
+        );
+
+      });
+
+
+    // =====================================================
+    // DELETE
+    // =====================================================
+
+    document
+      .querySelectorAll('.delete-field')
+      .forEach(button => {
+
+        button.addEventListener(
+          'click',
+          async () => {
+
+            const id =
+              button.dataset.id;
+
+            const name =
+              button.dataset.name ||
+              'cơ sở này';
+
+
+            if (!id) {
+
+              alert(
+                'Không xác định được cơ sở sân.'
+              );
+
+              return;
+
+            }
+
+
+            const confirmed =
+              confirm(
+                `Bạn có chắc muốn xóa "${name}" không?\n\nThao tác này sẽ xóa cả các sân con thuộc cơ sở này và không thể hoàn tác.`
+              );
+
+
+            if (!confirmed) {
+              return;
+            }
+
+
+            button.disabled = true;
+
+
+            try {
+
+              const response =
+                await fetch(
+                  `/api/owner-fields/${encodeURIComponent(id)}`,
+                  {
+                    method: 'DELETE',
+                    credentials: 'include',
+                    headers: {
+                      'Accept':
+                        'application/json'
+                    }
+                  }
+                );
+
+
+              let result = {};
+
+              try {
+
+                result =
+                  await response.json();
+
+              } catch (error) {
+
+                result = {};
+
+              }
+
+
+              if (!response.ok) {
+
+                throw new Error(
+                  result.message ||
+                  'Không thể xóa cơ sở sân.'
+                );
+
+              }
+
+
+              alert(
+                result.message ||
+                'Đã xóa cơ sở sân thành công.'
+              );
+
+
+              location.reload();
+
+            } catch (error) {
+
+              console.error(
+                'Delete field error:',
+                error
+              );
+
+
+              alert(
+                error.message ||
+                'Đã xảy ra lỗi khi xóa cơ sở sân.'
+              );
+
+
+              button.disabled = false;
+
+            }
+
+          }
+        );
+
+      });
+
+
+    // =====================================================
+    // INIT
+    // =====================================================
+
+    updateCounts();
+
+    applyFilter();
+
+  });

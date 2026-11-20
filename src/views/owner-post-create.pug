@@ -1,0 +1,443 @@
+html(lang="vi")
+
+  head
+
+    meta(charset="UTF-8")
+
+    meta(
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    )
+
+    title= title || 'Tạo bài viết - SportHub'
+
+    script(src="https://cdn.tailwindcss.com")
+
+    link(
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    )
+
+    link(
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+    )
+
+    link(
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    )
+
+    link(
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    )
+
+    style.
+
+      * {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+
+      .sidebar {
+        width: 260px;
+      }
+
+      @media (max-width: 1024px) {
+
+        .sidebar {
+          width: 80px;
+        }
+
+        .sidebar-text {
+          display: none;
+        }
+
+      }
+
+
+  body(class="bg-gray-50 text-gray-800")
+
+    div(class="flex h-screen overflow-hidden")
+
+      include owner-sidebar.pug
+
+      div(class="flex-1 flex flex-col min-w-0 overflow-hidden")
+
+        include owner-header.pug
+
+        main(
+          class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8"
+        )
+
+          div(class="max-w-5xl mx-auto")
+
+            // HEADER
+
+            div(class="flex items-center gap-4 mb-6")
+
+              a(
+                href="/owner/posts"
+                class="w-10 h-10 rounded-xl bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:text-blue-600 hover:border-blue-200"
+              )
+
+                i(class="fa-solid fa-arrow-left")
+
+              div
+
+                h1(
+                  class="text-2xl font-bold text-gray-900"
+                )
+                  | Tạo bài viết
+
+                p(
+                  class="text-sm text-gray-500 mt-1"
+                )
+                  | Tạo nội dung mới cho khách hàng.
+
+
+            // FORM
+
+            form(
+              id="postForm"
+              class="space-y-6"
+            )
+
+              div(
+                class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6"
+              )
+
+                h2(
+                  class="font-bold text-gray-900 text-lg mb-5"
+                )
+                  | Thông tin bài viết
+
+                div(class="space-y-5")
+
+                  // TITLE
+
+                  div
+
+                    label(
+                      class="block text-sm font-semibold text-gray-700 mb-2"
+                    )
+                      | Tiêu đề *
+
+                    input(
+                      id="title"
+                      name="title"
+                      type="text"
+                      required
+                      maxlength="200"
+                      placeholder="Ví dụ: Hướng dẫn đặt sân bóng online"
+                      class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    )
+
+
+                  // SLUG PREVIEW
+
+                  div
+
+                    label(
+                      class="block text-sm font-semibold text-gray-700 mb-2"
+                    )
+                      | Slug
+
+                    input(
+                      id="slugPreview"
+                      type="text"
+                      readonly
+                      placeholder="Slug sẽ được tự động tạo"
+                      class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-500"
+                    )
+
+
+                  // THUMBNAIL
+
+                  div
+
+                    label(
+                      class="block text-sm font-semibold text-gray-700 mb-2"
+                    )
+                      | URL ảnh đại diện
+
+                    input(
+                      id="thumbnail"
+                      name="thumbnail"
+                      type="url"
+                      placeholder="https://example.com/images/post.jpg"
+                      class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    )
+
+
+                  // SUMMARY
+
+                  div
+
+                    label(
+                      class="block text-sm font-semibold text-gray-700 mb-2"
+                    )
+                      | Tóm tắt
+
+                    textarea(
+                      id="summary"
+                      name="summary"
+                      rows="3"
+                      maxlength="500"
+                      placeholder="Nhập phần tóm tắt ngắn cho bài viết..."
+                      class="w-full px-4 py-3 border border-gray-200 rounded-xl resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    )
+
+
+                  // CONTENT
+
+                  div
+
+                    label(
+                      class="block text-sm font-semibold text-gray-700 mb-2"
+                    )
+                      | Nội dung *
+
+                    textarea(
+                      id="content"
+                      name="content"
+                      rows="18"
+                      required
+                      placeholder="Nhập nội dung bài viết..."
+                      class="w-full px-4 py-3 border border-gray-200 rounded-xl resize-y focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    )
+
+
+                  // STATUS
+
+                  div
+
+                    label(
+                      class="block text-sm font-semibold text-gray-700 mb-2"
+                    )
+                      | Trạng thái
+
+                    select(
+                      id="status"
+                      name="status"
+                      class="w-full px-4 py-3 border border-gray-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    )
+
+                      option(value="draft")
+                        | Bản nháp
+
+                      option(value="published")
+                        | Xuất bản ngay
+
+
+              // ACTIONS
+
+              div(
+                class="flex flex-col sm:flex-row justify-end gap-3"
+              )
+
+                a(
+                  href="/owner/posts"
+                  class="px-5 py-3 bg-white border border-gray-200 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 text-center"
+                )
+                  | Hủy
+
+                button(
+                  type="submit"
+                  id="submitButton"
+                  class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl"
+                )
+
+                  i(class="fa-solid fa-paper-plane mr-2")
+
+                  | Tạo bài viết
+
+
+        include owner-footer.pug
+
+
+    // TOAST
+
+    div(
+      id="toast"
+      class="fixed top-6 right-6 hidden z-50"
+    )
+
+      div(
+        id="toastContent"
+        class="px-5 py-4 bg-gray-900 text-white rounded-xl shadow-xl"
+      )
+
+
+    script.
+
+      function createSlug(text) {
+
+        return String(text || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/[^a-z0-9\s-]/g, '')
+          .trim()
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-');
+      }
+
+
+      function showToast(message) {
+
+        const toast =
+          document.getElementById('toast');
+
+        const content =
+          document.getElementById('toastContent');
+
+        content.textContent =
+          message;
+
+        toast.classList.remove('hidden');
+
+        setTimeout(
+          () => toast.classList.add('hidden'),
+          3000
+        );
+      }
+
+
+      document.addEventListener(
+        'DOMContentLoaded',
+        () => {
+
+          const title =
+            document.getElementById('title');
+
+          const slugPreview =
+            document.getElementById('slugPreview');
+
+
+          title.addEventListener(
+            'input',
+            () => {
+
+              slugPreview.value =
+                createSlug(title.value);
+
+            }
+          );
+
+
+          document
+            .getElementById('postForm')
+            .addEventListener(
+              'submit',
+              async event => {
+
+                event.preventDefault();
+
+
+                const submitButton =
+                  document.getElementById(
+                    'submitButton'
+                  );
+
+
+                submitButton.disabled = true;
+
+                submitButton.innerHTML =
+                  '<i class="fa-solid fa-spinner fa-spin mr-2"></i>Đang lưu...';
+
+
+                try {
+
+                  const body = {
+
+                    title:
+                      title.value.trim(),
+
+                    thumbnail:
+                      document
+                        .getElementById('thumbnail')
+                        .value
+                        .trim(),
+
+                    summary:
+                      document
+                        .getElementById('summary')
+                        .value
+                        .trim(),
+
+                    content:
+                      document
+                        .getElementById('content')
+                        .value
+                        .trim(),
+
+                    status:
+                      document
+                        .getElementById('status')
+                        .value
+
+                  };
+
+
+                  const response =
+                    await fetch(
+                      '/api/owner/posts',
+                      {
+                        method: 'POST',
+                        credentials: 'include',
+                        headers: {
+                          'Content-Type':
+                            'application/json'
+                        },
+                        body:
+                          JSON.stringify(body)
+                      }
+                    );
+
+
+                  const result =
+                    await response.json();
+
+
+                  if (!response.ok) {
+
+                    throw new Error(
+                      result.message ||
+                      'Không thể tạo bài viết'
+                    );
+                  }
+
+
+                  showToast(
+                    'Tạo bài viết thành công'
+                  );
+
+
+                  setTimeout(
+                    () => {
+                      window.location.href =
+                        '/owner/posts';
+                    },
+                    700
+                  );
+
+                } catch (error) {
+
+                  alert(
+                    error.message ||
+                    'Có lỗi xảy ra'
+                  );
+
+                  submitButton.disabled = false;
+
+                  submitButton.innerHTML =
+                    '<i class="fa-solid fa-paper-plane mr-2"></i>Tạo bài viết';
+                }
+
+              }
+            );
+
+        }
+      );

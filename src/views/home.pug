@@ -1,0 +1,1730 @@
+html(lang="vi")
+head
+meta(charset="UTF-8")
+meta(name="viewport" content="width=device-width, initial-scale=1.0")
+meta(name="description" content="Đặt sân thể thao trực tuyến - SportHub")
+
+title= title || "SportHub - Đặt sân thể thao trực tuyến"
+
+script(src="https://cdn.tailwindcss.com")
+
+link(
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+)
+
+link(
+  rel="preconnect"
+  href="https://fonts.googleapis.com"
+)
+
+link(
+  rel="preconnect"
+  href="https://fonts.gstatic.com"
+  crossorigin
+)
+
+link(
+  href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+  rel="stylesheet"
+)
+
+script.
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          jakarta: ['Plus Jakarta Sans', 'sans-serif']
+        },
+        colors: {
+          teal2: '#0b6b5e'
+        }
+      }
+    }
+  }
+
+style.
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+
+    background:
+      radial-gradient(
+        circle at 0% 0%,
+        rgba(13, 148, 136, 0.22),
+        transparent 30%
+      ),
+      radial-gradient(
+        circle at 100% 15%,
+        rgba(6, 182, 212, 0.16),
+        transparent 30%
+      ),
+      radial-gradient(
+        circle at 70% 100%,
+        rgba(16, 185, 129, 0.18),
+        transparent 35%
+      ),
+      linear-gradient(
+        135deg,
+        #ecfdf5 0%,
+        #dff7f1 45%,
+        #effcf9 100%
+      );
+
+    background-attachment: fixed;
+  }
+
+  @keyframes gradientMove {
+    0% {
+      background-position: 0% 50%;
+    }
+
+    50% {
+      background-position: 100% 50%;
+    }
+
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    50% {
+      transform: translate3d(25px, -30px, 0) scale(1.05);
+    }
+  }
+
+  @keyframes floatSlow {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    50% {
+      transform: translate3d(-30px, 25px, 0) scale(1.08);
+    }
+  }
+
+  @keyframes pulseSlow {
+    0%,
+    100% {
+      opacity: .25;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    50% {
+      opacity: .5;
+      transform: translate(-50%, -50%) scale(1.15);
+    }
+  }
+
+  @keyframes pingSlow {
+    0% {
+      transform: scale(1);
+      opacity: .9;
+    }
+
+    70%,
+    100% {
+      transform: scale(2.5);
+      opacity: 0;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .animate-gradient {
+    animation: gradientMove 12s ease infinite;
+  }
+
+  .animate-float {
+    animation: float 9s ease-in-out infinite;
+  }
+
+  .animate-float-slow {
+    animation: floatSlow 12s ease-in-out infinite;
+  }
+
+  .animate-pulse-slow {
+    animation: pulseSlow 8s ease-in-out infinite;
+  }
+
+  .animate-ping-slow {
+    animation: pingSlow 3s ease-out infinite;
+  }
+
+  .loading-spin {
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes introBall {
+    0% { transform: translateY(-42px) rotate(0deg) scale(.7); opacity: 0; }
+    45% { transform: translateY(0) rotate(220deg) scale(1.12); opacity: 1; }
+    70% { transform: translateY(-9px) rotate(330deg) scale(1); }
+    100% { transform: translateY(0) rotate(360deg) scale(1); opacity: 1; }
+  }
+
+  @keyframes introText {
+    from { opacity: 0; transform: translateY(14px); letter-spacing: .35em; }
+    to { opacity: 1; transform: translateY(0); letter-spacing: .12em; }
+  }
+
+  @keyframes introRings {
+    0% { transform: scale(.65); opacity: 0; }
+    45% { opacity: .55; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  #homeIntro { transition: opacity .55s ease, visibility .55s ease; }
+  #homeIntro.is-leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+  .intro-ball { animation: introBall 1s cubic-bezier(.2,.8,.2,1) both; }
+  .intro-text { animation: introText .65s .45s ease-out both; }
+  .intro-ring { animation: introRings 1.8s .1s ease-out infinite; }
+
+  .venue-card {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .venue-card:hover {
+    transform: translateY(-2px);
+  }
+
+  .venue-card.selected {
+    border-color: #0b6b5e;
+
+    box-shadow:
+      0 0 0 2px rgba(11, 107, 94, 0.12),
+      0 12px 30px rgba(15, 23, 42, 0.08);
+  }
+
+  .venue-image {
+    transition: transform 0.35s ease;
+  }
+
+  .venue-card:hover .venue-image {
+    transform: scale(1.04);
+  }
+
+  .favorite-btn {
+    transition:
+      background 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .favorite-btn:hover {
+    transform: scale(1.05);
+  }
+
+  .hero-search {
+    transition:
+      box-shadow 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
+  }
+
+  .hero-search:hover,
+  .hero-search:focus-visible {
+    border-color: #0b6b5e;
+
+    box-shadow:
+      0 0 0 4px rgba(11, 107, 94, 0.12),
+      0 20px 40px rgba(15, 23, 42, 0.12);
+
+    transform: translateY(-1px);
+    outline: none;
+  }
+
+  @keyframes sportReveal {
+    from { opacity: 0; transform: translateY(18px) scale(.94); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .sport-scene { animation: sportReveal .55s cubic-bezier(.2,.8,.2,1) both; }
+  .sport-scene:nth-child(2) { animation-delay: .08s; }
+  .sport-scene:nth-child(3) { animation-delay: .16s; }
+  .sport-scene:nth-child(4) { animation-delay: .24s; }
+  .sport-person { transition: transform .45s ease; transform-origin: center bottom; }
+  .sport-scene:hover .sport-person { transform: translateY(-7px) rotate(-4deg); }
+
+  @keyframes sportAction {
+    0%, 100% { transform: translateY(2px) rotate(-5deg); }
+    50% { transform: translateY(-10px) rotate(7deg); }
+  }
+
+  #sportsShowcase.is-playing .sport-person { animation: sportAction .8s ease-in-out infinite; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-gradient,
+    .animate-float,
+    .animate-float-slow,
+    .animate-pulse-slow,
+    .animate-ping-slow {
+      animation: none;
+    }
+
+    .venue-card,
+    .venue-image,
+    .favorite-btn,
+    .hero-search {
+      transition: none;
+    }
+
+    .sport-scene, .sport-person { animation: none; transition: none; }
+    .intro-ball, .intro-text, .intro-ring { animation: none; }
+    #homeIntro { transition-duration: .2s; }
+  }
+
+
+  #sporthub-hero {
+    position: relative;
+    isolation: isolate;
+    min-height: clamp(520px, 48vw, 700px);
+    overflow: hidden;
+    background: #020617;
+    color: #fff;
+  }
+
+  #sporthub-hero-video {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  #sporthub-hero .sporthub-hero-overlay {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgb(2 6 23 / 96%) 0%, rgb(2 6 23 / 82%) 38%, rgb(2 6 23 / 38%) 72%, rgb(2 6 23 / 18%) 100%), linear-gradient(0deg, rgb(2 6 23 / 72%) 0%, transparent 55%, rgb(2 6 23 / 25%) 100%);
+  }
+
+  .sporthub-hero-inner { min-height: inherit; }
+
+  .sporthub-hero-content {
+    animation: sporthub-content-enter 900ms ease-out both;
+  }
+
+  .sporthub-sport-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px;
+    border: 1px solid rgb(255 255 255 / 20%);
+    border-radius: 999px;
+    background: rgb(15 23 42 / 52%);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    backdrop-filter: blur(10px);
+    transition: background 200ms ease, border-color 200ms ease, transform 200ms ease;
+  }
+
+  .sporthub-sport-chip i { color: #4ade80; font-size: 14px; }
+
+  .sporthub-sport-chip:hover {
+    transform: translateY(-3px);
+    border-color: #4ade80;
+    background: rgb(34 197 94 / 20%);
+  }
+
+  .sporthub-video-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgb(255 255 255 / 35%);
+    border-radius: 999px;
+    background: rgb(0 0 0 / 45%);
+    color: white;
+    backdrop-filter: blur(10px);
+    transition: background 200ms ease;
+  }
+
+  .sporthub-video-toggle:hover { background: rgb(0 0 0 / 75%); }
+
+  @keyframes sporthub-content-enter {
+    from { opacity: 0; transform: translateY(22px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 767px) {
+    #sporthub-hero, .sporthub-hero-inner { min-height: 700px; }
+    #sporthub-hero-video { object-position: 63% center; }
+    .sporthub-sport-chip { padding: 9px 11px; font-size: 11px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sporthub-hero-content { animation: none; }
+    .sporthub-sport-chip { transition: none; }
+  }
+
+body(class="text-slate-800")
+
+  div#homeIntro(
+    class="fixed inset-0 z-[3000] flex items-center justify-center overflow-hidden bg-gradient-to-br from-teal-950 via-teal-800 to-emerald-950"
+    role="status"
+    aria-label="SportHub đang khởi động"
+  )
+    div(class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_center,rgba(52,211,153,.5),transparent_55%)]")
+    div(class="relative flex flex-col items-center")
+      div(class="absolute inset-0 m-auto h-28 w-28 rounded-full border border-emerald-200/50 intro-ring" aria-hidden="true")
+      div(class="intro-ball relative flex h-24 w-24 items-center justify-center rounded-[2rem] bg-gradient-to-tr from-emerald-500 to-teal-300 text-white shadow-[0_0_70px_rgba(52,211,153,.45)]")
+        i(class="fa-solid fa-futbol text-5xl" aria-hidden="true")
+      div(class="intro-text mt-7 text-center")
+        p(class="text-3xl sm:text-4xl font-black tracking-[.12em] text-white") SportHub
+        p(class="mt-2 text-xs font-semibold uppercase tracking-[.3em] text-emerald-100/75") Arena Booking
+      button#skipHomeIntro(type="button" class="mt-9 rounded-full border border-white/25 px-5 py-2 text-sm font-semibold text-white/80 hover:bg-white/10 transition") Vào trang ngay
+
+  script.
+    (() => {
+      const intro = document.getElementById('homeIntro');
+      const skip = document.getElementById('skipHomeIntro');
+      if (!intro) return;
+      let dismissed = false;
+      const dismiss = () => {
+        if (dismissed) return;
+        dismissed = true;
+        intro.classList.add('is-leaving');
+        window.setTimeout(() => intro.remove(), 600);
+      };
+      const timer = window.setTimeout(dismiss, 2400);
+      if (skip) skip.addEventListener('click', () => {
+        window.clearTimeout(timer);
+        dismiss();
+      });
+    })();
+
+include header
+
+// ==========================================================
+// HERO VIDEO BANNER
+section#sporthub-hero.relative.isolate.overflow-hidden.bg-slate-950.text-white
+  video#sporthub-hero-video.absolute.inset-0.h-full.w-full.object-cover(autoplay muted loop playsinline preload="metadata" poster="/images/sporthub/hero-poster.png" aria-hidden="true")
+    source(src="/videos/sporthub-multisport.mp4" type="video/mp4")
+
+  .sporthub-hero-overlay
+
+  .sporthub-hero-inner(class="relative z-10 mx-auto flex max-w-7xl items-center px-5 py-16 md:px-10 lg:px-12")
+    .max-w-2xl.sporthub-hero-content
+      a.mb-8.inline-flex.items-center.gap-3(href="/booking" aria-label="SportHub - Đặt sân thể thao")
+        span.flex.h-11.w-11.items-center.justify-center.rounded-xl.bg-green-500.text-xl.font-black.text-white
+          i.fa-solid.fa-person-running(aria-hidden="true")
+        span.text-2xl.font-extrabold.tracking-tight
+          | Sport
+          span.text-green-400 Hub
+
+      p(class="mb-4 text-xs font-bold uppercase text-green-400 md:text-sm" style="letter-spacing: 0.25em")
+        | THỂ THAO KẾT NỐI CỘNG ĐỒNG
+
+      h1(class="text-4xl font-extrabold leading-tight tracking-tight md:text-6xl")
+        | Đam mê thể thao
+        span.mt-2.block.text-green-400
+          | Đặt sân dễ dàng
+
+      p(class="mt-5 max-w-xl text-base leading-7 text-slate-200 md:text-lg")
+        | Khám phá sân thể thao phù hợp, lựa chọn khung giờ và đặt sân nhanh chóng cùng SportHub.
+
+  button#sporthub-video-toggle.sporthub-video-toggle.absolute.bottom-5.right-5.z-20(type="button" aria-label="Tạm dừng video nền" aria-pressed="false")
+    i.fa-solid.fa-pause(aria-hidden="true")
+
+script.
+  (() => {
+    const video = document.getElementById('sporthub-hero-video');
+    const toggle = document.getElementById('sporthub-video-toggle');
+    if (!video || !toggle) return;
+    const icon = toggle.querySelector('i');
+    const updateButton = (paused) => {
+      if (icon) icon.className = paused ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+      toggle.setAttribute('aria-label', paused ? 'Phát video nền' : 'Tạm dừng video nền');
+      toggle.setAttribute('aria-pressed', String(paused));
+    };
+    updateButton(video.paused);
+    toggle.addEventListener('click', async () => {
+      if (video.paused) {
+        try { await video.play(); updateButton(false); }
+        catch (error) { updateButton(true); }
+      } else {
+        video.pause();
+        updateButton(true);
+      }
+    });
+    video.addEventListener('play', () => updateButton(false));
+    video.addEventListener('pause', () => updateButton(true));
+  })();
+
+// SEARCH
+// ==========================================================
+section(
+  class="relative -mt-8 z-20 px-4 sm:px-6 lg:px-8"
+)
+  div(class="max-w-4xl mx-auto")
+    a(
+      id="homeSearchBar"
+      href="/search"
+      aria-label="Tìm kiếm sân thể thao"
+      class="hero-search flex items-center gap-4 w-full h-16 sm:h-[72px] px-5 sm:px-6 rounded-2xl bg-white/60 backdrop-blur-sm border border-emerald-200/50 shadow-xl cursor-text"
+    )
+      i(
+        class="fa-solid fa-magnifying-glass text-lg text-emerald-500 shrink-0"
+      )
+
+      span(
+        class="flex-1 min-w-0 truncate text-sm sm:text-base font-medium text-slate-400"
+      )
+        | Tìm sân theo tên, môn thể thao, khu vực...
+
+// ==========================================================
+// VENUES
+// ==========================================================
+section(
+  id="venuesSection"
+  class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10"
+)
+
+  div(
+    class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6"
+  )
+    div
+      div(class="flex items-center gap-3")
+        h2(
+          class="text-2xl sm:text-3xl font-extrabold text-slate-900"
+        )
+          | Sân thể thao
+
+        span(
+          id="venueCount"
+          class="inline-flex items-center justify-center min-w-8 h-8 px-2 rounded-full bg-teal-50 text-teal2 text-sm font-bold"
+        )
+          | 0
+
+      p(class="mt-1 text-sm text-slate-500")
+        | Chọn một sân để xem thông tin chi tiết.
+
+    div(
+      class="flex items-center gap-2 text-sm text-slate-500"
+    )
+      i(class="fa-solid fa-circle-info text-teal2")
+      span Nhấn vào sân để mở chi tiết
+
+  div(
+    id="venueLoading"
+    class="flex items-center justify-center py-20"
+  )
+    div(class="text-center")
+      div(
+        class="w-10 h-10 border-4 border-slate-200 border-t-teal2 rounded-full loading-spin mx-auto"
+      )
+
+      p(class="mt-4 text-sm text-slate-500")
+        | Đang tải danh sách sân...
+
+  div(
+    id="venueEmpty"
+    class="hidden py-20 text-center"
+  )
+    div(
+      class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto"
+    )
+      i(class="fa-solid fa-futbol text-2xl text-slate-400")
+
+    h3(
+      class="mt-5 text-lg font-bold text-slate-800"
+    )
+      | Không tìm thấy sân
+
+    p(
+      class="mt-2 text-sm text-slate-500"
+    )
+      | Hiện tại chưa có sân phù hợp với bộ lọc của bạn.
+
+  div(
+    id="venuesContainer"
+    class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"
+  )
+  
+include partials/venue-detail.pug
+
+// ==========================================================
+// WHY SPORTHUB
+// ==========================================================
+section(
+  class="bg-white/60 backdrop-blur-sm border-y border-teal-100/70"
+)
+  div(
+    class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16"
+  )
+    div(class="max-w-2xl")
+      p(
+        class="text-sm font-semibold text-teal2 uppercase tracking-wider"
+      )
+        | Vì sao chọn SportHub?
+
+      h2(
+        class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900"
+      )
+        | Đặt sân đơn giản hơn mỗi ngày
+
+      p(
+        class="mt-4 text-slate-500 leading-7"
+      )
+        | SportHub giúp bạn tìm kiếm, lựa chọn và đặt sân thể thao
+        | một cách nhanh chóng, trực quan và thuận tiện.
+
+    div(
+      class="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6"
+    )
+      div(
+        class="rounded-2xl border border-slate-200 p-6"
+      )
+        div(
+          class="w-12 h-12 rounded-xl bg-teal-50 text-teal2 flex items-center justify-center text-xl"
+        )
+          i(class="fa-solid fa-magnifying-glass")
+
+        h3(
+          class="mt-5 text-lg font-bold text-slate-900"
+        )
+          | Tìm kiếm dễ dàng
+
+        p(
+          class="mt-2 text-sm leading-6 text-slate-500"
+        )
+          | Tìm sân theo tên, môn thể thao và khu vực phù hợp với nhu cầu của bạn.
+
+      div(
+        class="rounded-2xl border border-slate-200 p-6"
+      )
+        div(
+          class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl"
+        )
+          i(class="fa-solid fa-calendar-check")
+
+        h3(
+          class="mt-5 text-lg font-bold text-slate-900"
+        )
+          | Đặt sân nhanh chóng
+
+        p(
+          class="mt-2 text-sm leading-6 text-slate-500"
+        )
+          | Lựa chọn thời gian phù hợp và thực hiện đặt sân trực tuyến.
+
+      div(
+        class="rounded-2xl border border-slate-200 p-6"
+      )
+        div(
+          class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl"
+        )
+          i(class="fa-solid fa-shield-halved")
+
+        h3(
+          class="mt-5 text-lg font-bold text-slate-900"
+        )
+          | Thông tin minh bạch
+
+        p(
+          class="mt-2 text-sm leading-6 text-slate-500"
+        )
+          | Theo dõi thông tin sân, giá thuê và trạng thái sân rõ ràng.
+
+include footer
+
+// ==========================================================
+// JAVASCRIPT
+// ==========================================================
+script.
+  document.addEventListener('DOMContentLoaded', () => {
+
+    const venuesContainer =
+      document.getElementById('venuesContainer');
+
+    const venueCount =
+      document.getElementById('venueCount');
+
+    const venueLoading =
+      document.getElementById('venueLoading');
+
+    const venueEmpty =
+      document.getElementById('venueEmpty');
+
+    const venueDrawer =
+      document.getElementById('venueDrawer');
+
+    const venueDrawerOverlay =
+      document.getElementById('venueDrawerOverlay');
+
+    const venueDrawerContent =
+      document.getElementById('venueDrawerContent');
+
+    const venueDrawerTitle =
+      document.getElementById('venueDrawerTitle');
+
+    const closeVenueDrawer =
+      document.getElementById('closeVenueDrawer');
+
+    const venueDrawerFooter =
+      document.getElementById('venueDrawerFooter');
+
+    const venueBookingButton =
+      document.getElementById('venueBookingButton');
+
+    let venues = [];
+    let selectedVenueId = null;
+    let previousBodyOverflow = '';
+    let currentVenueImages = [];
+    let currentImageIndex = 0;
+
+    // ======================================================
+    // HTML ESCAPE
+    // ======================================================
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ======================================================
+    // PRICE
+    // ======================================================
+    function formatPrice(value) {
+      const number = Number(value);
+
+      if (
+        !Number.isFinite(number) ||
+        number <= 0
+      ) {
+        return 'Liên hệ';
+      }
+
+      return new Intl.NumberFormat('vi-VN')
+        .format(number) + 'đ';
+    }
+
+    // ======================================================
+    // VENUE ID
+    // ======================================================
+    function getVenueId(venue) {
+      return String(
+        venue?._id ||
+        venue?.id ||
+        ''
+      );
+    }
+
+    // ======================================================
+    // IMAGE
+    // ======================================================
+    function getImage(venue) {
+      return (
+        venue?.image ||
+        venue?.images?.[0] ||
+        venue?.subImages?.[0] ||
+        '/uploads/default-yard.jpg'
+      );
+    }
+
+    // ======================================================
+    // NAME
+    // ======================================================
+    function getName(venue) {
+      return (
+        venue?.name ||
+        venue?.title ||
+        'Sân thể thao'
+      );
+    }
+
+    // ======================================================
+    // LOCATION
+    // ======================================================
+    function getLocation(venue) {
+
+      const area =
+        venue?.area &&
+        typeof venue.area === 'object'
+          ? venue.area
+          : null;
+
+      return (
+        area?.city ||
+        venue?.location ||
+        venue?.city ||
+        venue?.address ||
+        'Chưa cập nhật khu vực'
+      );
+    }
+
+    // ======================================================
+    // TYPE
+    // ======================================================
+    function getType(venue) {
+
+      const category =
+        venue?.category &&
+        typeof venue.category === 'object'
+          ? venue.category
+          : null;
+
+      return (
+        category?.name ||
+        venue?.sportCategory ||
+        venue?.type ||
+        (
+          typeof venue?.category === 'string'
+            ? venue.category
+            : ''
+        ) ||
+        'Thể thao'
+      );
+    }
+
+    // ======================================================
+    // MORNING PRICE
+    // ======================================================
+    function getMorningPrice(venue) {
+      return (
+        venue?.priceMorning ??
+        venue?.morningPrice ??
+        0
+      );
+    }
+
+    // ======================================================
+    // EVENING PRICE
+    // ======================================================
+    function getEveningPrice(venue) {
+      return (
+        venue?.priceEvening ??
+        venue?.eveningPrice ??
+        0
+      );
+    }
+
+    // ======================================================
+    // RATING
+    // ======================================================
+    function getRating(venue) {
+
+      const rating =
+        Number(
+          venue?.rating ??
+          venue?.averageRating ??
+          0
+        );
+
+      return Number.isFinite(rating)
+        ? rating
+        : 0;
+    }
+
+    // ======================================================
+    // REVIEW COUNT
+    // ======================================================
+    function getReviewCount(venue) {
+
+      const count =
+        Number(
+          venue?.reviewCount ??
+          venue?.reviewsCount ??
+          0
+        );
+
+      return Number.isFinite(count)
+        ? count
+        : 0;
+    }
+
+    // ======================================================
+    // FAVORITES
+    // ======================================================
+    function getFavorites() {
+
+      try {
+
+        const value =
+          localStorage.getItem(
+            'favoriteYards'
+          );
+
+        if (!value) {
+          return [];
+        }
+
+        const parsed =
+          JSON.parse(value);
+
+        return Array.isArray(parsed)
+          ? parsed.map(String)
+          : [];
+
+      } catch (error) {
+
+        console.warn(
+          'Không đọc được favoriteYards:',
+          error
+        );
+
+        return [];
+      }
+    }
+
+    function saveFavorites(favorites) {
+
+      localStorage.setItem(
+        'favoriteYards',
+        JSON.stringify(favorites)
+      );
+
+      fetch('/api/customer/favorites', {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ favoriteYards: favorites })
+      }).catch(() => {});
+    }
+
+    async function syncFavoritesFromServer() {
+      try {
+        const response = await fetch('/api/customer/favorites', {
+          credentials: 'include',
+          headers: { Accept: 'application/json' }
+        });
+        if (!response.ok) return;
+        const result = await response.json();
+        const serverIds = Array.isArray(result.favoriteYards) ? result.favoriteYards.map(String) : [];
+        const merged = [...new Set([...serverIds, ...getFavorites()])];
+        saveFavorites(merged);
+      } catch (error) {
+        // Guests keep using their local list until they sign in.
+      }
+    }
+
+    function isFavorite(id) {
+
+      return getFavorites()
+        .includes(String(id));
+    }
+
+    function toggleFavorite(id, button) {
+
+      const venueId =
+        String(id);
+
+      let favorites =
+        getFavorites();
+
+      if (
+        favorites.includes(
+          venueId
+        )
+      ) {
+
+        favorites =
+          favorites.filter(
+            item =>
+              item !== venueId
+          );
+
+        button.innerHTML =
+          '<i class="fa-regular fa-heart"></i>';
+
+        button.classList.remove(
+          'text-red-500',
+          'bg-red-50'
+        );
+
+        button.classList.add(
+          'text-slate-600',
+          'bg-white/95'
+        );
+
+      } else {
+
+        favorites.push(
+          venueId
+        );
+
+        button.innerHTML =
+          '<i class="fa-solid fa-heart"></i>';
+
+        button.classList.remove(
+          'text-slate-600',
+          'bg-white/95'
+        );
+
+        button.classList.add(
+          'text-red-500',
+          'bg-red-50'
+        );
+      }
+
+      saveFavorites(
+        favorites
+      );
+    }
+
+    // ======================================================
+    // RENDER VENUE CARDS
+    // ======================================================
+    function renderVenues() {
+
+      venuesContainer.innerHTML = '';
+
+      venueCount.textContent =
+        venues.length;
+
+      if (!venues.length) {
+
+        venueEmpty.classList.remove(
+          'hidden'
+        );
+
+        return;
+      }
+
+      venueEmpty.classList.add(
+        'hidden'
+      );
+
+      venues.forEach(
+        (venue) => {
+
+          const id =
+            getVenueId(venue);
+
+          if (!id) {
+            return;
+          }
+
+          const name =
+            getName(venue);
+
+          const image =
+            getImage(venue);
+
+          const location =
+            getLocation(venue);
+
+          const type =
+            getType(venue);
+
+          const typeYardName =
+            venue?.typeYardName ||
+            venue?.typeYards?.[0]?.name ||
+            '';
+
+          const typeYardNames =
+            Array.isArray(
+              venue?.typeYards
+            )
+              ? venue.typeYards
+                  .map(
+                    item =>
+                      item?.name
+                  )
+                  .filter(Boolean)
+              : typeYardName
+                ? [typeYardName]
+                : [];
+
+          const morningPrice =
+            getMorningPrice(
+              venue
+            );
+
+          const eveningPrice =
+            getEveningPrice(
+              venue
+            );
+
+          const rating =
+            getRating(venue);
+
+          const reviews =
+            getReviewCount(
+              venue
+            );
+
+          const latestReviews = Array.isArray(venue?.latestReviews)
+            ? venue.latestReviews.slice(0, 2)
+            : [];
+
+          const favorite =
+            isFavorite(id);
+
+          const card =
+            document.createElement(
+              'article'
+            );
+
+          card.className =
+            'venue-card bg-white border border-slate-200 rounded-2xl overflow-hidden cursor-pointer';
+
+          card.dataset.id =
+            id;
+
+          card.innerHTML = `
+            <div class="relative h-52 overflow-hidden bg-slate-100">
+
+              <img
+                src="${escapeHtml(image)}"
+                alt="${escapeHtml(name)}"
+                class="venue-image w-full h-full object-cover"
+                loading="lazy"
+                onerror="this.src='/uploads/default-yard.jpg'"
+              >
+
+              <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
+
+              <div class="absolute top-3 left-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 backdrop-blur text-slate-800 text-xs font-bold shadow-sm">
+                  <i class="fa-solid fa-futbol text-teal2"></i>
+                  ${escapeHtml(type)}
+                </span>
+              </div>
+
+              ${
+                typeYardNames.length
+                  ? `
+                    <div class="absolute left-3 bottom-[4.25rem] right-3">
+                      <span class="inline-flex max-w-full items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/45 backdrop-blur text-white text-[11px] font-bold border border-white/10">
+                        <i class="fa-solid fa-layer-group text-emerald-200"></i>
+
+                        <span class="truncate">
+                          ${escapeHtml(typeYardNames.join(' · '))}
+                        </span>
+                      </span>
+                    </div>
+                  `
+                  : ''
+              }
+
+              <button
+                type="button"
+                class="favorite-btn absolute top-3 right-3 w-10 h-10 rounded-full flex items-center justify-center shadow-sm ${
+                  favorite
+                    ? 'text-red-500 bg-red-50'
+                    : 'text-slate-600 bg-white/95'
+                }"
+                data-favorite="${escapeHtml(id)}"
+                aria-label="Yêu thích sân"
+              >
+                <i class="${
+                  favorite
+                    ? 'fa-solid fa-heart'
+                    : 'fa-regular fa-heart'
+                }"></i>
+              </button>
+
+              <div class="absolute bottom-3 left-3 right-3">
+
+                <div class="flex items-center justify-between gap-3">
+
+                  <div class="min-w-0">
+
+                    <h3 class="text-white font-extrabold text-lg truncate">
+                      ${escapeHtml(name)}
+                    </h3>
+
+                    <p class="text-white/85 text-xs mt-1 truncate">
+                      <i class="fa-solid fa-location-dot mr-1"></i>
+                      ${escapeHtml(location)}
+                    </p>
+
+                  </div>
+
+                  ${
+                    rating > 0
+                      ? `
+                        <div class="shrink-0 flex items-center gap-1 px-2 py-1 rounded-lg bg-black/30 backdrop-blur text-white text-xs font-bold">
+                          <i class="fa-solid fa-star text-yellow-300"></i>
+                          ${rating.toFixed(1)}
+                        </div>
+                      `
+                      : ''
+                  }
+
+                </div>
+
+              </div>
+
+            </div>
+
+            <div class="p-4">
+
+              <div class="grid grid-cols-2 gap-3">
+
+                <div class="rounded-xl bg-slate-50 p-3">
+
+                  <p class="text-xs text-slate-500">
+                    Buổi sáng
+                  </p>
+
+                  <p class="mt-1 font-extrabold text-slate-900">
+                    ${formatPrice(morningPrice)}
+                  </p>
+
+                </div>
+
+                <div class="rounded-xl bg-slate-50 p-3">
+
+                  <p class="text-xs text-slate-500">
+                    Buổi tối
+                  </p>
+
+                  <p class="mt-1 font-extrabold text-slate-900">
+                    ${formatPrice(eveningPrice)}
+                  </p>
+
+                </div>
+
+              </div>
+
+              ${
+                latestReviews.length
+                  ? `
+                    <div class="mt-3 rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+                      <p class="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                        Khách hàng nhận xét
+                      </p>
+                      <div class="space-y-2">
+                        ${latestReviews.map(review => `
+                          <p class="overflow-hidden text-xs leading-5 text-slate-600" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">
+                            <i class="fa-solid fa-quote-left mr-1 text-teal-600/70"></i>${escapeHtml(review.comment)}
+                          </p>
+                        `).join('')}
+                      </div>
+                    </div>
+                  `
+                  : ''
+              }
+
+              <div class="mt-4 flex items-center justify-between gap-3">
+
+                <div class="text-xs text-slate-500">
+
+                  ${
+                    reviews > 0
+                      ? `
+                        <i class="fa-solid fa-star text-yellow-400 mr-1"></i>
+                        ${rating.toFixed(1)}
+                        (${reviews} đánh giá)
+                      `
+                      : `
+                        <i class="fa-regular fa-star mr-1"></i>
+                        Chưa có đánh giá
+                      `
+                  }
+
+                </div>
+
+                <button
+                  type="button"
+                  class="detail-button text-sm font-bold text-teal2 hover:text-teal-800 flex items-center gap-1"
+                >
+                  <span>Đặt sân</span>
+                  <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+
+              </div>
+
+            </div>
+          `;
+
+          card.addEventListener(
+            'click',
+            (event) => {
+
+              if (
+                event.target.closest(
+                  '[data-favorite]'
+                )
+              ) {
+                return;
+              }
+
+              selectVenue(id);
+            }
+          );
+
+          const detailButton =
+            card.querySelector(
+              '.detail-button'
+            );
+
+          if (detailButton) {
+
+            detailButton.addEventListener(
+              'click',
+              (event) => {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                selectVenue(id);
+              }
+            );
+          }
+
+          const favoriteButton =
+            card.querySelector(
+              '[data-favorite]'
+            );
+
+          if (favoriteButton) {
+
+            favoriteButton.addEventListener(
+              'click',
+              (event) => {
+
+                event.preventDefault();
+                event.stopPropagation();
+
+                toggleFavorite(
+                  id,
+                  favoriteButton
+                );
+              }
+            );
+          }
+
+          venuesContainer.appendChild(
+            card
+          );
+        }
+      );
+    }
+
+    // ======================================================
+    // SELECT VENUE
+    // ======================================================
+    function selectVenue(id) {
+
+      const venue =
+        venues.find(
+          item =>
+            getVenueId(item) ===
+            String(id)
+        );
+
+      if (!venue) {
+        return;
+      }
+
+      selectedVenueId =
+        String(id);
+
+      document
+        .querySelectorAll(
+          '.venue-card'
+        )
+        .forEach(
+          card => {
+
+            card.classList.toggle(
+              'selected',
+              card.dataset.id ===
+                selectedVenueId
+            );
+          }
+        );
+
+      openVenueDrawer(
+        venue
+      );
+    }
+
+    // ======================================================
+    // OPEN VENUE DRAWER
+    // ======================================================
+    function openVenueDrawer(venue) {
+
+      if (
+        typeof window.renderVenueDetail !==
+        'function'
+      ) {
+
+        console.error(
+          'Không tìm thấy renderVenueDetail(). Kiểm tra partials/venue-detail.pug.'
+        );
+
+        return;
+      }
+
+      window.renderVenueDetail(
+        venue
+      );
+
+      venueDrawerOverlay.classList.remove(
+        'hidden'
+      );
+
+      requestAnimationFrame(
+        () => {
+
+          venueDrawerOverlay.classList.add(
+            'show'
+          );
+
+          venueDrawer.classList.add(
+            'open'
+          );
+        }
+      );
+
+      venueDrawer.setAttribute(
+        'aria-hidden',
+        'false'
+      );
+
+      previousBodyOverflow =
+        document.body.style.overflow;
+
+      document.body.style.overflow =
+        'hidden';
+
+      setTimeout(
+        () => {
+
+          if (closeVenueDrawer) {
+            closeVenueDrawer.focus();
+          }
+
+        },
+        350
+      );
+    }
+
+    // ======================================================
+    // CLOSE
+    // ======================================================
+    function closeDrawer() {
+
+      if (!venueDrawer) {
+        return;
+      }
+
+      venueDrawer.classList.remove(
+        'open'
+      );
+
+      venueDrawerOverlay.classList.remove(
+        'show'
+      );
+
+      venueDrawer.setAttribute(
+        'aria-hidden',
+        'true'
+      );
+
+      document.body.style.overflow =
+        previousBodyOverflow;
+
+      setTimeout(
+        () => {
+
+          venueDrawerOverlay.classList.add(
+            'hidden'
+          );
+
+        },
+        300
+      );
+    }
+
+    if (closeVenueDrawer) {
+
+      closeVenueDrawer.addEventListener(
+        'click',
+        closeDrawer
+      );
+    }
+
+    if (venueDrawerContent) {
+      venueDrawerContent.addEventListener(
+        'click',
+        (event) => {
+          if (event.target.closest('[data-close-venue-drawer]')) {
+            closeDrawer();
+          }
+        }
+      );
+    }
+
+    if (venueDrawerOverlay) {
+
+      venueDrawerOverlay.addEventListener(
+        'click',
+        (event) => {
+
+          if (
+            event.target ===
+            venueDrawerOverlay
+          ) {
+            closeDrawer();
+          }
+
+        }
+      );
+    }
+
+    // ======================================================
+    // KEYBOARD
+    // ======================================================
+    document.addEventListener(
+      'keydown',
+      (event) => {
+
+        if (!venueDrawer) {
+          return;
+        }
+
+        const isOpen =
+          venueDrawer.getAttribute(
+            'aria-hidden'
+          ) === 'false';
+
+        if (!isOpen) {
+          return;
+        }
+
+        if (
+          event.key ===
+          'Escape'
+        ) {
+
+          closeDrawer();
+          return;
+        }
+
+        if (
+          event.key ===
+          'ArrowLeft'
+        ) {
+
+          if (
+            typeof window.previousGalleryImage ===
+            'function'
+          ) {
+
+            window.previousGalleryImage();
+          }
+        }
+
+        if (
+          event.key ===
+          'ArrowRight'
+        ) {
+
+          if (
+            typeof window.nextGalleryImage ===
+            'function'
+          ) {
+
+            window.nextGalleryImage();
+          }
+        }
+
+      }
+    );
+
+    // ======================================================
+    // LOAD VENUES
+    // ======================================================
+    async function loadVenues() {
+
+      venueLoading.classList.remove(
+        'hidden'
+      );
+
+      venueEmpty.classList.add(
+        'hidden'
+      );
+
+      venuesContainer.innerHTML =
+        '';
+
+      try {
+
+        const params =
+          new URLSearchParams(
+            window.location.search
+          );
+
+        const queryString =
+          params.toString();
+
+        const apiUrl =
+          queryString
+            ? `/api/yards?${queryString}`
+            : '/api/yards';
+
+        const response =
+          await fetch(
+            apiUrl,
+            {
+              method: 'GET',
+              credentials: 'include',
+              headers: {
+                Accept:
+                  'application/json'
+              }
+            }
+          );
+
+        if (!response.ok) {
+
+          throw new Error(
+            `HTTP ${response.status}`
+          );
+        }
+
+        const result =
+          await response.json();
+
+        if (
+          result?.success === false
+        ) {
+
+          throw new Error(
+            result?.message ||
+            result?.error ||
+            'Không thể tải danh sách sân'
+          );
+        }
+
+        if (
+          Array.isArray(result)
+        ) {
+
+          venues = result;
+
+        } else if (
+          Array.isArray(
+            result?.data
+          )
+        ) {
+
+          venues =
+            result.data;
+
+        } else if (
+          Array.isArray(
+            result?.yards
+          )
+        ) {
+
+          venues =
+            result.yards;
+
+        } else if (
+          Array.isArray(
+            result?.data?.yards
+          )
+        ) {
+
+          venues =
+            result.data.yards;
+
+        } else {
+
+          venues = [];
+        }
+
+        renderVenues();
+
+      } catch (error) {
+
+        console.error(
+          'LOAD VENUES ERROR:',
+          error
+        );
+
+        venues = [];
+
+        venueCount.textContent =
+          '0';
+
+        venuesContainer.innerHTML = `
+          <div class="md:col-span-2 xl:col-span-3 py-16">
+
+            <div class="max-w-md mx-auto text-center">
+
+              <div class="w-16 h-16 rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mx-auto">
+
+                <i class="fa-solid fa-triangle-exclamation text-2xl"></i>
+
+              </div>
+
+              <h3 class="mt-5 text-lg font-extrabold text-slate-900">
+                Không thể tải danh sách sân
+              </h3>
+
+              <p class="mt-2 text-sm text-slate-500">
+                Vui lòng kiểm tra kết nối hoặc thử lại.
+              </p>
+
+              <button
+                id="retryLoadVenues"
+                type="button"
+                class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal2 hover:bg-teal-800 text-white text-sm font-bold transition"
+              >
+                <i class="fa-solid fa-rotate-right"></i>
+                Thử lại
+              </button>
+
+            </div>
+
+          </div>
+        `;
+
+        const retryButton =
+          document.getElementById(
+            'retryLoadVenues'
+          );
+
+        if (retryButton) {
+
+          retryButton.addEventListener(
+            'click',
+            loadVenues
+          );
+        }
+
+      } finally {
+
+        venueLoading.classList.add(
+          'hidden'
+        );
+      }
+    }
+
+    // ======================================================
+    // START
+    // ======================================================
+    syncFavoritesFromServer().then(loadVenues);
+  });

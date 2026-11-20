@@ -1,0 +1,567 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content="Quản lý đánh giá sân thể thao - SportHub")
+
+    title= title || 'Quản lý đánh giá - SportHub'
+
+    script(src="https://cdn.tailwindcss.com")
+    link(
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    )
+    link(
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    )
+
+    style.
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+
+      .review-page {
+        scrollbar-width: thin;
+        scrollbar-color: #cbd5e1 transparent;
+      }
+
+      .yard-card {
+        transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+      }
+
+      .yard-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(15, 23, 42, .08);
+        border-color: #86efac;
+      }
+
+      .yard-card:focus-visible {
+        outline: 3px solid #86efac;
+        outline-offset: 3px;
+      }
+
+      .yard-image {
+        background: linear-gradient(135deg, #dcfce7, #d1fae5);
+      }
+
+      .review-stat {
+        border: 1px solid #e2e8f0;
+        background: #fff;
+      }
+
+      .rating-stars {
+        color: #f59e0b;
+        letter-spacing: 1px;
+      }
+
+      .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 9999px;
+        padding: 5px 10px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .status-visible {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      .status-hidden {
+        background: #f1f5f9;
+        color: #475569;
+      }
+
+      .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      @media (max-width: 640px) {
+        .review-page {
+          padding: 16px !important;
+        }
+      }
+
+  body(class="bg-slate-50 text-slate-800")
+    div(class="flex h-screen overflow-hidden")
+      include owner-sidebar.pug
+
+      div(class="flex flex-1 flex-col min-w-0 overflow-hidden")
+        include owner-header.pug
+
+        main(class="review-page flex-1 overflow-y-auto p-5 md:p-8")
+          div(class="max-w-7xl mx-auto space-y-7")
+
+            //- ==========================================
+            //- DANH SÁCH SÂN
+            //- ==========================================
+            section(
+              id="yardSection"
+              class="space-y-6"
+            )
+              div(class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between")
+                div
+                  h1(class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900")
+                    | Đánh giá của khách hàng
+
+                  p(class="text-sm text-slate-500 mt-2")
+                    | Chọn sân bạn quản lý để xem và kiểm duyệt đánh giá của khách hàng.
+
+                button(
+                  id="refreshYardsBtn"
+                  type="button"
+                  class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
+                )
+                  i(class="fa-solid fa-rotate")
+                  span Làm mới
+
+              //- Thống kê
+              div(class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4")
+                div(class="review-stat rounded-2xl p-5")
+                  div(class="flex items-center justify-between")
+                    div
+                      p(class="text-sm font-medium text-slate-500") Tổng số sân
+                      p(
+                        id="statTotalYards"
+                        class="text-3xl font-extrabold text-slate-900 mt-2"
+                      ) 0
+                    div(class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center")
+                      i(class="fa-solid fa-futbol text-xl")
+
+                div(class="review-stat rounded-2xl p-5")
+                  div(class="flex items-center justify-between")
+                    div
+                      p(class="text-sm font-medium text-slate-500") Tổng đánh giá
+                      p(
+                        id="statTotalReviews"
+                        class="text-3xl font-extrabold text-slate-900 mt-2"
+                      ) 0
+                    div(class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center")
+                      i(class="fa-solid fa-comments text-xl")
+
+                div(class="review-stat rounded-2xl p-5")
+                  div(class="flex items-center justify-between")
+                    div
+                      p(class="text-sm font-medium text-slate-500") Điểm trung bình
+                      p(
+                        id="statAverageRating"
+                        class="text-3xl font-extrabold text-slate-900 mt-2"
+                      ) 0.0
+                    div(class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center")
+                      i(class="fa-solid fa-star text-xl")
+
+                div(class="review-stat rounded-2xl p-5")
+                  div(class="flex items-center justify-between")
+                    div
+                      p(class="text-sm font-medium text-slate-500") Đang ẩn
+                      p(
+                        id="statHiddenReviews"
+                        class="text-3xl font-extrabold text-slate-900 mt-2"
+                      ) 0
+                    div(class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center")
+                      i(class="fa-solid fa-eye-slash text-xl")
+
+              //- Tìm kiếm
+              div(class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between")
+                div
+                  h2(class="text-lg font-extrabold text-slate-900") Sân của bạn
+                  p(class="text-sm text-slate-500 mt-1")
+                    span(id="yardCountLabel") 0 sân
+                    |  được tìm thấy
+
+                div(class="relative w-full sm:w-80")
+                  i(class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400")
+                  input(
+                    id="yardSearchInput"
+                    type="search"
+                    placeholder="Tìm theo tên hoặc mã sân..."
+                    class="w-full rounded-xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+                    autocomplete="off"
+                  )
+
+              //- Card sân được render bằng JavaScript
+              div(
+                id="yardGrid"
+                class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"
+              )
+
+              //- Trạng thái rỗng
+              div(
+                id="yardEmpty"
+                class="hidden rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center"
+              )
+                div(class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400")
+                  i(class="fa-solid fa-futbol text-2xl")
+
+                h3(
+                  id="yardEmptyTitle"
+                  class="mt-4 text-lg font-bold text-slate-800"
+                ) Chưa có sân nào
+
+                p(
+                  id="yardEmptyMessage"
+                  class="mt-2 text-sm text-slate-500"
+                )
+                  | Hiện chưa có sân nào được liên kết với tài khoản chủ sân của bạn.
+
+            //- ==========================================
+            //- CHI TIẾT ĐÁNH GIÁ
+            //- Partial không được tạo section trùng ID
+            //- ==========================================
+            section(
+              id="reviewDetailSection"
+              class="hidden"
+            )
+              div(class="mb-6")
+                button(
+                  id="backToYardsBtn"
+                  type="button"
+                  class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-emerald-600 transition"
+                )
+                  i(class="fa-solid fa-arrow-left")
+                  span Quay lại danh sách sân
+
+              include owner-review-detail.pug
+        include owner-footer.pug
+
+    //- ==========================================
+    //- DỮ LIỆU VÀ JAVASCRIPT
+    //- ==========================================
+    script.
+      (() => {
+        'use strict';
+
+        window.OWNER_REVIEWS = !{JSON.stringify(reviews || []).replace(/</g, '\\u003c')};
+        window.OWNER_YARDS = !{JSON.stringify(yards || []).replace(/</g, '\\u003c')};
+        window.OWNER_STATISTICS = !{JSON.stringify(statistics || {}).replace(/</g, '\\u003c')};
+
+        const OWNER_REVIEWS = Array.isArray(window.OWNER_REVIEWS)
+          ? window.OWNER_REVIEWS
+          : [];
+
+        const OWNER_YARDS = Array.isArray(window.OWNER_YARDS)
+          ? window.OWNER_YARDS
+          : [];
+
+        const $ = (id) => document.getElementById(id);
+
+        const yardSection = $('yardSection');
+        const yardGrid = $('yardGrid');
+        const yardEmpty = $('yardEmpty');
+        const yardSearchInput = $('yardSearchInput');
+        const detailSection = $('reviewDetailSection');
+        const backToYardsBtn = $('backToYardsBtn');
+        const refreshYardsBtn = $('refreshYardsBtn');
+
+        let selectedYardId = null;
+
+        function escapeHTML(value) {
+          return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+          })[char]);
+        }
+
+        function getYardId(yard) {
+          return String(yard?._id ?? yard?.id ?? yard?.yardId ?? '').trim();
+        }
+
+        function getYardName(yard) {
+          return String(yard?.name ?? yard?.yardName ?? 'Sân chưa đặt tên').trim();
+        }
+
+        function getReviewYardId(review) {
+          const value = review?.yardId ?? review?.yard;
+
+          if (value && typeof value === 'object') {
+            return String(value._id ?? value.id ?? value.yardId ?? '').trim();
+          }
+
+          return String(value ?? '').trim();
+        }
+
+        function isHiddenReview(review) {
+          const status = String(review?.status ?? 'visible').toLowerCase();
+          return ['hidden', 'ẩn', 'disabled'].includes(status);
+        }
+
+        function getRating(review) {
+          const rating = Number(review?.rating ?? review?.stars ?? 0);
+          return Number.isFinite(rating)
+            ? Math.min(5, Math.max(0, rating))
+            : 0;
+        }
+
+        function getYardReviews(yardId) {
+          return OWNER_REVIEWS.filter(
+            (review) => getReviewYardId(review) === String(yardId)
+          );
+        }
+
+        function formatRating(value) {
+          return Number(value || 0).toFixed(1);
+        }
+
+        function renderStars(rating) {
+          return Array.from({ length: 5 }, (_, index) => {
+            return index < Math.round(rating)
+              ? '<i class="fa-solid fa-star"></i>'
+              : '<i class="fa-regular fa-star"></i>';
+          }).join('');
+        }
+
+        function getYardImage(yard) {
+          const images = Array.isArray(yard?.images) ? yard.images : [];
+          const value = yard?.imageUrl ?? yard?.image ?? yard?.thumbnail ?? yard?.coverImage ?? images[0] ?? '';
+
+          if (value && typeof value === 'object') {
+            return String(value.url ?? value.path ?? value.src ?? '');
+          }
+
+          return String(value || '');
+        }
+
+        function getYardAddress(yard) {
+          if (typeof yard?.address === 'string') return yard.address;
+          if (typeof yard?.location === 'string') return yard.location;
+
+          const parts = [
+            yard?.address?.street,
+            yard?.address?.ward,
+            yard?.address?.district,
+            yard?.address?.city
+          ].filter(Boolean);
+
+          if (parts.length) return parts.join(', ');
+          if (typeof yard?.areaName === 'string') return yard.areaName;
+          if (typeof yard?.area === 'string') return yard.area;
+
+          if (yard?.area && typeof yard.area === 'object') {
+            return [
+              yard.area.name,
+              yard.area.city,
+              yard.areaName
+            ].filter(Boolean).join(', ') || 'Chưa cập nhật địa chỉ';
+          }
+
+          return 'Chưa cập nhật địa chỉ';
+        }
+
+        function renderYardCard(yard) {
+          const yardId = getYardId(yard);
+          const yardName = getYardName(yard);
+          const reviews = getYardReviews(yardId);
+          const visible = reviews.filter((review) => !isHiddenReview(review));
+          const hidden = reviews.filter(isHiddenReview);
+
+          const average = visible.length
+            ? visible.reduce((sum, review) => sum + getRating(review), 0) / visible.length
+            : 0;
+
+          const image = getYardImage(yard);
+
+          const imageHTML = image
+            ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(yardName)}" class="h-full w-full object-cover" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')">`
+            : '';
+
+          return `
+            <button
+              type="button"
+              class="yard-card group overflow-hidden rounded-2xl border border-slate-200 bg-white text-left"
+              data-yard-id="${escapeHTML(yardId)}"
+              aria-label="Xem đánh giá sân ${escapeHTML(yardName)}"
+            >
+              <div class="yard-image relative h-44 overflow-hidden">
+                ${imageHTML}
+                <div class="${image ? 'hidden' : ''} absolute inset-0 flex items-center justify-center text-emerald-700">
+                  <i class="fa-solid fa-futbol text-5xl"></i>
+                </div>
+                <div class="absolute left-3 top-3 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-extrabold text-slate-700 shadow-sm">
+                  ${escapeHTML(yardId || 'Chưa có mã')}
+                </div>
+                <div class="absolute right-3 top-3 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm">
+                  <i class="fa-solid fa-star mr-1"></i>${formatRating(average)}
+                </div>
+              </div>
+
+              <div class="p-5">
+                <h3 class="text-lg font-extrabold text-slate-900 transition group-hover:text-emerald-700 line-clamp-2">
+                  ${escapeHTML(yardName)}
+                </h3>
+
+                <p class="mt-2 flex items-start gap-2 text-sm text-slate-500">
+                  <i class="fa-solid fa-location-dot mt-1 text-emerald-600"></i>
+                  <span class="line-clamp-2">${escapeHTML(getYardAddress(yard))}</span>
+                </p>
+
+                <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <div>
+                    <div class="rating-stars text-sm">${renderStars(average)}</div>
+                    <p class="mt-1 text-xs text-slate-500">${visible.length} đánh giá hiển thị</p>
+                  </div>
+                  <div class="text-right">
+                    <p class="text-sm font-extrabold text-slate-900">${reviews.length}</p>
+                    <p class="text-xs text-slate-500">Tổng đánh giá</p>
+                  </div>
+                </div>
+
+                <div class="mt-4 flex flex-wrap gap-2">
+                  <span class="status-pill status-visible">
+                    <i class="fa-solid fa-eye"></i>${visible.length} hiển thị
+                  </span>
+                  <span class="status-pill status-hidden">
+                    <i class="fa-solid fa-eye-slash"></i>${hidden.length} đang ẩn
+                  </span>
+                </div>
+
+                <div class="mt-5 flex items-center justify-between rounded-xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700 transition group-hover:bg-emerald-100">
+                  <span>Xem đánh giá</span>
+                  <i class="fa-solid fa-arrow-right transition group-hover:translate-x-1"></i>
+                </div>
+              </div>
+            </button>
+          `;
+        }
+
+        function updateStatistics() {
+          const visible = OWNER_REVIEWS.filter((review) => !isHiddenReview(review));
+          const hidden = OWNER_REVIEWS.filter(isHiddenReview);
+
+          const average = visible.length
+            ? visible.reduce((sum, review) => sum + getRating(review), 0) / visible.length
+            : 0;
+
+          $('statTotalYards').textContent = OWNER_YARDS.length;
+          $('statTotalReviews').textContent = OWNER_REVIEWS.length;
+          $('statAverageRating').textContent = formatRating(average);
+          $('statHiddenReviews').textContent = hidden.length;
+        }
+
+        function renderYards() {
+          const keyword = String(yardSearchInput.value ?? '')
+            .trim()
+            .toLocaleLowerCase('vi');
+
+          const filtered = OWNER_YARDS.filter((yard) => {
+            const searchable = [
+              getYardId(yard),
+              getYardName(yard),
+              getYardAddress(yard)
+            ].join(' ').toLocaleLowerCase('vi');
+
+            return searchable.includes(keyword);
+          });
+
+          $('yardCountLabel').textContent = `${filtered.length} sân`;
+
+          if (!filtered.length) {
+            yardGrid.innerHTML = '';
+            yardGrid.classList.add('hidden');
+            yardEmpty.classList.remove('hidden');
+
+            if (!OWNER_YARDS.length) {
+              $('yardEmptyTitle').textContent = 'Chưa có sân nào';
+              $('yardEmptyMessage').textContent =
+                'Hiện chưa có sân nào được liên kết với tài khoản chủ sân của bạn.';
+            } else {
+              $('yardEmptyTitle').textContent = 'Không tìm thấy sân';
+              $('yardEmptyMessage').textContent =
+                'Thử tìm kiếm bằng tên sân hoặc mã sân khác.';
+            }
+
+            return;
+          }
+
+          yardEmpty.classList.add('hidden');
+          yardGrid.classList.remove('hidden');
+          yardGrid.innerHTML = filtered.map(renderYardCard).join('');
+        }
+
+        function showYardList() {
+          selectedYardId = null;
+          detailSection.classList.add('hidden');
+          yardSection.classList.remove('hidden');
+
+          if (typeof window.destroyOwnerReviewDetail === 'function') {
+            window.destroyOwnerReviewDetail();
+          }
+
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showYardDetail(yardId) {
+          const id = String(yardId ?? '').trim();
+          const yard = OWNER_YARDS.find((item) => getYardId(item) === id);
+
+          if (!yard) {
+            alert('Không tìm thấy thông tin sân.');
+            return;
+          }
+
+          if (typeof window.initOwnerReviewDetail !== 'function') {
+            console.error('Không tìm thấy window.initOwnerReviewDetail().');
+            alert('Chưa tải được phần chi tiết đánh giá. Hãy kiểm tra owner-review-detail.pug.');
+            return;
+          }
+
+          const result = window.initOwnerReviewDetail(id);
+
+          if (result === false) {
+            alert('Không thể tải đánh giá của sân này.');
+            return;
+          }
+
+          selectedYardId = id;
+          yardSection.classList.add('hidden');
+          detailSection.classList.remove('hidden');
+
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Để partial chi tiết có thể gọi hàm quay về.
+        window.showOwnerYardList = showYardList;
+
+        yardGrid.addEventListener('click', (event) => {
+          const card = event.target.closest('[data-yard-id]');
+          if (!card || !yardGrid.contains(card)) return;
+
+          showYardDetail(card.dataset.yardId);
+        });
+
+        yardSearchInput.addEventListener('input', renderYards);
+        backToYardsBtn.addEventListener('click', showYardList);
+
+        refreshYardsBtn.addEventListener('click', () => {
+          yardSearchInput.value = '';
+          renderYards();
+          updateStatistics();
+        });
+
+        updateStatistics();
+        renderYards();
+
+        const params = new URLSearchParams(window.location.search);
+        const requestedYardId = params.get('yardId');
+
+        if (requestedYardId) {
+          showYardDetail(requestedYardId);
+        }
+      })();

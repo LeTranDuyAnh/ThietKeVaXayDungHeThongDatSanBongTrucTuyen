@@ -1,0 +1,1255 @@
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    )
+
+    title= title || 'Quản lý danh mục'
+
+    script(src="https://cdn.tailwindcss.com")
+
+    link(
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    )
+
+  body.bg-gray-50.text-gray-800
+
+    include admin-sidebar.pug
+
+    main(class="ml-64 min-h-screen")
+
+      main.main-content
+
+      include admin-header.pug
+
+      section(class="p-8")
+
+        div(
+          class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8"
+        )
+
+          div
+            h2(class="text-3xl font-bold text-gray-900")
+              | Danh mục
+
+            p(class="text-gray-500 mt-1")
+              | Quản lý các danh mục thể thao được sử dụng trên nền tảng.
+
+          button(
+            type="button"
+            onclick="openCreateModal()"
+            class="admin-add-button"
+          )
+            i(class="fa-solid fa-plus")
+            | Thêm danh mục
+
+
+        // ==================================================
+        // STATISTICS
+        // ==================================================
+
+        div(
+          class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8"
+        )
+
+          // Tổng
+          div(
+            class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm"
+          )
+            div(class="flex items-center justify-between")
+
+              div
+                p(class="text-sm text-gray-500")
+                  | Tổng danh mục
+
+                p(
+                  id="totalCategories"
+                  class="text-3xl font-bold text-gray-900 mt-2"
+                )
+                  | 0
+
+              div(
+                class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center"
+              )
+                i(class="fa-solid fa-layer-group text-xl")
+
+
+          // Active
+          div(
+            class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm"
+          )
+            div(class="flex items-center justify-between")
+
+              div
+                p(class="text-sm text-gray-500")
+                  | Đang hoạt động
+
+                p(
+                  id="activeCategories"
+                  class="text-3xl font-bold text-green-600 mt-2"
+                )
+                  | 0
+
+              div(
+                class="w-12 h-12 rounded-xl bg-green-100 text-green-600 flex items-center justify-center"
+              )
+                i(class="fa-solid fa-circle-check text-xl")
+
+
+          // Inactive
+          div(
+            class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm"
+          )
+            div(class="flex items-center justify-between")
+
+              div
+                p(class="text-sm text-gray-500")
+                  | Ngừng hoạt động
+
+                p(
+                  id="inactiveCategories"
+                  class="text-3xl font-bold text-red-600 mt-2"
+                )
+                  | 0
+
+              div(
+                class="w-12 h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center"
+              )
+                i(class="fa-solid fa-circle-xmark text-xl")
+
+
+        // ==================================================
+        // FILTER
+        // ==================================================
+
+        div(
+          class="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 mb-6"
+        )
+
+          div(
+            class="grid grid-cols-1 lg:grid-cols-3 gap-4"
+          )
+
+            // Search
+            div(class="lg:col-span-2")
+
+              label(
+                class="block text-sm font-medium text-gray-700 mb-2"
+              )
+                | Tìm kiếm
+
+              div(class="flex items-center gap-2")
+                div(class="relative min-w-0 flex-1")
+                  i(
+                    class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
+                  )
+
+                  input(
+                    id="searchInput"
+                    type="text"
+                    placeholder="Tìm mã hoặc tên danh mục..."
+                    class="w-full pl-11 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  )
+
+                button#refreshCategories(
+                  type="button"
+                  onclick="refreshCategories()"
+                  aria-label="Làm mới danh sách danh mục"
+                  title="Làm mới"
+                  class="inline-flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-xl border border-gray-300 bg-white text-gray-600 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                )
+                  i(class="fa-solid fa-rotate-right" aria-hidden="true")
+
+
+            // Status
+            div
+
+              label(
+                class="block text-sm font-medium text-gray-700 mb-2"
+              )
+                | Trạng thái
+
+              select(
+                id="statusFilter"
+                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+              )
+
+                option(value="")
+                  | Tất cả
+
+                option(value="active")
+                  | Đang hoạt động
+
+                option(value="inactive")
+                  | Ngừng hoạt động
+
+
+        // TABLE
+        // ==================================================
+
+        div(
+          class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden"
+        )
+
+          div(
+            class="px-6 py-5 border-b border-gray-200 flex items-center justify-between"
+          )
+
+            div
+
+              h3(class="font-bold text-gray-900")
+                | Danh sách danh mục
+
+              p(
+                id="resultCount"
+                class="text-sm text-gray-500 mt-1"
+              )
+                | Đang tải...
+
+          div(class="overflow-x-auto")
+
+            table(class="w-full")
+
+              thead(class="bg-gray-50")
+
+                tr
+
+                  th(
+                    class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | Danh mục
+
+                  th(
+                    class="px-6 py-4 text-center text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | Chủ sân
+
+                  th(
+                    class="px-6 py-4 text-center text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | Số sân
+
+                  th(
+                    class="px-6 py-4 text-center text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | Trạng thái
+
+                  th(
+                    class="px-6 py-4 text-right text-xs font-semibold text-gray-500 uppercase"
+                  )
+                    | Thao tác
+
+              tbody(
+                id="categoryTableBody"
+                class="divide-y divide-gray-100"
+              )
+
+
+          // Empty state
+          div(
+            id="emptyState"
+            class="hidden px-6 py-16 text-center"
+          )
+
+            div(
+              class="w-16 h-16 mx-auto rounded-full bg-gray-100 flex items-center justify-center text-gray-400 mb-4"
+            )
+              i(class="fa-solid fa-folder-open text-2xl")
+
+            h3(class="font-semibold text-gray-800")
+              | Không tìm thấy danh mục
+
+            p(class="text-sm text-gray-500 mt-1")
+              | Thử thay đổi từ khóa hoặc bộ lọc.
+
+
+    // ==================================================
+    // CREATE / EDIT MODAL
+    // ==================================================
+
+    div(
+      id="categoryModal"
+      class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+    )
+
+      div(
+        class="bg-white w-full max-w-lg rounded-2xl shadow-2xl"
+      )
+
+        // Modal header
+        div(
+          class="px-6 py-5 border-b border-gray-200 flex items-center justify-between"
+        )
+
+          div
+
+            h3(
+              id="modalTitle"
+              class="text-xl font-bold text-gray-900"
+            )
+              | Thêm danh mục
+
+            p(
+              id="modalDescription"
+              class="text-sm text-gray-500 mt-1"
+            )
+              | Tạo danh mục thể thao mới.
+
+          button(
+            type="button"
+            onclick="closeModal()"
+            class="w-9 h-9 rounded-lg hover:bg-gray-100 text-gray-500"
+          )
+
+            i(class="fa-solid fa-xmark")
+
+
+        // Form
+        form(
+          id="categoryForm"
+          class="p-6"
+        )
+
+          input(
+            id="categoryId"
+            type="hidden"
+          )
+
+          // Category name
+          div(class="mb-6")
+
+            label(
+              class="block text-sm font-semibold text-gray-700 mb-2"
+            )
+              | Tên danh mục
+              span(class="text-red-500")
+                |  *
+
+            input(
+              id="categoryName"
+              type="text"
+              required
+              maxlength="100"
+              placeholder="Ví dụ: Bóng đá"
+              class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+            )
+
+
+          // Buttons
+          div(class="flex justify-end gap-3")
+
+            button(
+              type="button"
+              onclick="closeModal()"
+              class="px-5 py-3 border border-gray-300 rounded-xl font-semibold text-gray-700 hover:bg-gray-50"
+            )
+              | Hủy
+
+            button(
+              id="submitButton"
+              type="submit"
+              class="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold"
+            )
+
+              i(class="fa-solid fa-save mr-2")
+              | Lưu danh mục
+
+
+    // ==================================================
+    // TOAST
+    // ==================================================
+
+    div(
+      id="toast"
+      class="hidden fixed right-6 bottom-6 z-[100] min-w-[320px] max-w-md bg-gray-900 text-white rounded-xl shadow-xl px-5 py-4"
+    )
+
+      div(class="flex items-start gap-3")
+
+        i(
+          id="toastIcon"
+          class="fa-solid fa-circle-check text-green-400 mt-1"
+        )
+
+        div
+
+          p(
+            id="toastMessage"
+            class="text-sm font-medium"
+          )
+            | Thành công
+
+  include admin-footer.pug
+    // ==================================================
+    // JAVASCRIPT
+    // ==================================================
+
+    script.
+      let categories = [];
+      let editingCategoryId = null;
+      let searchDebounceTimer = null;
+
+      document.addEventListener('DOMContentLoaded', () => {
+
+        loadCategories();
+
+        const searchInput =
+          document.getElementById('searchInput');
+
+        if (searchInput) {
+          searchInput.addEventListener('input', () => {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(loadCategories, 250);
+          });
+        }
+
+        const statusFilter = document.getElementById('statusFilter');
+        if (statusFilter) {
+          statusFilter.addEventListener('change', loadCategories);
+        }
+
+        const categoryForm =
+          document.getElementById('categoryForm');
+
+        if (categoryForm) {
+          categoryForm.addEventListener(
+            'submit',
+            handleSubmit
+          );
+        }
+
+      });
+
+
+      function refreshCategories() {
+        const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+
+        if (searchInput) searchInput.value = '';
+        if (statusFilter) statusFilter.value = '';
+
+        clearTimeout(searchDebounceTimer);
+        loadCategories();
+      }
+
+
+      // ==================================================
+      // LOAD CATEGORIES
+      // ==================================================
+
+      async function loadCategories() {
+
+        try {
+
+          const searchInput =
+            document.getElementById('searchInput');
+
+          const statusFilter =
+            document.getElementById('statusFilter');
+
+          const search =
+            searchInput
+              ? searchInput.value.trim()
+              : '';
+
+          const status =
+            statusFilter
+              ? statusFilter.value
+              : '';
+
+          const params =
+            new URLSearchParams();
+
+          if (search) {
+            params.append('search', search);
+          }
+
+          if (status) {
+            params.append('status', status);
+          }
+
+          const query =
+            params.toString();
+
+          const url =
+            query
+              ? `/api/admin/catalogs?${query}`
+              : '/api/admin/catalogs';
+
+          const response =
+            await fetch(
+              url,
+              {
+                method: 'GET',
+                credentials: 'include',
+                headers: {
+                  'Accept': 'application/json'
+                }
+              }
+            );
+
+          const result =
+            await response.json();
+
+          if (!response.ok || !result.success) {
+
+            throw new Error(
+              result.message ||
+              'Không thể tải danh mục'
+            );
+
+          }
+
+          categories =
+            Array.isArray(result.data)
+              ? result.data
+              : [];
+
+          renderCategories();
+
+          updateStatistics();
+
+        } catch (error) {
+
+          console.error(
+            'LOAD CATEGORIES ERROR:',
+            error
+          );
+
+          showToast(
+            error.message ||
+            'Không thể tải danh mục',
+            'error'
+          );
+
+        }
+
+      }
+
+
+      // ==================================================
+      // RENDER
+      // ==================================================
+
+      function renderCategories() {
+
+        const tbody =
+          document.getElementById(
+            'categoryTableBody'
+          );
+
+        const emptyState =
+          document.getElementById(
+            'emptyState'
+          );
+
+        const resultCount =
+          document.getElementById(
+            'resultCount'
+          );
+
+        tbody.innerHTML = '';
+
+        resultCount.textContent =
+          `${categories.length} danh mục`;
+
+        if (categories.length === 0) {
+
+          emptyState.classList.remove('hidden');
+
+          return;
+
+        }
+
+        emptyState.classList.add('hidden');
+
+
+        categories.forEach(category => {
+
+          const tr =
+            document.createElement('tr');
+
+          tr.className =
+            'hover:bg-gray-50 transition';
+
+
+          const categoryId =
+            String(category._id || '');
+
+
+          const categoryName =
+            escapeHtml(
+              category.name || ''
+            );
+
+
+          const statusHtml =
+            category.status === 'active'
+              ? `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-semibold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+                  Hoạt động
+                </span>
+              `
+              : `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold">
+                  <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                  Ngừng hoạt động
+                </span>
+              `;
+
+
+          const statusButtonClass =
+            category.status === 'active'
+              ? 'bg-orange-50 text-orange-600 hover:bg-orange-100'
+              : 'bg-green-50 text-green-600 hover:bg-green-100';
+
+
+          const statusIcon =
+            category.status === 'active'
+              ? 'fa-ban'
+              : 'fa-check';
+
+
+          const statusTitle =
+            category.status === 'active'
+              ? 'Tắt danh mục'
+              : 'Bật danh mục';
+
+
+          tr.innerHTML = `
+
+            <td class="px-6 py-5">
+              <div class="font-semibold text-gray-900">
+                ${categoryName}
+              </div>
+            </td>
+
+            <td class="px-6 py-5 text-center">
+              <span class="font-semibold text-gray-800">
+                ${Number(category.totalOwners || 0)}
+              </span>
+            </td>
+
+            <td class="px-6 py-5 text-center">
+              <span class="font-semibold text-gray-800">
+                ${Number(category.totalYards || 0)}
+              </span>
+            </td>
+
+            <td class="px-6 py-5 text-center">
+              ${statusHtml}
+            </td>
+
+            <td class="px-6 py-5">
+
+              <div class="flex items-center justify-end gap-2">
+
+                <button
+                  type="button"
+                  title="Chỉnh sửa"
+                  onclick="openEditModal('${escapeAttribute(categoryId)}')"
+                  class="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100"
+                >
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+
+
+                <button
+                  type="button"
+                  title="${statusTitle}"
+                  onclick="toggleStatus('${escapeAttribute(categoryId)}', '${escapeAttribute(category.status || 'inactive')}')"
+                  class="w-9 h-9 rounded-lg ${statusButtonClass}"
+                >
+                  <i class="fa-solid ${statusIcon}"></i>
+                </button>
+
+
+                <button
+                  type="button"
+                  title="Xóa"
+                  onclick="deleteCategory('${escapeAttribute(categoryId)}')"
+                  class="w-9 h-9 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"
+                >
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+
+              </div>
+
+            </td>
+
+          `;
+
+          tbody.appendChild(tr);
+
+        });
+
+      }
+
+
+      // ==================================================
+      // STATISTICS
+      // ==================================================
+
+      function updateStatistics() {
+
+        const total =
+          categories.length;
+
+        const active =
+          categories.filter(
+            category =>
+              category.status === 'active'
+          ).length;
+
+        const inactive =
+          categories.filter(
+            category =>
+              category.status === 'inactive'
+          ).length;
+
+
+        document
+          .getElementById('totalCategories')
+          .textContent = total;
+
+
+        document
+          .getElementById('activeCategories')
+          .textContent = active;
+
+
+        document
+          .getElementById('inactiveCategories')
+          .textContent = inactive;
+
+      }
+
+
+      // ==================================================
+      // CREATE MODAL
+      // ==================================================
+
+      function openCreateModal() {
+
+        editingCategoryId = null;
+
+
+        document
+          .getElementById('categoryId')
+          .value = '';
+
+
+        document
+          .getElementById('categoryName')
+          .value = '';
+
+
+        document
+          .getElementById('modalTitle')
+          .textContent =
+            'Thêm danh mục';
+
+
+        document
+          .getElementById('modalDescription')
+          .textContent =
+            'Tạo danh mục thể thao mới.';
+
+
+        document
+          .getElementById('submitButton')
+          .innerHTML =
+            '<i class="fa-solid fa-save mr-2"></i>Lưu danh mục';
+
+
+        document
+          .getElementById('categoryModal')
+          .classList.remove('hidden');
+
+
+        setTimeout(() => {
+
+          document
+            .getElementById('categoryName')
+            .focus();
+
+        }, 100);
+
+      }
+
+
+      // ==================================================
+      // EDIT MODAL
+      // ==================================================
+
+      function openEditModal(id) {
+
+        const category =
+          categories.find(
+            item =>
+              String(item._id) === String(id)
+          );
+
+
+        if (!category) {
+
+          showToast(
+            'Không tìm thấy danh mục',
+            'error'
+          );
+
+          return;
+
+        }
+
+
+        editingCategoryId =
+          String(id);
+
+
+        document
+          .getElementById('categoryId')
+          .value =
+            String(id);
+
+
+        document
+          .getElementById('categoryName')
+          .value =
+            category.name || '';
+
+
+        document
+          .getElementById('modalTitle')
+          .textContent =
+            'Chỉnh sửa danh mục';
+
+
+        document
+          .getElementById('modalDescription')
+          .textContent =
+            `Cập nhật thông tin ${id}.`;
+
+
+        document
+          .getElementById('submitButton')
+          .innerHTML =
+            '<i class="fa-solid fa-save mr-2"></i>Cập nhật';
+
+
+        document
+          .getElementById('categoryModal')
+          .classList.remove('hidden');
+
+      }
+
+
+      // ==================================================
+      // CLOSE MODAL
+      // ==================================================
+
+      function closeModal() {
+
+        document
+          .getElementById('categoryModal')
+          .classList.add('hidden');
+
+        editingCategoryId = null;
+
+      }
+
+
+      // ==================================================
+      // SUBMIT
+      // ==================================================
+
+      async function handleSubmit(event) {
+
+        event.preventDefault();
+
+
+        const name =
+          document
+            .getElementById('categoryName')
+            .value
+            .trim();
+
+
+        if (!name) {
+
+          showToast(
+            'Vui lòng nhập tên danh mục',
+            'error'
+          );
+
+          return;
+
+        }
+
+
+        try {
+
+          const isEdit =
+            Boolean(editingCategoryId);
+
+
+          const url =
+            isEdit
+              ? `/api/admin/catalogs/${encodeURIComponent(editingCategoryId)}`
+              : '/api/admin/catalogs';
+
+
+          const method =
+            isEdit
+              ? 'PUT'
+              : 'POST';
+
+
+          const response =
+            await fetch(
+              url,
+              {
+                method,
+                credentials: 'include',
+
+                headers: {
+                  'Content-Type':
+                    'application/json',
+
+                  'Accept':
+                    'application/json'
+                },
+
+                body:
+                  JSON.stringify({
+                    name
+                  })
+              }
+            );
+
+
+          const result =
+            await response.json();
+
+
+          if (
+            !response.ok ||
+            !result.success
+          ) {
+
+            throw new Error(
+              result.message ||
+              'Thao tác thất bại'
+            );
+
+          }
+
+
+          closeModal();
+
+
+          showToast(
+            result.message ||
+            'Thao tác thành công',
+            'success'
+          );
+
+
+          await loadCategories();
+
+        } catch (error) {
+
+          console.error(
+            'CATEGORY SUBMIT ERROR:',
+            error
+          );
+
+
+          showToast(
+            error.message ||
+            'Không thể lưu danh mục',
+            'error'
+          );
+
+        }
+
+      }
+
+
+      // ==================================================
+      // TOGGLE STATUS
+      // ==================================================
+
+      async function toggleStatus(
+        id,
+        currentStatus
+      ) {
+
+        const newStatus =
+          currentStatus === 'active'
+            ? 'inactive'
+            : 'active';
+
+
+        try {
+
+          const response =
+            await fetch(
+              `/api/admin/catalogs/${encodeURIComponent(id)}/status`,
+              {
+                method: 'PATCH',
+
+                credentials: 'include',
+
+                headers: {
+                  'Content-Type':
+                    'application/json',
+
+                  'Accept':
+                    'application/json'
+                },
+
+                body:
+                  JSON.stringify({
+                    status: newStatus
+                  })
+              }
+            );
+
+
+          const result =
+            await response.json();
+
+
+          if (
+            !response.ok ||
+            !result.success
+          ) {
+
+            throw new Error(
+              result.message ||
+              'Không thể thay đổi trạng thái'
+            );
+
+          }
+
+
+          showToast(
+            result.message ||
+            'Cập nhật trạng thái thành công',
+            'success'
+          );
+
+
+          await loadCategories();
+
+        } catch (error) {
+
+          console.error(
+            'TOGGLE CATEGORY STATUS ERROR:',
+            error
+          );
+
+
+          showToast(
+            error.message ||
+            'Không thể thay đổi trạng thái',
+            'error'
+          );
+
+        }
+
+      }
+
+
+      // ==================================================
+      // DELETE
+      // ==================================================
+
+      async function deleteCategory(id) {
+
+        const category =
+          categories.find(
+            item =>
+              String(item._id) === String(id)
+          );
+
+
+        const name =
+          category
+            ? category.name
+            : id;
+
+
+        const confirmed =
+          window.confirm(
+            `Bạn có chắc muốn xóa danh mục "${name}" không?`
+          );
+
+
+        if (!confirmed) {
+          return;
+        }
+
+
+        try {
+
+          const response =
+            await fetch(
+              `/api/admin/catalogs/${encodeURIComponent(id)}`,
+              {
+                method: 'DELETE',
+
+                credentials: 'include',
+
+                headers: {
+                  'Accept':
+                    'application/json'
+                }
+              }
+            );
+
+
+          const result =
+            await response.json();
+
+
+          if (
+            !response.ok ||
+            !result.success
+          ) {
+
+            throw new Error(
+              result.message ||
+              'Không thể xóa danh mục'
+            );
+
+          }
+
+
+          showToast(
+            result.message ||
+            'Xóa danh mục thành công',
+            'success'
+          );
+
+
+          await loadCategories();
+
+        } catch (error) {
+
+          console.error(
+            'DELETE CATEGORY ERROR:',
+            error
+          );
+
+
+          showToast(
+            error.message ||
+            'Không thể xóa danh mục',
+            'error'
+          );
+
+        }
+
+      }
+
+
+      // ==================================================
+      // TOAST
+      // ==================================================
+
+      function showToast(
+        message,
+        type = 'success'
+      ) {
+
+        const toast =
+          document.getElementById('toast');
+
+
+        const icon =
+          document.getElementById('toastIcon');
+
+
+        const messageElement =
+          document.getElementById(
+            'toastMessage'
+          );
+
+
+        messageElement.textContent =
+          message;
+
+
+        if (type === 'error') {
+
+          icon.className =
+            'fa-solid fa-circle-exclamation text-red-400 mt-1';
+
+        } else {
+
+          icon.className =
+            'fa-solid fa-circle-check text-green-400 mt-1';
+
+        }
+
+
+        toast.classList.remove('hidden');
+
+
+        clearTimeout(
+          window.toastTimer
+        );
+
+
+        window.toastTimer =
+          setTimeout(() => {
+
+            toast.classList.add('hidden');
+
+          }, 3500);
+
+      }
+
+
+      // ==================================================
+      // ESCAPE HTML
+      // ==================================================
+
+      function escapeHtml(value) {
+
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+
+      }
+
+
+      function escapeAttribute(value) {
+
+        return String(value)
+          .replace(/\\/g, '\\\\')
+          .replace(/'/g, "\\'");
+
+      }
+
+      document
+        .getElementById('categoryModal')
+        .addEventListener(
+          'click',
+          function(event) {
+
+            if (event.target === this) {
+              closeModal();
+            }
+
+          }
+        );
