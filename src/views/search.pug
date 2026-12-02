@@ -258,18 +258,35 @@ html(lang="vi")
                   each category in categories
                     option(value=category._id selected=(typeof query !== 'undefined' && String(query.sport || '') === String(category._id)))= category.name
 
-          div
-            label(for="drawerLocation" class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-widest mb-2.5") Khu vực
-            div(class="relative")
-              i(class="fa-solid fa-location-dot absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs")
-              select(id="drawerLocation" class="w-full h-12 pl-10 pr-9 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15 transition appearance-none")
-                option(value="") Tất cả khu vực
-                if typeof areas !== 'undefined' && areas && areas.length
-                  each area in areas
-                    option(value=area._id selected=(typeof query !== 'undefined' && String(query.location || '') === String(area._id)))= area.city || area.name
-                else
-                  option(value="" disabled) Chưa có khu vực
-              i(class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none")
+          div(class="space-y-3")
+            span(class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-widest") Khu vực
+
+            // Cấp 1: Tỉnh / Thành phố
+            div
+              label(for="drawerCity" class="block text-xs font-semibold text-slate-600 mb-1.5") Tỉnh / Thành phố
+              div(class="relative")
+                i(class="fa-solid fa-city absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs")
+                select(id="drawerCity" class="w-full h-12 pl-10 pr-9 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15 transition appearance-none")
+                  option(value="") Tất cả tỉnh / thành phố
+                i(class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none")
+
+            // Cấp 2: Phường / Xã (chỉ hiện sau khi chọn TP)
+            div(id="wardWrapper" class="hidden")
+              label(for="drawerWard" class="block text-xs font-semibold text-slate-600 mb-1.5") Phường / Xã
+              div(class="relative")
+                i(class="fa-solid fa-location-dot absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs")
+                select(id="drawerWard" class="w-full h-12 pl-10 pr-9 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15 transition appearance-none")
+                  option(value="") Tất cả phường / xã
+                i(class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none")
+
+            // Cấp 3: Tổ / Khu dân cư (chỉ hiện sau khi chọn Phường)
+            div(id="groupWrapper" class="hidden")
+              label(for="drawerGroup" class="block text-xs font-semibold text-slate-600 mb-1.5") Tổ / Khu dân cư
+              div(class="relative")
+                i(class="fa-solid fa-map-pin absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs")
+                select(id="drawerGroup" class="w-full h-12 pl-10 pr-9 rounded-2xl border border-slate-200 bg-slate-50 text-sm outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-500/15 transition appearance-none")
+                  option(value="") Tất cả tổ / khu dân cư
+                i(class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 text-[10px] pointer-events-none")
 
           div
             label(for="sortSelect" class="block text-[11px] font-extrabold text-slate-500 uppercase tracking-widest mb-2.5") Sắp xếp
@@ -290,6 +307,10 @@ html(lang="vi")
         button(type="button" id="applyFilter" class="flex-1 h-12 rounded-full bg-gradient-to-br from-teal-500 to-teal-700 hover:from-teal-600 hover:to-teal-800 text-white font-bold text-sm transition shadow-lg shadow-teal-600/25 flex items-center justify-center gap-2")
           i(class="fa-solid fa-check")
           | Áp dụng
+
+    // Dữ liệu khu vực từ server để JS xử lý chọn theo cấp Thành phố -> Phường -> Tổ
+    script.
+      window.__AREAS_DATA__ = !{JSON.stringify(typeof areas !== 'undefined' && areas ? areas : [])};
 
     // ==========================================================
     // JAVASCRIPT
@@ -320,7 +341,11 @@ html(lang="vi")
         var drawerClear = $('drawerClear');
         var drawerKeyword = $('drawerKeyword');
         var drawerSport = $('drawerSport');
-        var drawerLocation = $('drawerLocation');
+        var drawerCity = $('drawerCity');
+        var drawerWard = $('drawerWard');
+        var drawerGroup = $('drawerGroup');
+        var wardWrapper = $('wardWrapper');
+        var groupWrapper = $('groupWrapper');
         var searchSummary = $('searchSummary');
         var activeFiltersSection = $('activeFiltersSection');
         var activeFilters = $('activeFilters');
@@ -334,6 +359,7 @@ html(lang="vi")
         var backToTop = $('backToTop');
 
         var currentParams = new URLSearchParams(window.location.search);
+        var areasList = Array.isArray(window.__AREAS_DATA__) ? window.__AREAS_DATA__ : [];
 
         var venues = [];
         var sortedVenues = [];
@@ -378,7 +404,7 @@ html(lang="vi")
 
         function buildParams(overrides) {
           var params = new URLSearchParams();
-          ['keyword', 'sport', 'location'].forEach(function (key) {
+          ['keyword', 'sport', 'location', 'city', 'ward', 'group'].forEach(function (key) {
             var value = getQueryValue(key);
             if (value) params.set(key, value);
           });
@@ -387,6 +413,137 @@ html(lang="vi")
             else params.delete(key);
           });
           return params;
+        }
+
+
+        // ---------- CASCADING AREA HELPERS ----------
+        function normStr(val) {
+          return String(val || '').trim();
+        }
+
+        function getAreaCity(a) {
+          return normStr(a && (a.city || a.name));
+        }
+
+        function getAreaWard(a) {
+          return normStr(a && a.ward);
+        }
+
+        function getAreaGroup(a) {
+          return normStr(a && a.group);
+        }
+
+        function populateCityOptions() {
+          var cities = [];
+          areasList.forEach(function (a) {
+            var c = getAreaCity(a);
+            if (c && cities.indexOf(c) === -1) cities.push(c);
+          });
+
+          drawerCity.innerHTML = '<option value="">Tất cả tỉnh / thành phố</option>';
+          cities.forEach(function (city) {
+            var opt = document.createElement('option');
+            opt.value = city;
+            opt.textContent = city;
+            drawerCity.appendChild(opt);
+          });
+        }
+
+        function updateWardOptions(selectedCity, selectedWard) {
+          drawerWard.innerHTML = '<option value="">Tất cả phường / xã</option>';
+          drawerGroup.innerHTML = '<option value="">Tất cả tổ / khu dân cư</option>';
+          groupWrapper.classList.add('hidden');
+
+          if (!selectedCity) {
+            wardWrapper.classList.add('hidden');
+            return;
+          }
+
+          var wards = [];
+          areasList.forEach(function (a) {
+            if (getAreaCity(a) === selectedCity) {
+              var w = getAreaWard(a);
+              if (w && wards.indexOf(w) === -1) wards.push(w);
+            }
+          });
+
+          if (!wards.length) {
+            wardWrapper.classList.add('hidden');
+            return;
+          }
+
+          wards.forEach(function (ward) {
+            var opt = document.createElement('option');
+            opt.value = ward;
+            opt.textContent = ward;
+            drawerWard.appendChild(opt);
+          });
+
+          wardWrapper.classList.remove('hidden');
+          if (selectedWard && wards.indexOf(selectedWard) !== -1) {
+            drawerWard.value = selectedWard;
+            updateGroupOptions(selectedCity, selectedWard, '');
+          }
+        }
+
+        function updateGroupOptions(selectedCity, selectedWard, selectedGroup) {
+          drawerGroup.innerHTML = '<option value="">Tất cả tổ / khu dân cư</option>';
+
+          if (!selectedCity || !selectedWard) {
+            groupWrapper.classList.add('hidden');
+            return;
+          }
+
+          var groups = [];
+          areasList.forEach(function (a) {
+            if (getAreaCity(a) === selectedCity && getAreaWard(a) === selectedWard) {
+              var g = getAreaGroup(a);
+              if (g && groups.indexOf(g) === -1) groups.push(g);
+            }
+          });
+
+          if (!groups.length) {
+            groupWrapper.classList.add('hidden');
+            return;
+          }
+
+          groups.forEach(function (group) {
+            var opt = document.createElement('option');
+            opt.value = group;
+            opt.textContent = group;
+            drawerGroup.appendChild(opt);
+          });
+
+          groupWrapper.classList.remove('hidden');
+          if (selectedGroup && groups.indexOf(selectedGroup) !== -1) {
+            drawerGroup.value = selectedGroup;
+          }
+        }
+
+        function resolveInitialAreaSelection() {
+          var locId = getQueryValue('location');
+          var city = getQueryValue('city');
+          var ward = getQueryValue('ward');
+          var group = getQueryValue('group');
+
+          if (locId) {
+            var matched = areasList.find(function (a) {
+              return String(a._id || a.id || '') === locId;
+            });
+            if (matched) {
+              city = getAreaCity(matched);
+              ward = getAreaWard(matched);
+              group = getAreaGroup(matched);
+            }
+          }
+
+          return { city: city, ward: ward, group: group };
+        }
+
+        function getActiveLocationText() {
+          var sel = resolveInitialAreaSelection();
+          var parts = [sel.city, sel.ward, sel.group].filter(Boolean);
+          return parts.join(' → ');
         }
 
 
@@ -406,9 +563,18 @@ html(lang="vi")
           return v && v.area && typeof v.area === 'object' ? v.area : null;
         }
 
+        function formatAreaParts(area) {
+          if (!area || typeof area !== 'object') return '';
+          return [area.city, area.ward, area.group]
+            .map(function (item) { return String(item || '').trim(); })
+            .filter(Boolean)
+            .join(' → ');
+        }
+
         function getLocation(v) {
           var area = getAreaObj(v);
-          return (area && (area.city || area.name)) || (v && v.location) || (v && v.city) || (v && v.address) || 'Chưa cập nhật khu vực';
+          var areaHierarchy = formatAreaParts(area);
+          return areaHierarchy || (area && area.name) || (v && v.areaName) || (v && v.location) || (v && v.city) || (v && v.address) || 'Chưa cập nhật khu vực';
         }
 
         function getAddress(v) {
@@ -516,12 +682,29 @@ html(lang="vi")
         function syncDrawer() {
           drawerKeyword.value = getQueryValue('keyword');
           drawerSport.value = getQueryValue('sport');
-          drawerLocation.value = getQueryValue('location');
           quickKeyword.value = getQueryValue('keyword');
+
+          populateCityOptions();
+          var sel = resolveInitialAreaSelection();
+          if (sel.city) {
+            drawerCity.value = sel.city;
+            updateWardOptions(sel.city, sel.ward);
+            if (sel.ward && sel.group) {
+              updateGroupOptions(sel.city, sel.ward, sel.group);
+            }
+          } else {
+            drawerCity.value = '';
+            wardWrapper.classList.add('hidden');
+            groupWrapper.classList.add('hidden');
+          }
         }
 
         function getFilterCount() {
-          return ['keyword', 'sport', 'location'].filter(function (k) { return getQueryValue(k); }).length;
+          var count = 0;
+          if (getQueryValue('keyword')) count++;
+          if (getQueryValue('sport')) count++;
+          if (getActiveLocationText()) count++;
+          return count;
         }
 
         function getOptionText(select, value, fallback) {
@@ -532,7 +715,7 @@ html(lang="vi")
           return fallback;
         }
 
-        function createFilterTag(icon, text, key) {
+        function createFilterTag(icon, text, onRemove) {
           var tag = document.createElement('span');
           tag.className = 'inline-flex items-center gap-2 pl-3.5 pr-1.5 py-1.5 rounded-full bg-teal-50 border border-teal-100 text-teal-700 text-xs font-semibold';
 
@@ -540,7 +723,7 @@ html(lang="vi")
           i.className = icon;
 
           var label = document.createElement('span');
-          label.className = 'max-w-[180px] truncate';
+          label.className = 'max-w-[240px] truncate';
           label.textContent = text;
 
           var remove = document.createElement('button');
@@ -548,11 +731,7 @@ html(lang="vi")
           remove.setAttribute('aria-label', 'Bỏ bộ lọc ' + text);
           remove.className = 'w-5 h-5 rounded-full hover:bg-teal-200/70 flex items-center justify-center transition';
           remove.innerHTML = '<i class="fa-solid fa-xmark text-[10px]"></i>';
-          remove.addEventListener('click', function () {
-            var o = {};
-            o[key] = '';
-            goTo(buildParams(o));
-          });
+          remove.addEventListener('click', onRemove);
 
           tag.appendChild(i);
           tag.appendChild(label);
@@ -583,12 +762,24 @@ html(lang="vi")
 
           var keyword = getQueryValue('keyword');
           var sport = getQueryValue('sport');
-          var location = getQueryValue('location');
+          var locationText = getActiveLocationText();
           var count = getFilterCount();
 
-          if (keyword) activeFilters.appendChild(createFilterTag('fa-solid fa-magnifying-glass', keyword, 'keyword'));
-          if (sport) activeFilters.appendChild(createFilterTag('fa-solid fa-futbol', getOptionText(drawerSport, sport, 'Môn thể thao'), 'sport'));
-          if (location) activeFilters.appendChild(createFilterTag('fa-solid fa-location-dot', getOptionText(drawerLocation, location, 'Khu vực'), 'location'));
+          if (keyword) {
+            activeFilters.appendChild(createFilterTag('fa-solid fa-magnifying-glass', keyword, function () {
+              goTo(buildParams({ keyword: '' }));
+            }));
+          }
+          if (sport) {
+            activeFilters.appendChild(createFilterTag('fa-solid fa-futbol', getOptionText(drawerSport, sport, 'Môn thể thao'), function () {
+              goTo(buildParams({ sport: '' }));
+            }));
+          }
+          if (locationText) {
+            activeFilters.appendChild(createFilterTag('fa-solid fa-location-dot', locationText, function () {
+              goTo(buildParams({ location: '', city: '', ward: '', group: '' }));
+            }));
+          }
 
           if (count > 0) {
             activeFiltersSection.classList.remove('hidden');
@@ -607,7 +798,7 @@ html(lang="vi")
         function renderSummary() {
           var keyword = getQueryValue('keyword');
           var sportId = getQueryValue('sport');
-          var locationId = getQueryValue('location');
+          var locationText = getActiveLocationText();
           var parts = [];
 
           if (keyword) parts.push('từ khóa "' + keyword + '"');
@@ -615,9 +806,8 @@ html(lang="vi")
             var s = getOptionText(drawerSport, sportId, '');
             if (s) parts.push('môn ' + s);
           }
-          if (locationId) {
-            var l = getOptionText(drawerLocation, locationId, '');
-            if (l) parts.push('khu vực ' + l);
+          if (locationText) {
+            parts.push('khu vực ' + locationText);
           }
 
           searchSummary.textContent = parts.length ? 'Kết quả cho ' + parts.join(', ') + '.' : 'Tất cả sân thể thao.';
@@ -655,7 +845,28 @@ html(lang="vi")
           var keyword = drawerKeyword.value.trim();
           if (keyword) params.set('keyword', keyword);
           if (drawerSport.value) params.set('sport', drawerSport.value);
-          if (drawerLocation.value) params.set('location', drawerLocation.value);
+
+          var city = drawerCity.value;
+          var ward = !wardWrapper.classList.contains('hidden') ? drawerWard.value : '';
+          var group = !groupWrapper.classList.contains('hidden') ? drawerGroup.value : '';
+
+          if (city) {
+            // Tìm đúng area._id nếu khớp chính xác đến cấp thấp nhất
+            var exactArea = areasList.find(function (a) {
+              return getAreaCity(a) === city &&
+                     getAreaWard(a) === ward &&
+                     getAreaGroup(a) === group;
+            });
+
+            if (exactArea && (exactArea._id || exactArea.id)) {
+              params.set('location', String(exactArea._id || exactArea.id));
+            } else {
+              params.set('city', city);
+              if (ward) params.set('ward', ward);
+              if (group) params.set('group', group);
+            }
+          }
+
           goTo(params);
         }
 
@@ -823,6 +1034,14 @@ html(lang="vi")
 
 
         // ---------- EVENTS ----------
+        drawerCity.addEventListener('change', function () {
+          updateWardOptions(drawerCity.value, '');
+        });
+
+        drawerWard.addEventListener('change', function () {
+          updateGroupOptions(drawerCity.value, drawerWard.value, '');
+        });
+
         backButton.addEventListener('click', function () {
           if (document.referrer && document.referrer !== window.location.href) history.back();
           else window.location.href = '/';
@@ -856,8 +1075,7 @@ html(lang="vi")
         quickSearchForm.addEventListener('submit', function (event) {
           event.preventDefault();
           var keyword = quickKeyword.value.trim();
-          var o = { keyword: keyword };
-          goTo(buildParams(o));
+          goTo(buildParams({ keyword: keyword }));
         });
 
         document.querySelectorAll('.sport-chip').forEach(function (chip) {
@@ -920,14 +1138,34 @@ html(lang="vi")
             if (!response.ok) throw new Error('HTTP ' + response.status);
 
             var result = await response.json();
+            var fetched = [];
 
-            if (Array.isArray(result)) venues = result;
-            else if (result && Array.isArray(result.data)) venues = result.data;
-            else if (result && Array.isArray(result.yards)) venues = result.yards;
-            else if (result && result.data && Array.isArray(result.data.yards)) venues = result.data.yards;
-            else if (result && Array.isArray(result.results)) venues = result.results;
-            else venues = [];
+            if (Array.isArray(result)) fetched = result;
+            else if (result && Array.isArray(result.data)) fetched = result.data;
+            else if (result && Array.isArray(result.yards)) fetched = result.yards;
+            else if (result && result.data && Array.isArray(result.data.yards)) fetched = result.data.yards;
+            else if (result && Array.isArray(result.results)) fetched = result.results;
 
+            // Lọc bổ sung theo cấp city / ward / group nếu người dùng chưa chọn đến cấp cuối cùng có _id
+            var filterCity = getQueryValue('city');
+            var filterWard = getQueryValue('ward');
+            var filterGroup = getQueryValue('group');
+
+            if (filterCity || filterWard || filterGroup) {
+              fetched = fetched.filter(function (v) {
+                var area = getAreaObj(v);
+                var vCity = area ? getAreaCity(area) : normStr(v && v.city);
+                var vWard = area ? getAreaWard(area) : normStr(v && v.ward);
+                var vGroup = area ? getAreaGroup(area) : normStr(v && v.group);
+
+                if (filterCity && vCity !== filterCity) return false;
+                if (filterWard && vWard !== filterWard) return false;
+                if (filterGroup && vGroup !== filterGroup) return false;
+                return true;
+              });
+            }
+
+            venues = fetched;
             visibleCount = PAGE_SIZE;
             applySort();
             renderVenues(false);

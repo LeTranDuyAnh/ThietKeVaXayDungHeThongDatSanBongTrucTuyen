@@ -33,10 +33,10 @@ html(lang="vi")
       }
 
       /* ============================================================
-       * BỐ CỤC TRANG ĐẶT SÂN
-       * Thanh thông tin sân + ngày, thẻ lịch chiếm phần cao còn lại,
-       * thanh tổng kết dính đáy màn hình.
-       * ============================================================ */
+      - BỐ CỤC TRANG ĐẶT SÂN
+      - Thanh thông tin sân + ngày, thẻ lịch chiếm phần cao còn lại,
+      - khối dịch vụ đi kèm, thanh tổng kết dính đáy màn hình.
+      - ============================================================ */
       html, body { width: 100%; height: 100%; margin: 0; }
       body.booking-screen {
         width: 100%;
@@ -117,14 +117,49 @@ html(lang="vi")
       /* ---------- Thẻ lịch ---------- */
       .schedule-card {
         display: flex;
-        flex: 1 1 360px;
+        flex: 1 1 320px;
         flex-direction: column;
-        min-height: 320px;
+        min-height: 300px;
         overflow: hidden;
         background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 16px;
         box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -12px rgba(15, 23, 42, .10);
+      }
+
+      /* ---------- Thẻ dịch vụ đi kèm ---------- */
+      .services-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 14px 16px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 8px 24px -12px rgba(15, 23, 42, .10);
+      }
+
+      .service-qty-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #1e293b;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all .15s ease;
+      }
+
+      .service-qty-btn:hover:not(:disabled) {
+        background: #f0fdf4;
+        border-color: #22c55e;
+        color: #15803d;
+      }
+
+      .service-qty-btn:disabled {
+        opacity: .4;
+        cursor: not-allowed;
       }
 
       .schedule-head {
@@ -572,7 +607,7 @@ html(lang="vi")
             | Đặt lịch theo sân
 
           p(class="head-title-sub")
-            | Chọn ngày, rồi bấm vào các ô trống để chọn khung giờ.
+            | Chọn ngày, bấm vào các ô trống để chọn khung giờ và thêm dịch vụ đi kèm nếu cần.
 
         div(class="date-field")
           label(
@@ -682,6 +717,24 @@ html(lang="vi")
         div(class="schedule-scroll")
           #scheduleContainer
 
+      //- ===== DỊCH VỤ ĐI KÈM CỦA SÂN =====
+      section#servicesSection(class="services-card")
+        div(class="flex flex-wrap items-center justify-between gap-2 mb-3")
+          div
+            h2(class="text-base font-extrabold text-slate-900")
+              | Dịch vụ đi kèm
+            p(class="text-xs text-slate-500 mt-0.5")
+              | Tùy chọn thêm nước uống, dụng cụ thi đấu hoặc dịch vụ hỗ trợ từ chủ sân.
+
+          span#servicesSummaryBadge(
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600"
+          )
+            i(class="fa-solid fa-concierge-bell")
+            | Dịch vụ:
+            b#servicesTotalBadge 0 ₫
+
+        #servicesListContainer
+
       //- ===== THANH TỔNG KẾT =====
       section(class="summary-bar")
         div(class="summary-stats")
@@ -693,6 +746,11 @@ html(lang="vi")
             p(class="stat-label") Khung giờ
               span(class="mx-1.5 text-slate-300") •
               span#summaryDuration 0 phút
+            p#summarySlotRange(class="stat-value text-xs text-slate-600") Chưa chọn
+
+          div(class="stat")
+            p(class="stat-label") Tiền sân / Dịch vụ
+            p#summaryBreakdown(class="stat-value text-xs text-slate-700") 0 ₫ • 0 ₫
 
         div(class="summary-pay")
           div
@@ -761,6 +819,20 @@ html(lang="vi")
               span#confirmDuration(class="text-sm font-bold text-slate-900")
                 | 0 phút
 
+            div(class="flex items-center justify-between gap-4 px-4 py-3")
+              span(class="text-sm text-slate-500")
+                | Tiền thuê sân
+              span#confirmYardSubtotal(class="text-sm font-bold text-slate-900 tabular-nums")
+                | 0 ₫
+
+            div(class="px-4 py-3")
+              div(class="flex items-center justify-between gap-4")
+                span(class="text-sm text-slate-500")
+                  | Dịch vụ đi kèm
+                span#confirmServicesTotal(class="text-sm font-bold text-slate-900 tabular-nums")
+                  | 0 ₫
+              div#confirmServicesList(class="mt-2 space-y-1 text-xs text-slate-600")
+
           div(class="mt-4 flex items-center justify-between gap-4 px-1")
             span(class="font-bold text-slate-700")
               | Tổng tiền
@@ -799,7 +871,7 @@ html(lang="vi")
     div#toastContainer(
       class="fixed top-24 sm:top-28 right-5 space-y-3 z-[70] w-[calc(100%-2rem)] sm:w-96"
     )
-  include footer.pug 
+  include footer.pug
     script.
       const YARD_ID =
         !{ JSON.stringify(bookingYardId || '') };
@@ -828,17 +900,21 @@ html(lang="vi")
       const COURTS =
         !{ JSON.stringify(activeSubFields || courtsForView || []) };
 
+      const YARD_SERVICES =
+        !{ JSON.stringify(yardServices || services || []) };
+
       const BOOKING_CODE_REGEX =
         /^BKC\d{5}$/;
 
 
       /* ============================================================
-      * STATE
-      * ============================================================ */
+      - STATE
+      - ============================================================ */
 
       let selectedDate = '';
       let selectedCourtId = null;
       let selectedSlots = [];
+      let selectedServiceQuantities = {}; // { [serviceId]: number }
 
       let bookedSlots = [];
       let lockedSlots = [];
@@ -853,14 +929,17 @@ html(lang="vi")
 
 
       /* ============================================================
-      * DOM
-      * ============================================================ */
+      - DOM
+      - ============================================================ */
 
       const bookingDate =
         document.getElementById('bookingDate');
 
       const scheduleContainer =
         document.getElementById('scheduleContainer');
+
+      const servicesListContainer =
+        document.getElementById('servicesListContainer');
 
       const confirmBookingBtn =
         document.getElementById('confirmBookingBtn');
@@ -894,8 +973,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * BASIC HELPERS
-      * ============================================================ */
+      - BASIC HELPERS
+      - ============================================================ */
 
       function escapeHtml(value) {
         return String(value ?? '')
@@ -1008,8 +1087,136 @@ html(lang="vi")
 
 
       /* ============================================================
-      * TOAST
-      * ============================================================ */
+      - SERVICES HELPERS
+      - ============================================================ */
+
+      function getActiveServices() {
+        if (!Array.isArray(YARD_SERVICES)) {
+          return [];
+        }
+
+        return YARD_SERVICES
+          .filter(item => item && (!item.status || String(item.status).toLowerCase() === 'active'))
+          .map((item, idx) => ({
+            serviceId: normalizeUpper(item.serviceId || item._id || item.id || `SRV_${idx + 1}`),
+            name: normalizeString(item.name || `Dịch vụ ${idx + 1}`),
+            unit: normalizeString(item.unit || 'lượt') || 'lượt',
+            price: Math.max(0, Math.round(Number(item.price || 0))),
+            description: normalizeString(item.description || '')
+          }));
+      }
+
+      function getSelectedServicesDetail() {
+        const activeServices = getActiveServices();
+        const result = [];
+
+        for (const srv of activeServices) {
+          const qty = Math.max(0, Math.floor(Number(selectedServiceQuantities[srv.serviceId] || 0)));
+          if (qty > 0) {
+            const lineTotal = srv.price * qty;
+            result.push({
+              serviceId: srv.serviceId,
+              name: srv.name,
+              unit: srv.unit,
+              price: srv.price,
+              quantity: qty,
+              lineTotal
+            });
+          }
+        }
+
+        return result;
+      }
+
+      function calculateServicesTotal() {
+        return getSelectedServicesDetail().reduce(
+          (sum, item) => sum + Number(item.lineTotal || 0),
+          0
+        );
+      }
+
+      function getSelectedServicesPayload() {
+        return getSelectedServicesDetail().map(item => ({
+          serviceId: item.serviceId,
+          quantity: item.quantity
+        }));
+      }
+
+      function changeServiceQty(serviceId, delta) {
+        const id = normalizeUpper(serviceId);
+        const activeServices = getActiveServices();
+        const found = activeServices.find(s => s.serviceId === id);
+        if (!found) return;
+
+        const current = Math.max(0, Math.floor(Number(selectedServiceQuantities[id] || 0)));
+        const nextQty = Math.max(0, current + Number(delta || 0));
+
+        if (nextQty === 0) {
+          delete selectedServiceQuantities[id];
+        } else {
+          selectedServiceQuantities[id] = nextQty;
+        }
+
+        renderServicesList();
+        updateSummary();
+      }
+
+      function renderServicesList() {
+        if (!servicesListContainer) return;
+
+        const activeServices = getActiveServices();
+
+        if (!activeServices.length) {
+          servicesListContainer.innerHTML = `
+            <div class="rounded-xl border border-dashed border-slate-200 py-5 px-4 text-center text-sm text-slate-400">
+              Sân hiện chưa cấu hình dịch vụ đi kèm.
+            </div>
+          `;
+          return;
+        }
+
+        servicesListContainer.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            ${activeServices.map(srv => {
+              const qty = Math.max(0, Math.floor(Number(selectedServiceQuantities[srv.serviceId] || 0)));
+              const lineTotal = srv.price * qty;
+              return `
+                <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl border ${qty > 0 ? 'border-green-400 bg-green-50/40' : 'border-slate-200 bg-white'} transition">
+                  <div class="min-w-0">
+                    <div class="font-bold text-sm text-slate-900 truncate">${escapeHtml(srv.name)}</div>
+                    <div class="text-xs font-semibold text-green-700 mt-0.5 tabular-nums">
+                      ${formatMoney(srv.price)} <span class="text-slate-500 font-normal">/ ${escapeHtml(srv.unit)}</span>
+                    </div>
+                    ${srv.description ? `<div class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(srv.description)}</div>` : ''}
+                    ${qty > 0 ? `<div class="text-xs font-bold text-slate-700 mt-1 tabular-nums">Tạm tính: ${formatMoney(lineTotal)}</div>` : ''}
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      class="service-qty-btn"
+                      aria-label="Giảm ${escapeHtml(srv.name)}"
+                      ${qty <= 0 ? 'disabled' : ''}
+                      onclick="changeServiceQty('${escapeHtml(srv.serviceId)}', -1)"
+                    >-</button>
+                    <span class="w-7 text-center text-sm font-extrabold text-slate-800 tabular-nums">${qty}</span>
+                    <button
+                      type="button"
+                      class="service-qty-btn"
+                      aria-label="Tăng ${escapeHtml(srv.name)}"
+                      onclick="changeServiceQty('${escapeHtml(srv.serviceId)}', 1)"
+                    >+</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+
+      /* ============================================================
+      - TOAST
+      - ============================================================ */
 
       function showToast(
         message,
@@ -1065,8 +1272,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * LOADING
-      * ============================================================ */
+      - LOADING
+      - ============================================================ */
 
       function setLoading(
         visible,
@@ -1095,8 +1302,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * AUTH
-      * ============================================================ */
+      - AUTH
+      - ============================================================ */
 
       function getToken() {
         return (
@@ -1108,8 +1315,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * DATE
-      * ============================================================ */
+      - DATE
+      - ============================================================ */
 
       function isValidDateDMY(value) {
         if (
@@ -1253,8 +1460,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * COURT / SUB FIELD
-      * ============================================================ */
+      - COURT / SUB FIELD
+      - ============================================================ */
 
       function getCourtId(court) {
         if (!court) {
@@ -1308,15 +1515,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * SLOT KEY
-      *
-      * Tất cả trạng thái phải về:
-      *
-      * SF008|19:30
-      * SF008|20:00
-      *
-      * Không sử dụng bookingCode ở đây.
-      * ============================================================ */
+      - SLOT KEY
+      - ============================================================ */
 
       function makeSlotKey(
         courtId,
@@ -1350,8 +1550,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * TIME
-      * ============================================================ */
+      - TIME
+      - ============================================================ */
 
       function getSlots() {
         if (
@@ -1408,8 +1608,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * PAST SLOTS
-      * ============================================================ */
+      - PAST SLOTS
+      - ============================================================ */
 
       function buildCurrentPastSlots() {
         const result = [];
@@ -1460,8 +1660,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * BOOKING ID / CODE
-      * ============================================================ */
+      - BOOKING ID / CODE
+      - ============================================================ */
 
       function resolveBookingCode(payload) {
         if (
@@ -1554,8 +1754,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * EXTRACT COURT ID FROM API DATA
-      * ============================================================ */
+      - EXTRACT COURT ID FROM API DATA
+      - ============================================================ */
 
       function extractCourtIdFromItem(item) {
         if (
@@ -1570,21 +1770,16 @@ html(lang="vi")
           item.sub_field_id,
           item.subfieldId,
           item.subfield_id,
-
           item.courtId,
           item.court_id,
-
           item.subField?._id,
           item.subField?.id,
           item.subField?.subFieldId,
-
           item.subfield?._id,
           item.subfield?.id,
           item.subfield?.subFieldId,
-
           item.court?._id,
           item.court?.id,
-
           item.subField?.value
         ];
 
@@ -1602,8 +1797,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * EXTRACT SLOT
-      * ============================================================ */
+      - EXTRACT SLOT
+      - ============================================================ */
 
       function extractSlotFromItem(item) {
         if (
@@ -1675,8 +1870,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * STATUS
-      * ============================================================ */
+      - STATUS
+      - ============================================================ */
 
       function normalizeStatus(value) {
         return String(
@@ -1687,26 +1882,6 @@ html(lang="vi")
       }
 
 
-      /*
-      * Các trạng thái đang chiếm slot:
-      *
-      * holding
-      * pending_payment
-      * paid
-      *
-      * Legacy:
-      * waiting
-      * submitted
-      * approved
-      *
-      * Không chiếm:
-      *
-      * cancelled
-      * canceled
-      * rejected
-      * expired
-      */
-
       function isActiveBookingStatus(status) {
         const normalized =
           normalizeStatus(status);
@@ -1715,8 +1890,6 @@ html(lang="vi")
           'holding',
           'pending_payment',
           'paid',
-
-          // legacy
           'waiting',
           'submitted',
           'approved'
@@ -1742,8 +1915,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * DETECT BOOKING OBJECT
-      * ============================================================ */
+      - DETECT BOOKING OBJECT
+      - ============================================================ */
 
       function looksLikeBooking(item) {
         if (
@@ -1767,8 +1940,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * ADD SLOT KEY
-      * ============================================================ */
+      - ADD SLOT KEY
+      - ============================================================ */
 
       function addSlotKey(
         target,
@@ -1787,28 +1960,9 @@ html(lang="vi")
 
         if (
           !normalizedCourtId ||
-          !normalizedSlot
-        ) {
-          return;
-        }
-
-        /*
-        * 24:00 chỉ là mốc đóng sân.
-        * Không phải slot đặt.
-        */
-        if (
-          normalizedSlot === '24:00'
-        ) {
-          return;
-        }
-
-        /*
-        * Chỉ nhận HH:mm.
-        */
-        if (
-          !/^\d{2}:\d{2}$/.test(
-            normalizedSlot
-          )
+          !normalizedSlot ||
+          normalizedSlot === '24:00' ||
+          !/^\d{2}:\d{2}$/.test(normalizedSlot)
         ) {
           return;
         }
@@ -1828,8 +1982,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * PARSE ONE SLOT ITEM
-      * ============================================================ */
+      - PARSE ONE SLOT ITEM
+      - ============================================================ */
 
       function parseOneSlotItem(
         slotItem,
@@ -1842,9 +1996,6 @@ html(lang="vi")
           const value =
             slotItem.trim();
 
-          /*
-          * SF008|19:30
-          */
           if (
             value.includes('|')
           ) {
@@ -1868,9 +2019,6 @@ html(lang="vi")
             return;
           }
 
-          /*
-          * 19:30
-          */
           addSlotKey(
             target,
             fallbackCourtId,
@@ -2017,9 +2165,6 @@ html(lang="vi")
           );
         }
 
-        /*
-        * lockedSlots / locks / locked
-        */
         const locked =
           item.lockedSlots ??
           item.locks ??
@@ -2039,9 +2184,6 @@ html(lang="vi")
           );
         }
 
-        /*
-        * pastSlots / past
-        */
         const past =
           item.pastSlots ??
           item.past;
@@ -2063,8 +2205,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * PARSE ARRAY
-      * ============================================================ */
+      - PARSE ARRAY
+      - ============================================================ */
 
       function parseSlotSource(
         source,
@@ -2081,11 +2223,6 @@ html(lang="vi")
         }
 
         source.forEach(item => {
-          /*
-          * String:
-          *
-          * SF008|19:30
-          */
           if (
             typeof item === 'string'
           ) {
@@ -2093,14 +2230,7 @@ html(lang="vi")
               item.trim();
 
             if (
-              value.includes('|')
-            ) {
-              parseOneSlotItem(
-                value,
-                fallbackCourtId,
-                stringTarget
-              );
-            } else if (
+              value.includes('|') ||
               fallbackCourtId
             ) {
               parseOneSlotItem(
@@ -2113,9 +2243,6 @@ html(lang="vi")
             return;
           }
 
-          /*
-          * Object
-          */
           if (
             item &&
             typeof item === 'object'
@@ -2132,39 +2259,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * SLOT LABEL
-      * ============================================================ */
-
-      function getSlotLabel(
-        slot,
-        booked,
-        locked,
-        past,
-        selected
-      ) {
-        if (booked) {
-          return 'Đã đặt';
-        }
-
-        if (locked) {
-          return 'Đang khóa';
-        }
-
-        if (past) {
-          return 'Đã qua';
-        }
-
-        if (selected) {
-          return 'Đang chọn';
-        }
-
-        return slot;
-      }
-
-
-      /* ============================================================
-      * RENDER SCHEDULE
-      * ============================================================ */
+      - RENDER SCHEDULE
+      - ============================================================ */
 
       function renderSchedule() {
         if (
@@ -2218,10 +2314,6 @@ html(lang="vi")
         const totalColumns =
           slots.length;
 
-        /*
-        * Nhãn giờ cuối cùng (giờ đóng sân).
-        * 00:00 nghĩa là đóng lúc nửa đêm => 24:00.
-        */
         const endLabel =
           (
             CLOSING_TIME &&
@@ -2249,11 +2341,6 @@ html(lang="vi")
             >
         `;
 
-
-        /* ==========================================================
-        * HEADER: nhãn giờ nằm trên vạch giữa hai ô
-        * ========================================================== */
-
         slots.forEach((slot, index) => {
           const classes = [
             'schedule-tick',
@@ -2277,11 +2364,6 @@ html(lang="vi")
             </div>
         `;
 
-
-        /* ==========================================================
-        * COURTS
-        * ========================================================== */
-
         COURTS.forEach(
           (
             court,
@@ -2302,13 +2384,7 @@ html(lang="vi")
               </div>
             `;
 
-
             slots.forEach((slot, slotIndex) => {
-              /*
-              * KEY CHÍNH:
-              *
-              * SF008|19:30
-              */
               const key =
                 makeSlotKey(
                   courtId,
@@ -2339,11 +2415,6 @@ html(lang="vi")
                 state === 'locked' ||
                 state === 'past';
 
-
-              /*
-              * Ô không ghi chữ. Thông tin giờ chỉ nằm trong
-              * aria-label để trình đọc màn hình vẫn dùng được.
-              */
               const stateText = {
                 available: 'còn trống',
                 selected: 'đang chọn',
@@ -2354,7 +2425,6 @@ html(lang="vi")
 
               const ariaLabel =
                 `${courtName}, ${slot} - ${addMinutesToTime(slot, 30)}, ${stateText}`;
-
 
               const classes = [
                 'slot',
@@ -2394,7 +2464,6 @@ html(lang="vi")
           }
         );
 
-
         html += `
           </div>
         `;
@@ -2407,8 +2476,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * SLOT EVENTS
-      * ============================================================ */
+      - SLOT EVENTS
+      - ============================================================ */
 
       function bindSlotEvents() {
         if (
@@ -2426,21 +2495,11 @@ html(lang="vi")
           button.addEventListener(
             'click',
             () => {
-
-              /*
-              * QUAN TRỌNG:
-              *
-              * booked/locked/past
-              * đã có disabled=true.
-              *
-              * Vì vậy click không chạy tiếp.
-              */
               if (
                 button.disabled
               ) {
                 return;
               }
-
 
               const courtId =
                 String(
@@ -2452,10 +2511,6 @@ html(lang="vi")
                   button.dataset.slot || ''
                 ).trim();
 
-
-              /*
-              * Kiểm tra realtime.
-              */
               if (
                 isPastSlot(
                   selectedDate,
@@ -2473,22 +2528,12 @@ html(lang="vi")
                 );
 
               if (
-                isSlotBooked(key)
-              ) {
-                return;
-              }
-
-              if (
+                isSlotBooked(key) ||
                 isSlotLocked(key)
               ) {
                 return;
               }
 
-
-              /*
-              * Không cho chọn nhiều sân con
-              * trong cùng một booking.
-              */
               if (
                 selectedCourtId &&
                 selectedCourtId !== courtId
@@ -2498,7 +2543,6 @@ html(lang="vi")
 
               selectedCourtId =
                 courtId;
-
 
               const index =
                 selectedSlots.indexOf(slot);
@@ -2516,18 +2560,15 @@ html(lang="vi")
                 );
               }
 
-
               selectedSlots.sort(
                 compareTimeSlots
               );
-
 
               if (
                 selectedSlots.length === 0
               ) {
                 selectedCourtId = null;
               }
-
 
               renderSchedule();
               updateSummary();
@@ -2562,7 +2603,6 @@ html(lang="vi")
                 selectedDate
             });
 
-
           const token =
             getToken();
 
@@ -2572,7 +2612,6 @@ html(lang="vi")
             headers.Authorization =
               `Bearer ${token}`;
           }
-
 
           const response =
             await fetch(
@@ -2584,14 +2623,12 @@ html(lang="vi")
               }
             );
 
-
           const result =
             await response
               .json()
               .catch(
                 () => ({})
               );
-
 
           if (
             !response.ok
@@ -2603,26 +2640,13 @@ html(lang="vi")
             );
           }
 
-
-          /*
-          * Xóa trạng thái cũ trước khi
-          * đọc trạng thái mới.
-          */
           bookedSlots = [];
           lockedSlots = [];
           pastSlots = [];
 
-
           const data =
             result?.data ??
             result;
-
-
-          /* ==========================================================
-          * TRƯỜNG HỢP:
-          *
-          * data = [...]
-          * ========================================================== */
 
           if (
             Array.isArray(data)
@@ -2634,11 +2658,6 @@ html(lang="vi")
               pastSlots
             );
           }
-
-
-          /* ==========================================================
-          * data.items
-          * ========================================================== */
 
           if (
             Array.isArray(
@@ -2653,29 +2672,6 @@ html(lang="vi")
             );
           }
 
-
-          /* ==========================================================
-          * data.slots
-          *
-          * Có thể là:
-          *
-          * [
-          *   {
-          *     subFieldId: "SF008",
-          *     slots: [...]
-          *   }
-          * ]
-          *
-          * hoặc:
-          *
-          * [
-          *   {
-          *     subFieldId: "SF008",
-          *     slot: "19:30"
-          *   }
-          * ]
-          * ========================================================== */
-
           if (
             Array.isArray(
               data?.slots
@@ -2689,18 +2685,12 @@ html(lang="vi")
             );
           }
 
-
-          /* ==========================================================
-          * bookedSlots
-          * ========================================================== */
-
           const bookings =
             data?.bookedSlots ??
             data?.bookings ??
             result?.bookedSlots ??
             result?.bookings ??
             [];
-
 
           if (
             Array.isArray(bookings)
@@ -2733,18 +2723,12 @@ html(lang="vi")
             });
           }
 
-
-          /* ==========================================================
-          * lockedSlots
-          * ========================================================== */
-
           const locks =
             data?.lockedSlots ??
             data?.locks ??
             result?.lockedSlots ??
             result?.locks ??
             [];
-
 
           if (
             Array.isArray(locks)
@@ -2780,16 +2764,10 @@ html(lang="vi")
             });
           }
 
-
-          /* ==========================================================
-          * SERVER PAST
-          * ========================================================== */
-
           const serverPast =
             data?.pastSlots ??
             result?.pastSlots ??
             [];
-
 
           if (
             Array.isArray(serverPast)
@@ -2825,11 +2803,6 @@ html(lang="vi")
             });
           }
 
-
-          /* ==========================================================
-          * REALTIME PAST
-          * ========================================================== */
-
           const realtimePast =
             buildCurrentPastSlots();
 
@@ -2838,7 +2811,6 @@ html(lang="vi")
               ...pastSlots,
               ...realtimePast
             ]);
-
 
           bookedSlots =
             uniqueArray(
@@ -2859,59 +2831,14 @@ html(lang="vi")
               )
             );
 
-          console.log(
-            '========================================'
-          );
-
-          console.log(
-            'SPORT HUB - BOOKING SLOT STATUS'
-          );
-
-          console.log(
-            'DATE:',
-            selectedDate
-          );
-
-          console.log(
-            'YARD:',
-            YARD_ID
-          );
-
-          console.log(
-            'RAW API RESULT:',
-            result
-          );
-
-          console.log(
-            'BOOKED SLOTS:',
-            bookedSlots
-          );
-
-          console.log(
-            'LOCKED SLOTS:',
-            lockedSlots
-          );
-
-          console.log(
-            'PAST SLOTS:',
-            pastSlots
-          );
-
-          console.log(
-            '========================================'
-          );
-
-
           renderSchedule();
           updateSummary();
 
         } catch (error) {
-
           console.error(
             'LOAD BOOKED SLOTS ERROR:',
             error
           );
-
 
           if (
             !bookedSlots.length &&
@@ -2921,10 +2848,8 @@ html(lang="vi")
               buildCurrentPastSlots();
           }
 
-
           renderSchedule();
           updateSummary();
-
 
           if (
             !options.silent
@@ -2943,14 +2868,10 @@ html(lang="vi")
 
 
       /* ============================================================
-      * TOTAL
-      *
-      * Giá là giá 1 GIỜ.
-      * Mỗi slot = 30 phút.
-      * => giá slot = giá giờ / 2.
-      * ============================================================ */
+      - TOTAL (TIỀN SÂN + TIỀN DỊCH VỤ)
+      - ============================================================ */
 
-      function calculateTotal() {
+      function calculateYardSubtotal() {
         if (
           selectedSlots.length === 0
         ) {
@@ -2975,15 +2896,23 @@ html(lang="vi")
             hourlyPrice / 2;
         });
 
-        return total;
+        return Math.round(total);
+      }
+
+      function calculateTotal() {
+        return calculateYardSubtotal() + calculateServicesTotal();
       }
 
 
       /* ============================================================
-      * SUMMARY
-      * ============================================================ */
+      - SUMMARY
+      - ============================================================ */
 
       function updateSummary() {
+        const yardSubtotal = calculateYardSubtotal();
+        const servicesTotal = calculateServicesTotal();
+        const grandTotal = yardSubtotal + servicesTotal;
+
         const summaryYard =
           document.getElementById(
             'summaryYard'
@@ -3004,11 +2933,25 @@ html(lang="vi")
             'summaryDuration'
           );
 
+        const summarySlotRange =
+          document.getElementById(
+            'summarySlotRange'
+          );
+
+        const summaryBreakdown =
+          document.getElementById(
+            'summaryBreakdown'
+          );
+
+        const servicesTotalBadge =
+          document.getElementById(
+            'servicesTotalBadge'
+          );
+
         const summaryTotal =
           document.getElementById(
             'summaryTotal'
           );
-
 
         if (
           summaryYard
@@ -3017,7 +2960,6 @@ html(lang="vi")
             YARD_NAME || '-';
         }
 
-
         if (
           summaryDate
         ) {
@@ -3025,7 +2967,6 @@ html(lang="vi")
             selectedDate ||
             'Chưa chọn';
         }
-
 
         if (
           summarySlotCount
@@ -3039,16 +2980,31 @@ html(lang="vi")
             formatDurationText(selectedSlots.length);
         }
 
+        if (summarySlotRange) {
+          summarySlotRange.textContent =
+            selectedSlots.length
+              ? formatSlotRangeText(selectedSlots)
+              : 'Chưa chọn';
+        }
+
+        if (summaryBreakdown) {
+          summaryBreakdown.textContent =
+            `${formatMoney(yardSubtotal)} • ${formatMoney(servicesTotal)}`;
+        }
+
+        if (servicesTotalBadge) {
+          servicesTotalBadge.textContent =
+            formatMoney(servicesTotal);
+        }
 
         if (
           summaryTotal
         ) {
           summaryTotal.textContent =
             formatMoney(
-              calculateTotal()
+              grandTotal
             );
         }
-
 
         if (
           confirmBookingBtn
@@ -3063,8 +3019,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * REALTIME VALIDATION
-      * ============================================================ */
+      - REALTIME VALIDATION
+      - ============================================================ */
 
       function validateSelectedSlotsRealtime() {
         if (
@@ -3074,11 +3030,6 @@ html(lang="vi")
         ) {
           return true;
         }
-
-
-        /* ==========================================================
-        * PAST
-        * ========================================================== */
 
         const invalidPast =
           selectedSlots.filter(
@@ -3097,7 +3048,6 @@ html(lang="vi")
             'warning'
           );
 
-
           selectedSlots =
             selectedSlots.filter(
               slot =>
@@ -3106,24 +3056,17 @@ html(lang="vi")
                 )
             );
 
-
           if (
             selectedSlots.length === 0
           ) {
             selectedCourtId = null;
           }
 
-
           renderSchedule();
           updateSummary();
 
           return false;
         }
-
-
-        /* ==========================================================
-        * BOOKED / LOCKED
-        * ========================================================== */
 
         const unavailable =
           selectedSlots.filter(
@@ -3141,7 +3084,6 @@ html(lang="vi")
             }
           );
 
-
         if (
           unavailable.length
         ) {
@@ -3150,11 +3092,6 @@ html(lang="vi")
             'warning'
           );
 
-
-          /*
-          * Bỏ những slot đã không còn khả dụng
-          * khỏi selectedSlots.
-          */
           selectedSlots =
             selectedSlots.filter(
               slot =>
@@ -3163,27 +3100,22 @@ html(lang="vi")
                 )
             );
 
-
           if (
             selectedSlots.length === 0
           ) {
             selectedCourtId = null;
           }
 
-
           renderSchedule();
           updateSummary();
-
 
           loadBookedSlots({
             force: true,
             silent: true
           });
 
-
           return false;
         }
-
 
         return true;
       }
@@ -3191,7 +3123,7 @@ html(lang="vi")
 
       function areSelectedSlotsContinuous() {
         const sortedSlots =
-          [...selectedSlots].sort();
+          [...selectedSlots].sort(compareTimeSlots);
 
         for (let index = 1; index < sortedSlots.length; index += 1) {
           const [previousHour, previousMinute] =
@@ -3214,8 +3146,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * MINI CALENDAR
-      * ============================================================ */
+      - MINI CALENDAR
+      - ============================================================ */
 
       const calendarToggle =
         document.getElementById(
@@ -3342,7 +3274,6 @@ html(lang="vi")
             selectedDate
           );
 
-
         if (selected) {
           calendarViewDate =
             new Date(
@@ -3364,7 +3295,6 @@ html(lang="vi")
             );
         }
 
-
         renderCalendar();
       }
 
@@ -3377,13 +3307,11 @@ html(lang="vi")
           return;
         }
 
-
         const year =
           calendarViewDate.getFullYear();
 
         const month =
           calendarViewDate.getMonth();
-
 
         const firstDay =
           new Date(
@@ -3392,7 +3320,6 @@ html(lang="vi")
             1
           );
 
-
         const daysInMonth =
           new Date(
             year,
@@ -3400,10 +3327,8 @@ html(lang="vi")
             0
           ).getDate();
 
-
         let mondayFirstIndex =
           firstDay.getDay() - 1;
-
 
         if (
           mondayFirstIndex < 0
@@ -3411,18 +3336,15 @@ html(lang="vi")
           mondayFirstIndex = 6;
         }
 
-
         const todayDate =
           startOfDay(
             new Date()
           );
 
-
         const selected =
           dmyToDate(
             selectedDate
           );
-
 
         calendarMonthTitle.textContent =
           new Intl.DateTimeFormat(
@@ -3435,9 +3357,7 @@ html(lang="vi")
             firstDay
           );
 
-
         calendarGrid.innerHTML = '';
-
 
         for (
           let i = 0;
@@ -3457,7 +3377,6 @@ html(lang="vi")
           );
         }
 
-
         for (
           let day = 1;
           day <= daysInMonth;
@@ -3470,16 +3389,13 @@ html(lang="vi")
               day
             );
 
-
           const dateString =
             dateToDMY(date);
-
 
           const button =
             document.createElement(
               'button'
             );
-
 
           button.type =
             'button';
@@ -3493,12 +3409,10 @@ html(lang="vi")
           button.dataset.date =
             dateString;
 
-
           button.setAttribute(
             'aria-label',
             `Chọn ngày ${dateString}`
           );
-
 
           if (
             isSameDay(
@@ -3510,7 +3424,6 @@ html(lang="vi")
               'today'
             );
           }
-
 
           if (
             selected &&
@@ -3528,7 +3441,6 @@ html(lang="vi")
               'date'
             );
           }
-
 
           if (
             date < todayDate
@@ -3554,24 +3466,20 @@ html(lang="vi")
             );
           }
 
-
           calendarGrid.appendChild(
             button
           );
         }
 
-
         const totalCells =
           mondayFirstIndex +
           daysInMonth;
-
 
         const trailing =
           (
             7 -
             (totalCells % 7)
           ) % 7;
-
 
         for (
           let i = 0;
@@ -3594,8 +3502,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * APPLY DATE
-      * ============================================================ */
+      - APPLY DATE
+      - ============================================================ */
 
       async function applySelectedDate(
         value
@@ -3611,16 +3519,13 @@ html(lang="vi")
           return;
         }
 
-
         const selected =
           dmyToDate(value);
-
 
         const todayDate =
           startOfDay(
             new Date()
           );
-
 
         if (
           !selected ||
@@ -3634,10 +3539,8 @@ html(lang="vi")
           return;
         }
 
-
         selectedDate =
           value;
-
 
         if (
           bookingDate
@@ -3646,10 +3549,8 @@ html(lang="vi")
             value;
         }
 
-
         selectedSlots = [];
         selectedCourtId = null;
-
 
         bookedSlots = [];
         lockedSlots = [];
@@ -3657,17 +3558,14 @@ html(lang="vi")
         pastSlots =
           buildCurrentPastSlots();
 
-
         syncCalendarWithSelectedDate();
         updateSummary();
         closeCalendar();
-
 
         setLoading(
           true,
           'Đang kiểm tra lịch sân...'
         );
-
 
         try {
           await loadBookedSlots({
@@ -3678,14 +3576,13 @@ html(lang="vi")
           setLoading(false);
         }
 
-
         updateSummary();
       }
 
 
       /* ============================================================
-      * CALENDAR OPEN / CLOSE
-      * ============================================================ */
+      - CALENDAR OPEN / CLOSE
+      - ============================================================ */
 
       function openCalendar() {
         if (
@@ -3694,14 +3591,11 @@ html(lang="vi")
           return;
         }
 
-
         syncCalendarWithSelectedDate();
-
 
         calendarPopover.classList.remove(
           'hidden'
         );
-
 
         if (
           bookingDate
@@ -3711,7 +3605,6 @@ html(lang="vi")
             'true'
           );
         }
-
 
         if (
           calendarToggle
@@ -3731,11 +3624,9 @@ html(lang="vi")
           return;
         }
 
-
         calendarPopover.classList.add(
           'hidden'
         );
-
 
         if (
           bookingDate
@@ -3745,7 +3636,6 @@ html(lang="vi")
             'false'
           );
         }
-
 
         if (
           calendarToggle
@@ -3765,7 +3655,6 @@ html(lang="vi")
           return;
         }
 
-
         if (
           calendarPopover.classList.contains(
             'hidden'
@@ -3784,12 +3673,7 @@ html(lang="vi")
         bookingDate.addEventListener(
           'click',
           event => {
-            /*
-            * Ngăn input date native của browser
-            * can thiệp nếu HTML cũ vẫn còn type=date.
-            */
             event.preventDefault();
-
             toggleCalendar();
           }
         );
@@ -3806,10 +3690,6 @@ html(lang="vi")
       }
 
 
-      /* ============================================================
-      * PREVIOUS MONTH
-      * ============================================================ */
-
       if (
         calendarPrevMonth
       ) {
@@ -3823,14 +3703,12 @@ html(lang="vi")
                 1
               );
 
-
             const currentMonthStart =
               new Date(
                 new Date().getFullYear(),
                 new Date().getMonth(),
                 1
               );
-
 
             const previousMonth =
               new Date(
@@ -3839,7 +3717,6 @@ html(lang="vi")
                 1
               );
 
-
             if (
               previousMonth <
               currentMonthStart
@@ -3847,20 +3724,14 @@ html(lang="vi")
               return;
             }
 
-
             calendarViewDate =
               previousMonth;
-
 
             renderCalendar();
           }
         );
       }
 
-
-      /* ============================================================
-      * NEXT MONTH
-      * ============================================================ */
 
       if (
         calendarNextMonth
@@ -3881,10 +3752,6 @@ html(lang="vi")
       }
 
 
-      /* ============================================================
-      * TODAY
-      * ============================================================ */
-
       if (
         calendarToday
       ) {
@@ -3899,10 +3766,6 @@ html(lang="vi")
       }
 
 
-      /* ============================================================
-      * CLOSE CALENDAR
-      * ============================================================ */
-
       if (
         calendarClose
       ) {
@@ -3912,10 +3775,6 @@ html(lang="vi")
         );
       }
 
-
-      /* ============================================================
-      * CLICK OUTSIDE CALENDAR
-      * ============================================================ */
 
       document.addEventListener(
         'click',
@@ -3929,10 +3788,8 @@ html(lang="vi")
             return;
           }
 
-
           const target =
             event.target;
-
 
           if (
             calendarPopover.contains(
@@ -3948,15 +3805,14 @@ html(lang="vi")
             return;
           }
 
-
           closeCalendar();
         }
       );
 
 
       /* ============================================================
-      * MODAL
-      * ============================================================ */
+      - MODAL
+      - ============================================================ */
 
       function openConfirmModal() {
         if (
@@ -3972,19 +3828,16 @@ html(lang="vi")
           return;
         }
 
-
         if (
           !validateSelectedSlotsRealtime()
         ) {
           return;
         }
 
-
         const court =
           findCourtById(
             selectedCourtId
           );
-
 
         const courtName =
           court
@@ -3994,6 +3847,10 @@ html(lang="vi")
               )
             : 'Sân';
 
+        const yardSubtotal = calculateYardSubtotal();
+        const selectedServices = getSelectedServicesDetail();
+        const servicesTotal = calculateServicesTotal();
+        const grandTotal = yardSubtotal + servicesTotal;
 
         const confirmYard =
           document.getElementById(
@@ -4015,11 +3872,25 @@ html(lang="vi")
             'confirmDuration'
           );
 
+        const confirmYardSubtotal =
+          document.getElementById(
+            'confirmYardSubtotal'
+          );
+
+        const confirmServicesTotal =
+          document.getElementById(
+            'confirmServicesTotal'
+          );
+
+        const confirmServicesList =
+          document.getElementById(
+            'confirmServicesList'
+          );
+
         const confirmTotal =
           document.getElementById(
             'confirmTotal'
           );
-
 
         if (
           confirmYard
@@ -4028,14 +3899,12 @@ html(lang="vi")
             courtName;
         }
 
-
         if (
           confirmDate
         ) {
           confirmDate.textContent =
             selectedDate;
         }
-
 
         if (
           confirmSlots
@@ -4051,16 +3920,38 @@ html(lang="vi")
             formatDurationText(selectedSlots.length);
         }
 
+        if (confirmYardSubtotal) {
+          confirmYardSubtotal.textContent =
+            formatMoney(yardSubtotal);
+        }
+
+        if (confirmServicesTotal) {
+          confirmServicesTotal.textContent =
+            formatMoney(servicesTotal);
+        }
+
+        if (confirmServicesList) {
+          if (!selectedServices.length) {
+            confirmServicesList.innerHTML =
+              '<div class="text-slate-400">Không chọn dịch vụ đi kèm</div>';
+          } else {
+            confirmServicesList.innerHTML = selectedServices.map(s => `
+              <div class="flex items-center justify-between gap-2">
+                <span>• ${escapeHtml(s.name)} (${s.quantity} ${escapeHtml(s.unit)})</span>
+                <span class="font-semibold text-slate-700 tabular-nums">${formatMoney(s.lineTotal)}</span>
+              </div>
+            `).join('');
+          }
+        }
 
         if (
           confirmTotal
         ) {
           confirmTotal.textContent =
             formatMoney(
-              calculateTotal()
+              grandTotal
             );
         }
-
 
         if (
           confirmModal
@@ -4082,7 +3973,6 @@ html(lang="vi")
         ) {
           return;
         }
-
 
         confirmModal.classList.add(
           'hidden'
@@ -4155,8 +4045,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * CREATE BOOKING
-      * ============================================================ */
+      - CREATE BOOKING
+      - ============================================================ */
 
       async function createBooking() {
         if (
@@ -4164,7 +4054,6 @@ html(lang="vi")
         ) {
           return;
         }
-
 
         if (
           !selectedDate ||
@@ -4180,7 +4069,6 @@ html(lang="vi")
           return;
         }
 
-
         if (
           !selectedCourtId ||
           !selectedSlots.length
@@ -4193,7 +4081,6 @@ html(lang="vi")
           return;
         }
 
-
         if (!areSelectedSlotsContinuous()) {
           showToast(
             'Các khung giờ phải liên tục, mỗi khung cách nhau 30 phút. Vui lòng bỏ chọn các khung giờ bị ngắt quãng rồi thử lại.',
@@ -4202,7 +4089,6 @@ html(lang="vi")
 
           return;
         }
-
 
         if (
           !validateSelectedSlotsRealtime()
@@ -4231,7 +4117,6 @@ html(lang="vi")
             }
           );
 
-
         if (
           unavailable.length
         ) {
@@ -4240,27 +4125,22 @@ html(lang="vi")
             'warning'
           );
 
-
           await loadBookedSlots({
             force: true,
             silent: true
           });
 
-
           return;
         }
 
-
         const token =
           getToken();
-
 
         if (!token) {
           showToast(
             'Vui lòng đăng nhập trước khi đặt sân.',
             'warning'
           );
-
 
           setTimeout(
             () => {
@@ -4270,14 +4150,11 @@ html(lang="vi")
             800
           );
 
-
           return;
         }
 
-
         isSubmitting = true;
         redirectingToPayment = false;
-
 
         if (
           submitBookingBtn
@@ -4286,7 +4163,6 @@ html(lang="vi")
             true;
         }
 
-
         if (
           confirmBookingBtn
         ) {
@@ -4294,12 +4170,10 @@ html(lang="vi")
             true;
         }
 
-
         setLoading(
           true,
           'Đang tạo booking...'
         );
-
 
         try {
           const payload = {
@@ -4313,15 +4187,11 @@ html(lang="vi")
               selectedDate,
 
             slots:
-              [...selectedSlots]
+              [...selectedSlots],
+
+            services:
+              getSelectedServicesPayload()
           };
-
-
-          console.log(
-            'CREATE BOOKING PAYLOAD:',
-            payload
-          );
-
 
           const response =
             await fetch(
@@ -4344,7 +4214,6 @@ html(lang="vi")
               }
             );
 
-
           const result =
             await response
               .json()
@@ -4352,35 +4221,16 @@ html(lang="vi")
                 () => ({})
               );
 
-
-          console.log(
-            'CREATE BOOKING STATUS:',
-            response.status
-          );
-
-          console.log(
-            'CREATE BOOKING RESULT:',
-            result
-          );
-
-
           if (
             !response.ok
           ) {
-
-            /*
-            * Backend 409:
-            * slot vừa bị người khác đặt.
-            */
             if (
               response.status === 409
             ) {
-
               await loadBookedSlots({
                 force: true,
                 silent: true
               });
-
 
               const conflictSlots =
                 result?.bookedSlots ||
@@ -4390,7 +4240,6 @@ html(lang="vi")
                 result?.data?.lockedSlots ||
                 result?.data?.pastSlots ||
                 [];
-
 
               if (
                 Array.isArray(
@@ -4403,13 +4252,11 @@ html(lang="vi")
                 );
               }
 
-
               throw new Error(
                 result.message ||
                 'Khung giờ vừa thay đổi trạng thái. Vui lòng chọn lại.'
               );
             }
-
 
             throw new Error(
               result.message ||
@@ -4418,16 +4265,10 @@ html(lang="vi")
             );
           }
 
-
-          /* ==========================================================
-          * BOOKING RESPONSE
-          * ========================================================== */
-
           const bookingData =
             result?.data ||
             result?.booking ||
             result;
-
 
           const bookingId =
             resolveBookingId(
@@ -4437,7 +4278,6 @@ html(lang="vi")
               bookingData
             );
 
-
           const bookingCode =
             resolveBookingCode(
               result
@@ -4446,24 +4286,6 @@ html(lang="vi")
               bookingData
             );
 
-
-          console.log(
-            'BOOKING INTERNAL ID:',
-            bookingId
-          );
-
-
-          console.log(
-            'BOOKING CODE:',
-            bookingCode
-          );
-
-
-          /*
-          * _id:
-          *
-          * BK001
-          */
           if (
             !bookingId ||
             !/^BK\d{3,}$/.test(
@@ -4475,12 +4297,6 @@ html(lang="vi")
             );
           }
 
-
-          /*
-          * bookingCode:
-          *
-          * BKC00001
-          */
           if (
             !bookingCode
           ) {
@@ -4488,7 +4304,6 @@ html(lang="vi")
               'API tạo booking không trả về bookingCode.'
             );
           }
-
 
           if (
             !BOOKING_CODE_REGEX.test(
@@ -4500,42 +4315,25 @@ html(lang="vi")
             );
           }
 
-
-          /*
-          * Payment sử dụng bookingCode.
-          *
-          * Không sử dụng BK001 cho URL payment.
-          */
           const paymentUrl =
             `/payment/${encodeURIComponent(
               bookingCode
             )}`;
-
-
-          console.log(
-            'REDIRECT PAYMENT:',
-            paymentUrl
-          );
-
 
           showToast(
             `Tạo đơn thành công.`,
             'success'
           );
 
-
           closeModal();
-
 
           redirectingToPayment =
             true;
-
 
           setLoading(
             true,
             'Đang chuyển sang trang thanh toán...'
           );
-
 
           setTimeout(
             () => {
@@ -4547,16 +4345,13 @@ html(lang="vi")
           );
 
         } catch (error) {
-
           console.error(
             'CREATE BOOKING ERROR:',
             error
           );
 
-
           redirectingToPayment =
             false;
-
 
           showToast(
             error?.message ||
@@ -4565,10 +4360,8 @@ html(lang="vi")
           );
 
         } finally {
-
           isSubmitting =
             false;
-
 
           if (
             submitBookingBtn
@@ -4577,7 +4370,6 @@ html(lang="vi")
               false;
           }
 
-
           if (
             confirmBookingBtn
           ) {
@@ -4585,9 +4377,7 @@ html(lang="vi")
               false;
           }
 
-
           updateSummary();
-
 
           if (
             !redirectingToPayment
@@ -4614,14 +4404,13 @@ html(lang="vi")
 
 
       /* ============================================================
-      * BACK BUTTON
-      * ============================================================ */
+      - BACK BUTTON
+      - ============================================================ */
 
       const backBtn =
         document.getElementById(
           'backBtn'
         );
-
 
       if (
         backBtn
@@ -4643,11 +4432,10 @@ html(lang="vi")
 
 
       /* ============================================================
-      * REALTIME CLOCK
-      * ============================================================ */
+      - REALTIME CLOCK
+      - ============================================================ */
 
       let lastMinuteKey = '';
-
 
       function getMinuteKey() {
         const now =
@@ -4662,7 +4450,6 @@ html(lang="vi")
         );
       }
 
-
       function startRealtimeClock() {
         if (
           clockRefreshTimer
@@ -4672,18 +4459,14 @@ html(lang="vi")
           );
         }
 
-
         lastMinuteKey =
           getMinuteKey();
-
 
         clockRefreshTimer =
           setInterval(
             () => {
-
               const currentKey =
                 getMinuteKey();
-
 
               if (
                 currentKey ===
@@ -4692,18 +4475,14 @@ html(lang="vi")
                 return;
               }
 
-
               lastMinuteKey =
                 currentKey;
-
 
               if (
                 isTodaySelectedDate()
               ) {
-
                 pastSlots =
                   buildCurrentPastSlots();
-
 
                 const expiredSelected =
                   selectedSlots.filter(
@@ -4714,11 +4493,9 @@ html(lang="vi")
                       )
                   );
 
-
                 if (
                   expiredSelected.length
                 ) {
-
                   selectedSlots =
                     selectedSlots.filter(
                       slot =>
@@ -4727,7 +4504,6 @@ html(lang="vi")
                         )
                     );
 
-
                   if (
                     selectedSlots.length === 0
                   ) {
@@ -4735,13 +4511,11 @@ html(lang="vi")
                       null;
                   }
 
-
                   showToast(
                     `Khung giờ ${expiredSelected.join(', ')} đã bắt đầu và không thể tiếp tục đặt.`,
                     'warning'
                   );
                 }
-
 
                 renderSchedule();
                 updateSummary();
@@ -4753,24 +4527,8 @@ html(lang="vi")
 
 
       /* ============================================================
-      * REFRESH BOOKING STATUS
-      *
-      * Mỗi 30 giây lấy lại trạng thái.
-      *
-      * Ví dụ:
-      *
-      * User A đang xem 19:30
-      *
-      * User B vừa đặt 19:30
-      *
-      * Sau tối đa 30 giây:
-      *
-      * 19:30 -> Đã đặt
-      * disabled = true
-      *
-      * Ngoài ra backend vẫn kiểm tra 409
-      * khi POST để chống race-condition.
-      * ============================================================ */
+      - REFRESH BOOKING STATUS
+      - ============================================================ */
 
       function startSlotRefresh() {
         if (
@@ -4781,18 +4539,15 @@ html(lang="vi")
           );
         }
 
-
         slotRefreshTimer =
           setInterval(
             async () => {
-
               if (
                 !selectedDate ||
                 document.hidden
               ) {
                 return;
               }
-
 
               await loadBookedSlots({
                 force: true,
@@ -4805,25 +4560,21 @@ html(lang="vi")
 
 
       /* ============================================================
-      * VISIBILITY
-      * ============================================================ */
+      - VISIBILITY
+      - ============================================================ */
 
       document.addEventListener(
         'visibilitychange',
         async () => {
-
           if (
             !document.hidden &&
             selectedDate
           ) {
-
             pastSlots =
               buildCurrentPastSlots();
 
-
             renderSchedule();
             updateSummary();
-
 
             await loadBookedSlots({
               force: true,
@@ -4835,12 +4586,11 @@ html(lang="vi")
 
 
       /* ============================================================
-      * INITIAL DATE
-      * ============================================================ */
+      - INITIAL STATE
+      - ============================================================ */
 
       const today =
         getTodayDMY();
-
 
       if (
         bookingDate
@@ -4849,147 +4599,22 @@ html(lang="vi")
           today;
       }
 
-
       selectedDate =
         today;
 
-
-      /* ============================================================
-      * INITIAL CALENDAR
-      * ============================================================ */
-
       syncCalendarWithSelectedDate();
-
-
-      /* ============================================================
-      * INITIAL PAST
-      * ============================================================ */
 
       pastSlots =
         buildCurrentPastSlots();
 
-
-      /* ============================================================
-      * INITIAL RENDER
-      *
-      * Lúc này chưa có API booking.
-      * Các slot sẽ hiển thị available/past.
-      *
-      * Sau khi loadBookedSlots() chạy,
-      * renderSchedule() sẽ render lại:
-      *
-      * SF008|19:30
-      * =>
-      * Đã đặt
-      * disabled
-      * ============================================================ */
-
       renderSchedule();
-
+      renderServicesList();
       updateSummary();
-
-
-      /* ============================================================
-      * LOAD CURRENT BOOKING STATUS
-      * ============================================================ */
 
       loadBookedSlots({
         force: true,
         silent: false
       });
 
-
-      /* ============================================================
-      * START REALTIME
-      * ============================================================ */
-
       startRealtimeClock();
-
       startSlotRefresh();
-
-
-      /* ============================================================
-      * DEBUG
-      * ============================================================ */
-
-      console.log(
-        '========================================'
-      );
-
-      console.log(
-        'SPORT HUB BOOKING DETAIL'
-      );
-
-      console.log(
-        'DATE FORMAT:',
-        'DD/MM/YYYY'
-      );
-
-      console.log(
-        'BOOKING ID FORMAT:',
-        'BK001, BK002, BK003...'
-      );
-
-      console.log(
-        'BOOKING CODE FORMAT:',
-        'BKC00001, BKC00002, BKC00003...'
-      );
-
-      console.log(
-        'TODAY:',
-        today
-      );
-
-      console.log(
-        'YARD_ID:',
-        YARD_ID
-      );
-
-      console.log(
-        'YARD_NAME:',
-        YARD_NAME
-      );
-
-      console.log(
-        'AREA_NAME:',
-        AREA_NAME
-      );
-
-      console.log(
-        'MORNING_PRICE:',
-        MORNING_PRICE
-      );
-
-      console.log(
-        'EVENING_PRICE:',
-        EVENING_PRICE
-      );
-
-      console.log(
-        'OPENING_TIME:',
-        OPENING_TIME
-      );
-
-      console.log(
-        'CLOSING_TIME:',
-        CLOSING_TIME
-      );
-
-      console.log(
-        'YARD_TIME_SLOTS:',
-        YARD_TIME_SLOTS
-      );
-
-      console.log(
-        'COURTS:',
-        COURTS
-      );
-
-      console.log(
-        'PAST SLOTS:',
-        pastSlots
-      );
-
-      console.log(
-        '========================================'
-      );

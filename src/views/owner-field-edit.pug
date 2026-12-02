@@ -36,6 +36,10 @@ html(lang="vi")
         overflow-x: hidden;
       }
 
+      .hidden {
+        display: none !important;
+      }
+
       /* ===== SIDEBAR CỐ ĐỊNH ===== */
 
       body.owner-body #ownerSidebarWrapper {
@@ -147,6 +151,11 @@ html(lang="vi")
       .form-input:focus {
         border-color: #2563eb;
         box-shadow: 0 0 0 4px rgba(37, 99, 235, .12);
+      }
+
+      select.form-input {
+        appearance: none;
+        padding-right: 40px;
       }
 
       .form-textarea {
@@ -467,25 +476,50 @@ html(lang="vi")
                         | Danh mục sân
                         span(class="text-red-500 ml-1") *
 
-                      select#categoryId.form-input(
-                        name="categoryId"
-                        required
-                      )
-                        option(value="") Đang tải danh mục...
+                      div.relative
+                        select#categoryId.form-input(
+                          name="categoryId"
+                          required
+                        )
+                          option(value="") Đang tải danh mục...
+                        i(class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none")
 
                     div
                       label(
-                        for="areaId"
+                        for="editCitySelect"
                         class="block text-sm font-semibold text-slate-700 mb-2"
                       )
-                        | Khu vực
+                        | Khu vực (Thành phố → Phường → Tổ)
                         span(class="text-red-500 ml-1") *
 
-                      select#areaId.form-input(
+                      div.space-y-3
+                        //- Cấp 1: Thành phố
+                        div.relative
+                          select#editCitySelect.form-input
+                            option(value="") Đang tải khu vực...
+                          i(class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none")
+
+                        //- Cấp 2: Phường (chỉ hiện khi đã chọn Thành phố)
+                        div#editWardGroup.relative.hidden
+                          select#editWardSelect.form-input
+                            option(value="") -- Tất cả / Toàn thành phố --
+                          i(class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none")
+
+                        //- Cấp 3: Tổ (chỉ hiện khi đã chọn Phường)
+                        div#editGroupStep.relative.hidden
+                          select#editGroupSelect.form-input
+                            option(value="") -- Tất cả / Toàn phường --
+                          i(class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-xs text-slate-400 pointer-events-none")
+
+                      input#areaId(
+                        type="hidden"
                         name="areaId"
+                        value=yard.areaId || ''
                         required
                       )
-                        option(value="") Đang tải khu vực...
+
+                      p#editAreaPathHint(class="text-xs text-slate-400 mt-2")
+                        | Chọn thành phố để mở các phường/tổ tương ứng.
 
                     div(class="md:col-span-2")
                       label(
@@ -674,7 +708,7 @@ html(lang="vi")
                         | và đóng
                         strong(class="mx-1") 24:00
                         | sẽ nhận các khung bắt đầu từ 06:00 đến 23:30.
-                        
+
               section.form-card
                 div.form-card-header
                   div(class="flex items-center gap-3")
@@ -923,6 +957,12 @@ html(lang="vi")
 
         const categorySelect = $('categoryId');
         const areaSelect = $('areaId');
+        const editCitySelect = $('editCitySelect');
+        const editWardGroup = $('editWardGroup');
+        const editWardSelect = $('editWardSelect');
+        const editGroupStep = $('editGroupStep');
+        const editGroupSelect = $('editGroupSelect');
+        const editAreaPathHint = $('editAreaPathHint');
 
         const addSubFieldBtn = $('addSubFieldBtn');
         const addFirstSubField = $('addFirstSubField');
@@ -1433,7 +1473,7 @@ html(lang="vi")
         }
 
         // ============================================================
-        // IMAGE URL
+        // IMAGE URL & HELPERS
         // ============================================================
 
         function normalizeImageUrl(value) {
@@ -1471,10 +1511,6 @@ html(lang="vi")
           return `/uploads/${image}`;
         }
 
-        // ============================================================
-        // HTML ESCAPE
-        // ============================================================
-
         function escapeHtml(value) {
           return String(value ?? '')
             .replace(/&/g, '&amp;')
@@ -1483,10 +1519,6 @@ html(lang="vi")
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#039;');
         }
-
-        // ============================================================
-        // TOAST
-        // ============================================================
 
         function showToast(message, type = 'success') {
           const container = $('toastContainer');
@@ -1531,10 +1563,6 @@ html(lang="vi")
             toast.remove();
           }, 4000);
         }
-
-        // ============================================================
-        // FETCH
-        // ============================================================
 
         async function fetchList(url, fallbackMessage) {
           const response = await fetch(url, {
@@ -1631,12 +1659,110 @@ html(lang="vi")
         }
 
         // ============================================================
-        // LOAD AREAS
+        // KHU VỰC PHÂN CẤP: THÀNH PHỐ -> PHƯỜNG -> TỔ
         // ============================================================
 
+        function syncEditAreaCascadeUI() {
+          const cityVal = editCitySelect ? editCitySelect.value : '';
+          const wardVal = editWardSelect ? editWardSelect.value : '';
+
+          if (editWardGroup) {
+            editWardGroup.classList.toggle('hidden', !cityVal);
+          }
+          if (editGroupStep) {
+            editGroupStep.classList.toggle('hidden', !(cityVal && wardVal));
+          }
+        }
+
+        function populateEditWardOptions(preselectWard = '') {
+          const cityVal = editCitySelect ? editCitySelect.value : '';
+          if (!editWardSelect) return;
+
+          const wards = [...new Set(
+            areas
+              .filter(a => String(a.city || '').trim() === cityVal)
+              .map(a => String(a.ward || '').trim())
+              .filter(Boolean)
+          )].sort((a, b) => a.localeCompare(b, 'vi'));
+
+          editWardSelect.innerHTML =
+            '<option value="">-- Tất cả / Toàn thành phố --</option>' +
+            wards.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('');
+
+          if (preselectWard && wards.includes(preselectWard)) {
+            editWardSelect.value = preselectWard;
+          }
+        }
+
+        function populateEditGroupOptions(preselectGroup = '') {
+          const cityVal = editCitySelect ? editCitySelect.value : '';
+          const wardVal = editWardSelect ? editWardSelect.value : '';
+          if (!editGroupSelect) return;
+
+          const groups = [...new Set(
+            areas
+              .filter(a =>
+                String(a.city || '').trim() === cityVal &&
+                String(a.ward || '').trim() === wardVal
+              )
+              .map(a => String(a.group || '').trim())
+              .filter(Boolean)
+          )].sort((a, b) => a.localeCompare(b, 'vi'));
+
+          editGroupSelect.innerHTML =
+            '<option value="">-- Tất cả / Toàn phường --</option>' +
+            groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+
+          if (preselectGroup && groups.includes(preselectGroup)) {
+            editGroupSelect.value = preselectGroup;
+          }
+        }
+
+        function resolveEditAreaId() {
+          const cityVal = editCitySelect ? editCitySelect.value : '';
+          const wardVal = editWardSelect ? editWardSelect.value : '';
+          const groupVal = editGroupSelect ? editGroupSelect.value : '';
+
+          const matched =
+            areas.find(a =>
+              String(a.city || '').trim() === cityVal &&
+              String(a.ward || '').trim() === wardVal &&
+              String(a.group || '').trim() === groupVal
+            ) ||
+            areas.find(a =>
+              String(a.city || '').trim() === cityVal &&
+              String(a.ward || '').trim() === wardVal &&
+              !String(a.group || '').trim()
+            ) ||
+            areas.find(a =>
+              String(a.city || '').trim() === cityVal &&
+              String(a.ward || '').trim() === wardVal
+            ) ||
+            areas.find(a =>
+              String(a.city || '').trim() === cityVal
+            );
+
+          const resolvedId = matched
+            ? String(matched._id || matched.id || matched.areaId || '').trim()
+            : '';
+
+          if (areaSelect) {
+            areaSelect.value = resolvedId;
+          }
+
+          if (editAreaPathHint) {
+            const parts = [cityVal, wardVal, groupVal].filter(Boolean);
+            editAreaPathHint.textContent = parts.length
+              ? `Đang chọn: ${parts.join(' → ')}${resolvedId ? ` (Mã: ${resolvedId})` : ''}`
+              : 'Chọn thành phố để mở các phường/tổ tương ứng.';
+          }
+        }
+
         async function loadAreas() {
-          areaSelect.innerHTML =
-            '<option value="">Đang tải khu vực...</option>';
+          if (editCitySelect) {
+            editCitySelect.innerHTML =
+              '<option value="">Đang tải khu vực...</option>';
+          }
 
           try {
             const result = await fetchList(
@@ -1644,7 +1770,7 @@ html(lang="vi")
               'Không thể tải khu vực'
             );
 
-            const areas = Array.isArray(result)
+            areas = Array.isArray(result)
               ? result
               : (
                 result.areas ||
@@ -1652,47 +1778,43 @@ html(lang="vi")
                 []
               );
 
-            areaSelect.innerHTML =
-              '<option value="">-- Chọn khu vực --</option>';
+            const cities = [...new Set(
+              areas
+                .map(a => String(a.city || a.name || a.areaName || '').trim())
+                .filter(Boolean)
+            )].sort((a, b) => a.localeCompare(b, 'vi'));
 
-            areas.forEach(area => {
-              const id =
-                area._id ||
-                area.id ||
-                area.areaId ||
-                '';
+            if (!editCitySelect) return;
 
-              const name =
-                area.city ||
-                area.name ||
-                area.areaName ||
-                id;
+            editCitySelect.innerHTML =
+              '<option value="">-- Chọn thành phố --</option>' +
+              cities.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
-              if (!id) return;
+            const matchedInitial = areas.find(a =>
+              String(a._id || a.id || a.areaId || '').trim() === String(initialAreaId || '').trim()
+            );
 
-              const option =
-                document.createElement('option');
+            if (matchedInitial) {
+              editCitySelect.value = String(matchedInitial.city || '').trim();
+              populateEditWardOptions(String(matchedInitial.ward || '').trim());
+              populateEditGroupOptions(String(matchedInitial.group || '').trim());
+            } else {
+              populateEditWardOptions('');
+              populateEditGroupOptions('');
+            }
 
-              option.value = id;
-              option.textContent = name;
-
-              if (
-                String(id) ===
-                String(initialAreaId)
-              ) {
-                option.selected = true;
-              }
-
-              areaSelect.appendChild(option);
-            });
+            syncEditAreaCascadeUI();
+            resolveEditAreaId();
           } catch (error) {
             console.error(
               'LOAD AREAS ERROR:',
               error
             );
 
-            areaSelect.innerHTML =
-              '<option value="">Không thể tải khu vực</option>';
+            if (editCitySelect) {
+              editCitySelect.innerHTML =
+                '<option value="">Không thể tải khu vực</option>';
+            }
 
             showToast(
               error.message ||
@@ -1701,6 +1823,27 @@ html(lang="vi")
             );
           }
         }
+
+        editCitySelect?.addEventListener('change', () => {
+          if (editWardSelect) editWardSelect.value = '';
+          if (editGroupSelect) editGroupSelect.value = '';
+          populateEditWardOptions('');
+          populateEditGroupOptions('');
+          syncEditAreaCascadeUI();
+          resolveEditAreaId();
+        });
+
+        editWardSelect?.addEventListener('change', () => {
+          if (editGroupSelect) editGroupSelect.value = '';
+          populateEditGroupOptions('');
+          syncEditAreaCascadeUI();
+          resolveEditAreaId();
+        });
+
+        editGroupSelect?.addEventListener('change', () => {
+          syncEditAreaCascadeUI();
+          resolveEditAreaId();
+        });
 
         categorySelect.addEventListener('change', async () => {
           subFields = subFields.map(subField => ({
@@ -2030,6 +2173,8 @@ html(lang="vi")
           async function (event) {
             event.preventDefault();
 
+            resolveEditAreaId();
+
             const nameInput = $('name');
 
             if (!nameInput.value.trim()) {
@@ -2058,7 +2203,7 @@ html(lang="vi")
                 'error'
               );
 
-              areaSelect.focus();
+              editCitySelect?.focus();
               return;
             }
 
@@ -2117,10 +2262,6 @@ html(lang="vi")
               return;
             }
 
-            // --------------------------------------------------------
-            // TIME
-            // --------------------------------------------------------
-
             if (!validateTime()) {
               showToast(
                 'Vui lòng kiểm tra lại thời gian.',
@@ -2154,10 +2295,6 @@ html(lang="vi")
               return;
             }
 
-            // --------------------------------------------------------
-            // LOADING
-            // --------------------------------------------------------
-
             submitBtn.disabled = true;
 
             submitBtn.classList.add(
@@ -2170,11 +2307,9 @@ html(lang="vi")
               <span>Đang lưu...</span>
             `;
 
-            // --------------------------------------------------------
-            // REQUEST
-            // --------------------------------------------------------
-
             try {
+              syncSubFieldsInput();
+
               const formData =
                 new FormData(form);
 
@@ -2261,7 +2396,6 @@ html(lang="vi")
         );
 
         async function init() {
-          // Chuẩn hóa giá trị cũ
           const currentOpening =
             String(
               openingTime.value || ''

@@ -21,8 +21,22 @@ function getCityFromLocation(location) {
     : String(location).trim();
 }
 
+function formatAreaHierarchy(area, fallbackLocation = '') {
+  if (area && typeof area === 'object') {
+    const parts = [area.city, area.ward, area.group]
+      .map((item) => String(item || '').trim())
+      .filter(Boolean);
+
+    if (parts.length > 0) {
+      return parts.join(' → ');
+    }
+  }
+
+  return getCityFromLocation(fallbackLocation) || 'Đang cập nhật';
+}
+
 /**
- * Lấy danh sách hình ảnh của sân
+- Lấy danh sách hình ảnh của sân
  */
 function getYardImages(yard) {
   const images = [];
@@ -159,7 +173,7 @@ async function attachReviewStats(venues) {
 }
 
 /**
- * Escape ký tự đặc biệt để dùng trong RegExp
+- Escape ký tự đặc biệt để dùng trong RegExp
  */
 function escapeRegex(value) {
   return String(value).replace(
@@ -169,19 +183,19 @@ function escapeRegex(value) {
 }
 
 /**
- * =========================================================
- * TRANSFORM SUB FIELD
- * =========================================================
+- =========================================================
+- TRANSFORM SUB FIELD
+- =========================================================
  *
- * SubField được lấy từ collection:
+- SubField được lấy từ collection:
  *
- * sub_fields
+- sub_fields
  *
- * và TypeYard được lookup thông qua:
+- và TypeYard được lookup thông qua:
  *
- * sub_fields.typeYardId
- *        ↓
- * type_yards._id
+- sub_fields.typeYardId
+-        ↓
+- type_yards._id
  */
 function transformSubField(subField) {
   if (!subField) {
@@ -212,27 +226,27 @@ function transformSubField(subField) {
 
   return {
     /**
-     * ID SubField
+- ID SubField
      */
     _id: id,
     id,
 
     /**
-     * Yard
+- Yard
      */
     yardId: String(
       subField.yardId || ''
     ).trim(),
 
     /**
-     * Tên sân con
+- Tên sân con
      */
     name:
       subField.name ||
       'Sân',
 
     /**
-     * TypeYard
+- TypeYard
      */
     typeYardId,
 
@@ -256,16 +270,16 @@ function transformSubField(subField) {
       : null,
 
     /**
-     * Tên loại sân
+- Tên loại sân
      *
-     * Ví dụ:
-     * "Sân 5 người"
-     * "Sân 7 người"
+- Ví dụ:
+- "Sân 5 người"
+- "Sân 7 người"
      */
     typeYardName,
 
     /**
-     * Trạng thái
+- Trạng thái
      */
     status:
       subField.status ||
@@ -274,9 +288,9 @@ function transformSubField(subField) {
 }
 
 /**
- * =========================================================
- * TRANSFORM YARD
- * =========================================================
+- =========================================================
+- TRANSFORM YARD
+- =========================================================
  */
 function transformYard(yard) {
   if (!yard) {
@@ -286,7 +300,7 @@ function transformYard(yard) {
   const images = getYardImages(yard);
 
   /**
-   * SubField đã được lookup từ collection sub_fields
+- SubField đã được lookup từ collection sub_fields
    */
   const subFields = Array.isArray(yard.subFields)
     ? yard.subFields
@@ -295,17 +309,17 @@ function transformYard(yard) {
     : [];
 
   /**
-   * Category
+- Category
    */
   const category = yard.category || null;
 
   /**
-   * Area
+- Area
    */
   const area = yard.area || null;
 
   /**
-   * Owner
+- Owner
    */
   const owner = yard.owner || null;
 
@@ -325,35 +339,32 @@ function transformYard(yard) {
     category?.name ||
     'Thể thao';
 
-  const areaName =
-    area?.city ||
-    getCityFromLocation(yard.location) ||
-    'Đang cập nhật';
+  const areaName = formatAreaHierarchy(area, yard.location);
 
   /**
-   * =======================================================
-   * LẤY DANH SÁCH TYPE YARD
-   * =======================================================
+- =======================================================
+- LẤY DANH SÁCH TYPE YARD
+- =======================================================
    *
-   * Một Yard có thể có nhiều SubField.
+- Một Yard có thể có nhiều SubField.
    *
-   * Ví dụ:
+- Ví dụ:
    *
-   * Sân 1 -> Sân 5 người
-   * Sân 2 -> Sân 7 người
+- Sân 1 -> Sân 5 người
+- Sân 2 -> Sân 7 người
    *
-   * => typeYards:
+- => typeYards:
    *
-   * [
-   *   {
-   *     _id: "TY001",
-   *     name: "Sân 5 người"
-   *   },
-   *   {
-   *     _id: "TY002",
-   *     name: "Sân 7 người"
-   *   }
-   * ]
+- [
+-   {
+-     _id: "TY001",
+-     name: "Sân 5 người"
+-   },
+-   {
+-     _id: "TY002",
+-     name: "Sân 7 người"
+-   }
+- ]
    */
   const typeYardsMap = new Map();
 
@@ -391,10 +402,10 @@ function transformYard(yard) {
   ];
 
   /**
-   * Loại sân đầu tiên
+- Loại sân đầu tiên
    *
-   * Dùng cho card/list nếu frontend chỉ cần
-   * hiển thị một tên loại sân.
+- Dùng cho card/list nếu frontend chỉ cần
+- hiển thị một tên loại sân.
    */
   const typeYardName =
     typeYards.length > 0
@@ -403,17 +414,17 @@ function transformYard(yard) {
 
   return {
     /**
-     * =====================================================
-     * ID
-     * =====================================================
+- =====================================================
+- ID
+- =====================================================
      */
     _id: yardId,
     id: yardId,
 
     /**
-     * =====================================================
-     * THÔNG TIN SÂN
-     * =====================================================
+- =====================================================
+- THÔNG TIN SÂN
+- =====================================================
      */
     title:
       yard.name ||
@@ -424,9 +435,9 @@ function transformYard(yard) {
       'Sân thể thao',
 
     /**
-     * =====================================================
-     * CATEGORY
-     * =====================================================
+- =====================================================
+- CATEGORY
+- =====================================================
      */
     category: category
       ? {
@@ -446,15 +457,15 @@ function transformYard(yard) {
     categoryName,
 
     /**
-     * Alias frontend cũ
+- Alias frontend cũ
      */
     type: categoryName,
     sportType: categoryName,
 
     /**
-     * =====================================================
-     * AREA
-     * =====================================================
+- =====================================================
+- AREA
+- =====================================================
      */
     area: area
       ? {
@@ -463,18 +474,24 @@ function transformYard(yard) {
           ),
 
           city:
-            area.city || ''
+            area.city || '',
+
+          ward:
+            area.ward || '',
+
+          group:
+            area.group || ''
         }
       : null,
 
     areaId,
     areaName,
-    city: areaName,
+    city: area?.city || areaName,
 
     /**
-     * =====================================================
-     * ĐỊA CHỈ
-     * =====================================================
+- =====================================================
+- ĐỊA CHỈ
+- =====================================================
      */
     address:
       yard.location ||
@@ -487,9 +504,9 @@ function transformYard(yard) {
       '',
 
     /**
-     * =====================================================
-     * HÌNH ẢNH
-     * =====================================================
+- =====================================================
+- HÌNH ẢNH
+- =====================================================
      */
     image:
       images[0],
@@ -502,9 +519,9 @@ function transformYard(yard) {
         : [],
 
     /**
-     * =====================================================
-     * GIÁ
-     * =====================================================
+- =====================================================
+- GIÁ
+- =====================================================
      */
     priceMorning:
       Number(
@@ -529,7 +546,7 @@ function transformYard(yard) {
       Number(yard.reviewCount || 0),
 
     /**
-     * Alias frontend cũ
+- Alias frontend cũ
      */
     morningPrice:
       Number(
@@ -542,9 +559,9 @@ function transformYard(yard) {
       ),
 
     /**
-     * =====================================================
-     * THỜI GIAN MỞ CỬA
-     * =====================================================
+- =====================================================
+- THỜI GIAN MỞ CỬA
+- =====================================================
      */
     openingTime:
       yard.openingTime ||
@@ -568,26 +585,26 @@ function transformYard(yard) {
       }`,
 
     /**
-     * =====================================================
-     * MÔ TẢ
-     * =====================================================
+- =====================================================
+- MÔ TẢ
+- =====================================================
      */
     description:
       yard.description || '',
 
     /**
-     * =====================================================
-     * TRẠNG THÁI
-     * =====================================================
+- =====================================================
+- TRẠNG THÁI
+- =====================================================
      */
     status:
       yard.status ||
       'active',
 
     /**
-     * =====================================================
-     * OWNER
-     * =====================================================
+- =====================================================
+- OWNER
+- =====================================================
      */
     ownerId: String(
       yard.ownerId || ''
@@ -623,9 +640,9 @@ function transformYard(yard) {
       owner?.phone || '',
 
     /**
-     * =====================================================
-     * SUB FIELDS
-     * =====================================================
+- =====================================================
+- SUB FIELDS
+- =====================================================
      */
     subFields,
 
@@ -633,26 +650,26 @@ function transformYard(yard) {
       subFields.length,
 
     /**
-     * =====================================================
-     * TYPE YARD
-     * =====================================================
+- =====================================================
+- TYPE YARD
+- =====================================================
      *
-     * Danh sách loại sân thuộc Yard
+- Danh sách loại sân thuộc Yard
      */
     typeYards,
 
     /**
-     * Tên loại sân đầu tiên
+- Tên loại sân đầu tiên
      *
-     * Ví dụ:
-     * "Sân 5 người"
+- Ví dụ:
+- "Sân 5 người"
      */
     typeYardName,
 
     /**
-     * =====================================================
-     * BADGES
-     * =====================================================
+- =====================================================
+- BADGES
+- =====================================================
      */
     badges:
       subFields
@@ -666,9 +683,9 @@ function transformYard(yard) {
 }
 
 /**
- * =========================================================
- * LOOKUP OWNER
- * =========================================================
+- =========================================================
+- LOOKUP OWNER
+- =========================================================
  */
 function buildOwnerLookupPipeline() {
   return [
@@ -749,9 +766,9 @@ function buildOwnerLookupPipeline() {
 }
 
 /**
- * =========================================================
- * LOOKUP CATEGORY
- * =========================================================
+- =========================================================
+- LOOKUP CATEGORY
+- =========================================================
  */
 function buildCategoryLookupPipeline() {
   return [
@@ -831,9 +848,9 @@ function buildCategoryLookupPipeline() {
 }
 
 /**
- * =========================================================
- * LOOKUP AREA
- * =========================================================
+- =========================================================
+- LOOKUP AREA
+- =========================================================
  */
 function buildAreaLookupPipeline() {
   return [
@@ -877,7 +894,9 @@ function buildAreaLookupPipeline() {
           {
             $project: {
               _id: 1,
-              city: 1
+              city: 1,
+              ward: 1,
+              group: 1
             }
           }
         ],
@@ -910,19 +929,19 @@ function buildAreaLookupPipeline() {
 }
 
 /**
- * =========================================================
- * LOOKUP SUB FIELD + TYPE YARD
- * =========================================================
+- =========================================================
+- LOOKUP SUB FIELD + TYPE YARD
+- =========================================================
  *
- * Quan hệ:
+- Quan hệ:
  *
- * yards._id
- *    ↓
- * sub_fields.yardId
+- yards._id
+-    ↓
+- sub_fields.yardId
  *
- * sub_fields.typeYardId
- *    ↓
- * type_yards._id
+- sub_fields.typeYardId
+-    ↓
+- type_yards._id
  */
 function buildSubFieldLookupPipeline() {
   return [
@@ -936,9 +955,9 @@ function buildSubFieldLookupPipeline() {
 
         pipeline: [
           /**
-           * -------------------------------------------------
-           * Match SubField thuộc Yard
-           * -------------------------------------------------
+- -------------------------------------------------
+- Match SubField thuộc Yard
+- -------------------------------------------------
            */
           {
             $match: {
@@ -959,13 +978,13 @@ function buildSubFieldLookupPipeline() {
           },
 
           /**
-           * -------------------------------------------------
-           * Lookup TypeYard
-           * -------------------------------------------------
+- -------------------------------------------------
+- Lookup TypeYard
+- -------------------------------------------------
            *
-           * sub_fields.typeYardId
-           *          ↓
-           * type_yards._id
+- sub_fields.typeYardId
+-          ↓
+- type_yards._id
            */
           {
             $lookup: {
@@ -1021,9 +1040,9 @@ function buildSubFieldLookupPipeline() {
           },
 
           /**
-           * -------------------------------------------------
-           * Convert array TypeYard thành object
-           * -------------------------------------------------
+- -------------------------------------------------
+- Convert array TypeYard thành object
+- -------------------------------------------------
            */
           {
             $unwind: {
@@ -1036,9 +1055,9 @@ function buildSubFieldLookupPipeline() {
           },
 
           /**
-           * -------------------------------------------------
-           * Gán typeYard
-           * -------------------------------------------------
+- -------------------------------------------------
+- Gán typeYard
+- -------------------------------------------------
            */
           {
             $set: {
@@ -1048,9 +1067,9 @@ function buildSubFieldLookupPipeline() {
           },
 
           /**
-           * -------------------------------------------------
-           * Chỉ lấy field cần thiết
-           * -------------------------------------------------
+- -------------------------------------------------
+- Chỉ lấy field cần thiết
+- -------------------------------------------------
            */
           {
             $project: {
@@ -1064,9 +1083,9 @@ function buildSubFieldLookupPipeline() {
           },
 
           /**
-           * -------------------------------------------------
-           * Sort SubField
-           * -------------------------------------------------
+- -------------------------------------------------
+- Sort SubField
+- -------------------------------------------------
            */
           {
             $sort: {
@@ -1083,9 +1102,9 @@ function buildSubFieldLookupPipeline() {
 }
 
 /**
- * =========================================================
- * COMMON LOOKUP
- * =========================================================
+- =========================================================
+- COMMON LOOKUP
+- =========================================================
  */
 function buildCommonLookupPipeline() {
   return [
@@ -1100,14 +1119,14 @@ function buildCommonLookupPipeline() {
 }
 
 /**
- * =========================================================
- * FILTER YARD
- * =========================================================
+- =========================================================
+- FILTER YARD
+- =========================================================
  *
- * Query:
+- Query:
  *
- * ?sport=CAT001
- * ?location=AREA001
+- ?sport=CAT001
+- ?location=AREA001
  */
 function buildYardMatch(query = {}) {
   const {
@@ -1122,7 +1141,7 @@ function buildYardMatch(query = {}) {
   ];
 
   /**
-   * Filter Category
+- Filter Category
    */
   if (
     sport &&
@@ -1135,7 +1154,7 @@ function buildYardMatch(query = {}) {
   }
 
   /**
-   * Filter Area
+- Filter Area
    */
   if (
     location &&
@@ -1157,9 +1176,9 @@ function buildYardMatch(query = {}) {
 }
 
 /**
- * =========================================================
- * CHECK SEARCH QUERY
- * =========================================================
+- =========================================================
+- CHECK SEARCH QUERY
+- =========================================================
  */
 function hasSearchQuery(query = {}) {
   return [
@@ -1174,18 +1193,18 @@ function hasSearchQuery(query = {}) {
 }
 
 /**
- * =========================================================
- * KEYWORD SEARCH
- * =========================================================
+- =========================================================
+- KEYWORD SEARCH
+- =========================================================
  *
- * Tìm theo:
+- Tìm theo:
  *
- * - Yard.name
- * - Yard.location
- * - Yard.description
- * - Category.name
- * - Area.city
- * - TypeYard.name
+- - Yard.name
+- - Yard.location
+- - Yard.description
+- - Category.name
+- - Area.city / Area.ward / Area.group
+- - TypeYard.name
  */
 function buildKeywordMatchStage(keyword) {
   const text =
@@ -1226,11 +1245,21 @@ function buildKeywordMatchStage(keyword) {
               regex
           },
 
+          {
+            'area.ward':
+              regex
+          },
+
+          {
+            'area.group':
+              regex
+          },
+
           /**
-           * Tìm theo tên loại sân
+- Tìm theo tên loại sân
            *
-           * Ví dụ:
-           * keyword=Sân 5 người
+- Ví dụ:
+- keyword=Sân 5 người
            */
           {
             'subFields.typeYard.name':
@@ -1243,9 +1272,9 @@ function buildKeywordMatchStage(keyword) {
 }
 
 /**
- * =========================================================
- * LOAD CATEGORY + AREA
- * =========================================================
+- =========================================================
+- LOAD CATEGORY + AREA
+- =========================================================
  */
 async function loadCategoriesAndAreas(req) {
   let categories = [];
@@ -1273,7 +1302,9 @@ async function loadCategoriesAndAreas(req) {
     areas = await Area
       .find({})
       .sort({
-        city: 1
+        city: 1,
+        ward: 1,
+        group: 1
       })
       .lean();
   } catch (areaError) {
@@ -1292,9 +1323,9 @@ async function loadCategoriesAndAreas(req) {
 }
 
 /**
- * =========================================================
- * HOME PAGE
- * =========================================================
+- =========================================================
+- HOME PAGE
+- =========================================================
  */
 async function getHomePage(
   req,
@@ -1305,7 +1336,7 @@ async function getHomePage(
       req.query || {};
 
     /**
-     * Load Category
+- Load Category
      */
     const categories =
       await Category
@@ -1318,24 +1349,26 @@ async function getHomePage(
         .lean();
 
     /**
-     * Load Area
+- Load Area
      */
     const areas =
       await Area
         .find({})
         .sort({
-          city: 1
+          city: 1,
+          ward: 1,
+          group: 1
         })
         .lean();
 
     /**
-     * Filter Yard
+- Filter Yard
      */
     const match =
       buildYardMatch(query);
 
     /**
-     * Load Yard
+- Load Yard
      */
     const yards =
       await Yard.aggregate([
@@ -1357,7 +1390,7 @@ async function getHomePage(
       ]);
 
     /**
-     * Transform dữ liệu
+- Transform dữ liệu
      */
     const venues = await attachReviewStats(
       yards
@@ -1404,8 +1437,8 @@ async function getHomePage(
     );
 
     /**
-     * Nếu load sân lỗi
-     * vẫn load Category + Area
+- Nếu load sân lỗi
+- vẫn load Category + Area
      */
     const {
       categories,
@@ -1452,11 +1485,11 @@ async function getHomePage(
 }
 
 /**
- * =========================================================
- * SEARCH PAGE
- * =========================================================
+- =========================================================
+- SEARCH PAGE
+- =========================================================
  *
- * GET /search
+- GET /search
  */
 async function getSearchPage(
   req,
@@ -1491,15 +1524,15 @@ async function getSearchPage(
 }
 
 /**
- * =========================================================
- * API: GET /api/yards
- * =========================================================
+- =========================================================
+- API: GET /api/yards
+- =========================================================
  *
- * Query:
+- Query:
  *
- * ?keyword=...
- * ?sport=CAT001
- * ?location=AREA001
+- ?keyword=...
+- ?sport=CAT001
+- ?location=AREA001
  */
 async function getYards(
   req,
@@ -1515,9 +1548,9 @@ async function getYards(
     let yards;
 
     /**
-     * =====================================================
-     * SEARCH MODE
-     * =====================================================
+- =====================================================
+- SEARCH MODE
+- =====================================================
      */
     if (
       hasSearchQuery(query)
@@ -1535,24 +1568,24 @@ async function getYards(
           },
 
           /**
-           * Lookup:
-           * Owner
-           * Category
-           * Area
-           * SubField
-           * TypeYard
+- Lookup:
+- Owner
+- Category
+- Area
+- SubField
+- TypeYard
            */
           ...buildCommonLookupPipeline(),
 
           /**
-           * Keyword
+- Keyword
            */
           ...buildKeywordMatchStage(
             query.keyword
           ),
 
           /**
-           * Giới hạn kết quả
+- Giới hạn kết quả
            */
           {
             $limit: 60
@@ -1561,11 +1594,11 @@ async function getYards(
     }
 
     /**
-     * =====================================================
-     * HOME MODE
-     * =====================================================
+- =====================================================
+- HOME MODE
+- =====================================================
      *
-     * Mỗi Category tối đa 5 Yard
+- Mỗi Category tối đa 5 Yard
      */
     else {
       yards =
@@ -1581,7 +1614,7 @@ async function getYards(
           },
 
           /**
-           * Group theo Category
+- Group theo Category
            */
           {
             $group: {
@@ -1595,7 +1628,7 @@ async function getYards(
           },
 
           /**
-           * Mỗi category lấy 5 sân
+- Mỗi category lấy 5 sân
            */
           {
             $project: {
@@ -1621,19 +1654,19 @@ async function getYards(
           },
 
           /**
-           * Lookup:
-           * Owner
-           * Category
-           * Area
-           * SubField
-           * TypeYard
+- Lookup:
+- Owner
+- Category
+- Area
+- SubField
+- TypeYard
            */
           ...buildCommonLookupPipeline()
         ]);
     }
 
     /**
-     * Transform
+- Transform
      */
     const venues = await attachReviewStats(
       yards
@@ -1670,9 +1703,9 @@ async function getYards(
 }
 
 /**
- * =========================================================
- * API: GET /api/yards/:id
- * =========================================================
+- =========================================================
+- API: GET /api/yards/:id
+- =========================================================
  */
 async function getYardById(
   req,
@@ -1697,7 +1730,7 @@ async function getYardById(
     }
 
     /**
-     * Yard._id là String
+- Yard._id là String
      */
     const yards =
       await Yard.aggregate([
@@ -1709,12 +1742,12 @@ async function getYardById(
         },
 
         /**
-         * Lookup:
-         * Owner
-         * Category
-         * Area
-         * SubField
-         * TypeYard
+- Lookup:
+- Owner
+- Category
+- Area
+- SubField
+- TypeYard
          */
         ...buildCommonLookupPipeline()
       ]);
@@ -1768,9 +1801,9 @@ async function getYardById(
 }
 
 /**
- * =========================================================
- * EXPORT
- * =========================================================
+- =========================================================
+- EXPORT
+- =========================================================
  */
 module.exports = {
   getHomePage,

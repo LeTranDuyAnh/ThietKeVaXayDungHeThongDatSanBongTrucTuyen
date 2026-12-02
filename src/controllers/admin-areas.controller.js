@@ -40,41 +40,56 @@ async function getAreas(request, reply) {
 async function getAreasApi(request, reply) {
   try {
     const db = getDB();
-
     const {
-      search = ''
+      search = '',
+      city = '',
+      ward = '',
+      group = ''
     } = request.query || {};
 
-    const filter = {};
+    const conditions = [];
 
-    if (
-      typeof search === 'string' &&
-      search.trim()
-    ) {
-      const keyword = search.trim();
-
-      filter.$or = [
-        {
-          _id: {
-            $regex: escapeRegex(keyword),
-            $options: 'i'
-          }
-        },
-        {
-          city: {
-            $regex: escapeRegex(keyword),
-            $options: 'i'
-          }
-        }
-      ];
+    if (typeof city === 'string' && city.trim()) {
+      conditions.push({
+        city: { $regex: `^${escapeRegex(city.trim())}$`, $options: 'i' }
+      });
     }
+
+    if (typeof ward === 'string' && ward.trim()) {
+      conditions.push({
+        ward: { $regex: `^${escapeRegex(ward.trim())}$`, $options: 'i' }
+      });
+    }
+
+    if (typeof group === 'string' && group.trim()) {
+      conditions.push({
+        group: { $regex: `^${escapeRegex(group.trim())}$`, $options: 'i' }
+      });
+    }
+
+    if (typeof search === 'string' && search.trim()) {
+      const keywordRegex = {
+        $regex: escapeRegex(search.trim()),
+        $options: 'i'
+      };
+
+      conditions.push({
+        $or: [
+          { _id: keywordRegex },
+          { city: keywordRegex },
+          { ward: keywordRegex },
+          { group: keywordRegex },
+          { tags: keywordRegex }
+        ]
+      });
+    }
+
+    const filter = conditions.length ? { $and: conditions } : {};
 
     const areas = await db
       .collection('areas')
       .find(filter)
-      .sort({
-        _id: 1
-      })
+      .sort({ city: 1, ward: 1, group: 1, _id: 1 })
       .toArray();
 
     return reply.send({
@@ -83,14 +98,10 @@ async function getAreasApi(request, reply) {
     });
   } catch (error) {
     request.log.error(error);
-
-    return reply
-      .code(500)
-      .send({
-        success: false,
-        message:
-          'Không thể lấy danh sách khu vực'
-      });
+    return reply.code(500).send({
+      success: false,
+      message: 'Không thể lấy danh sách khu vực'
+    });
   }
 }
 
@@ -140,7 +151,9 @@ async function createArea(request, reply) {
     const db = getDB();
 
     const {
-      city
+      city,
+      ward = '',
+      group = ''
     } = request.body || {};
 
     // ========================================
@@ -160,27 +173,36 @@ async function createArea(request, reply) {
     }
 
     const cityName = city.trim();
+    const wardName = typeof ward === 'string' ? ward.trim() : '';
+    const groupName = typeof group === 'string' ? group.trim() : '';
 
     // ========================================
-    // KIỂM TRA TRÙNG THÀNH PHỐ
+    // KIỂM TRA TRÙNG KHU VỰC (TP / PHƯỜNG / TỔ)
     // ========================================
-    const existingCity = await db
+    const existingArea = await db
       .collection('areas')
       .findOne({
         city: {
-          $regex:
-            `^${escapeRegex(cityName)}$`,
+          $regex: `^${escapeRegex(cityName)}$`,
+          $options: 'i'
+        },
+        ward: {
+          $regex: `^${escapeRegex(wardName)}$`,
+          $options: 'i'
+        },
+        group: {
+          $regex: `^${escapeRegex(groupName)}$`,
           $options: 'i'
         }
       });
 
-    if (existingCity) {
+    if (existingArea) {
       return reply
         .code(409)
         .send({
           success: false,
           message:
-            'Thành phố này đã tồn tại'
+            'Khu vực (Thành phố / Phường / Tổ) này đã tồn tại'
         });
     }
 
@@ -195,7 +217,9 @@ async function createArea(request, reply) {
     // ========================================
     const newArea = {
       _id: areaId,
-      city: cityName
+      city: cityName,
+      ward: wardName,
+      group: groupName
     };
 
     await db
@@ -230,135 +254,74 @@ async function createArea(request, reply) {
 async function updateArea(request, reply) {
   try {
     const db = getDB();
+    const { id } = request.params;
+    const { city, ward = '', group = '' } = request.body || {};
 
-    const {
-      id
-    } = request.params;
-
-    const {
-      city
-    } = request.body || {};
-
-    // ========================================
-    // KIỂM TRA ID
-    // ========================================
-    if (
-      typeof id !== 'string' ||
-      !id.trim()
-    ) {
-      return reply
-        .code(400)
-        .send({
-          success: false,
-          message:
-            'Thiếu mã khu vực'
-        });
+    if (typeof id !== 'string' || !id.trim()) {
+      return reply.code(400).send({
+        success: false,
+        message: 'Thiếu mã khu vực'
+      });
     }
 
-    // ========================================
-    // KIỂM TRA CITY
-    // ========================================
-    if (
-      typeof city !== 'string' ||
-      !city.trim()
-    ) {
-      return reply
-        .code(400)
-        .send({
-          success: false,
-          message:
-            'Vui lòng nhập tên thành phố'
-        });
+    if (typeof city !== 'string' || !city.trim()) {
+      return reply.code(400).send({
+        success: false,
+        message: 'Vui lòng nhập tên thành phố'
+      });
     }
 
     const areaId = id.trim();
     const cityName = city.trim();
+    const wardName = typeof ward === 'string' ? ward.trim() : '';
+    const groupName = typeof group === 'string' ? group.trim() : '';
 
-    // ========================================
-    // KIỂM TRA KHU VỰC
-    // ========================================
-    const currentArea = await db
-      .collection('areas')
-      .findOne({
-        _id: areaId
-      });
-
+    const currentArea = await db.collection('areas').findOne({ _id: areaId });
     if (!currentArea) {
-      return reply
-        .code(404)
-        .send({
-          success: false,
-          message:
-            'Không tìm thấy khu vực'
-        });
+      return reply.code(404).send({
+        success: false,
+        message: 'Không tìm thấy khu vực'
+      });
     }
 
-    // ========================================
-    // KIỂM TRA TRÙNG CITY
-    // ========================================
-    const existingCity = await db
-      .collection('areas')
-      .findOne({
-        _id: {
-          $ne: areaId
-        },
-        city: {
-          $regex:
-            `^${escapeRegex(cityName)}$`,
-          $options: 'i'
-        }
-      });
+    const existingArea = await db.collection('areas').findOne({
+      _id: { $ne: areaId },
+      city: { $regex: `^${escapeRegex(cityName)}$`, $options: 'i' },
+      ward: { $regex: `^${escapeRegex(wardName)}$`, $options: 'i' },
+      group: { $regex: `^${escapeRegex(groupName)}$`, $options: 'i' }
+    });
 
-    if (existingCity) {
-      return reply
-        .code(409)
-        .send({
-          success: false,
-          message:
-            'Thành phố này đã tồn tại'
-        });
+    if (existingArea) {
+      return reply.code(409).send({
+        success: false,
+        message: 'Khu vực (Thành phố / Phường / Tổ) này đã tồn tại'
+      });
     }
 
-    // ========================================
-    // CHỈ CẬP NHẬT CITY
-    // KHÔNG CHO PHÉP SỬA _id
-    // ========================================
-    await db
-      .collection('areas')
-      .updateOne(
-        {
-          _id: areaId
-        },
-        {
-          $set: {
-            city: cityName
-          }
+    await db.collection('areas').updateOne(
+      { _id: areaId },
+      {
+        $set: {
+          city: cityName,
+          ward: wardName,
+          group: groupName
         }
-      );
+      }
+    );
 
-    const updatedArea = await db
-      .collection('areas')
-      .findOne({
-        _id: areaId
-      });
+    const updatedArea = await db.collection('areas').findOne({ _id: areaId });
 
     return reply.send({
       success: true,
-      message:
-        'Cập nhật khu vực thành công',
+      message: 'Cập nhật khu vực thành công',
       area: updatedArea
     });
-
   } catch (error) {
     request.log.error(error);
-
-    return reply
-      .code(500)
-      .send({
-        success: false,
-        message:
-          'Không thể cập nhật khu vực'
-      });
+    return reply.code(500).send({
+      success: false,
+      message: 'Không thể cập nhật khu vực'
+    });
   }
 }
 

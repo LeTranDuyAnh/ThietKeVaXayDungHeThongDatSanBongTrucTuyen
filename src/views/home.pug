@@ -769,8 +769,18 @@ script.
           ? venue.area
           : null;
 
+      if (area) {
+        const parts = [area.city, area.ward, area.group]
+          .map(item => String(item || '').trim())
+          .filter(Boolean);
+
+        if (parts.length > 0) {
+          return parts.join(' → ');
+        }
+      }
+
       return (
-        area?.city ||
+        venue?.areaName ||
         venue?.location ||
         venue?.city ||
         venue?.address ||

@@ -1,0 +1,276 @@
+doctype html
+html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport", content="width=device-width, initial-scale=1.0")
+    title= title || 'Quản lý dịch vụ - SportHub'
+    script(src="https://cdn.tailwindcss.com")
+    link(rel="stylesheet", href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css")
+    link(rel="preconnect", href="https://fonts.googleapis.com")
+    link(rel="preconnect", href="https://fonts.gstatic.com", crossorigin)
+    link(href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap", rel="stylesheet")
+    style.
+      body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+
+  body.bg-slate-50.text-slate-900
+    .flex.h-screen.overflow-hidden
+      include owner-sidebar.pug
+
+      main.flex-1.overflow-y-auto.p-6(class="md:p-8")
+        .max-w-6xl.mx-auto
+          //- Header
+          .flex.flex-wrap.items-center.justify-between.gap-4.mb-6
+            div
+              h1.text-2xl.font-extrabold.text-slate-900 Quản lý dịch vụ đi kèm sân
+              p.text-sm.text-slate-500.mt-1 Thêm, sửa, xóa dịch vụ bán kèm khi khách đặt sân.
+            button#openCreateModalBtn.inline-flex.items-center.gap-2.px-4.rounded-xl.bg-emerald-600.text-white.text-sm.font-bold.shadow-sm.transition(
+              type="button"
+              class="py-2.5 hover:bg-emerald-700"
+            )
+              i.fa-solid.fa-plus
+              | Thêm dịch vụ mới
+
+          //- Bộ lọc chọn sân
+          .bg-white.rounded-2xl.border.border-slate-200.p-4.mb-6.shadow-sm
+            .flex.flex-wrap.items-center.gap-3
+              label.text-sm.font-bold.text-slate-700(for="yardSelector") Chọn sân:
+              select#yardSelector.rounded-xl.border.border-slate-300.bg-white.py-2.text-sm.font-semibold.text-slate-800(
+                class="px-3.5 focus:border-emerald-500 focus:outline-none"
+              )
+                if yards && yards.length
+                  each y in yards
+                    - const yId = String(y._id || '')
+                    option(
+                      value=yId
+                      selected=(yId === String(selectedYardId || ''))
+                    )= y.name
+                else
+                  option(value="") Chưa có sân nào
+
+          //- Bảng danh sách dịch vụ
+          .bg-white.rounded-2xl.border.border-slate-200.overflow-hidden.shadow-sm
+            .overflow-x-auto
+              table.w-full.text-left.border-collapse
+                thead.bg-slate-50.border-b.border-slate-200.text-xs.font-bold.uppercase.tracking-wider.text-slate-500
+                  tr
+                    th.px-4 Mã DV
+                    th.px-4 Tên dịch vụ
+                    th.px-4 Đơn vị tính
+                    th.px-4 Đơn giá
+                    th.px-4 Mô tả
+                    th.px-4 Trạng thái
+                    th.px-4.text-right Thao tác
+                tbody#servicesTableBody.divide-y.divide-slate-100.text-sm
+                  if services && services.length
+                    each s in services
+                      - const sId = String(s._id || '')
+                      tr(class="hover:bg-slate-50/80", data-id=sId)
+                        td.px-4.font-mono.text-xs.text-slate-500(class="py-3.5")= sId
+                        td.px-4.font-bold.text-slate-900(class="py-3.5")= s.name
+                        td.px-4.text-slate-700(class="py-3.5")= s.unit || 'lượt'
+                        td.px-4.font-bold.text-emerald-700(class="py-3.5") #{Number(s.price || 0).toLocaleString('vi-VN')} ₫
+                        td.px-4.text-slate-500.max-w-xs.truncate(class="py-3.5")= s.description || '—'
+                        td.px-4(class="py-3.5")
+                          if s.status === 'active'
+                            span.inline-flex.items-center.rounded-full.text-xs.font-bold.bg-emerald-100.text-emerald-700(class="px-2.5 py-1") Đang bán
+                          else
+                            span.inline-flex.items-center.rounded-full.text-xs.font-bold.bg-slate-100.text-slate-600(class="px-2.5 py-1") Tạm ngưng
+                        td.px-4.text-right.whitespace-nowrap(class="py-3.5")
+                          button.edit-service-btn.inline-flex.items-center.rounded-lg.border.border-blue-200.bg-blue-50.text-blue-700.text-xs.font-bold.mr-2(
+                            type="button"
+                            data-service=JSON.stringify({ _id: sId, name: s.name, unit: s.unit, price: s.price, description: s.description, status: s.status })
+                            class="gap-1 px-3 py-1.5 hover:bg-blue-100"
+                          )
+                            i.fa-solid.fa-pen
+                            | Sửa
+                          button.delete-service-btn.inline-flex.items-center.rounded-lg.border.border-red-200.bg-red-50.text-red-700.text-xs.font-bold(
+                            type="button"
+                            data-id=sId
+                            class="gap-1 px-3 py-1.5 hover:bg-red-100"
+                          )
+                            i.fa-solid.fa-trash
+                            | Xóa
+                  else
+                    tr
+                      td.px-4.py-10.text-center.text-slate-400(colspan="7") Chưa có dịch vụ đi kèm nào cho sân này.
+
+    //- Modal Thêm / Sửa dịch vụ
+    #serviceModal.hidden.fixed.inset-0.z-50.flex.items-center.justify-center.p-4(
+      style="background: rgba(15, 23, 42, 0.5);"
+    )
+      .w-full.max-w-lg.bg-white.rounded-2xl.shadow-2xl.border.border-slate-200.overflow-hidden
+        .flex.items-center.justify-between.px-6.py-4.border-b.border-slate-100
+          h2#serviceModalTitle.text-lg.font-bold.text-slate-900 Thêm dịch vụ đi kèm
+          button#closeModalBtn.text-slate-400(type="button", class="hover:text-slate-700")
+            i.fa-solid.fa-xmark.text-lg
+
+        .p-6.space-y-4
+          input#srvId(type="hidden")
+          div
+            label.block.text-sm.font-semibold.text-slate-700.mb-1(for="srvName") Tên dịch vụ *
+            input#srvName.w-full.rounded-xl.border.border-slate-300.py-2.text-sm(
+              type="text"
+              placeholder="VD: Nước suối Lavie, Thuê bóng, Áo bib..."
+              class="px-3.5 focus:border-emerald-500 focus:outline-none"
+            )
+
+          .grid.grid-cols-1.gap-4(class="sm:grid-cols-2")
+            div
+              label.block.text-sm.font-semibold.text-slate-700.mb-1(for="srvUnit") Đơn vị tính *
+              input#srvUnit.w-full.rounded-xl.border.border-slate-300.py-2.text-sm(
+                type="text"
+                value="lượt"
+                placeholder="VD: chai, quả, bộ, giờ..."
+                class="px-3.5 focus:border-emerald-500 focus:outline-none"
+              )
+            div
+              label.block.text-sm.font-semibold.text-slate-700.mb-1(for="srvPrice") Đơn giá (VNĐ) *
+              input#srvPrice.w-full.rounded-xl.border.border-slate-300.py-2.text-sm(
+                type="number"
+                min="0"
+                step="1000"
+                placeholder="10000"
+                class="px-3.5 focus:border-emerald-500 focus:outline-none"
+              )
+
+          div
+            label.block.text-sm.font-semibold.text-slate-700.mb-1(for="srvDesc") Mô tả ngắn
+            textarea#srvDesc.w-full.rounded-xl.border.border-slate-300.py-2.text-sm(
+              rows="2"
+              class="px-3.5 focus:border-emerald-500 focus:outline-none"
+            )
+
+          div
+            label.block.text-sm.font-semibold.text-slate-700.mb-1(for="srvStatus") Trạng thái
+            select#srvStatus.w-full.rounded-xl.border.border-slate-300.bg-white.py-2.text-sm(
+              class="px-3.5 focus:border-emerald-500 focus:outline-none"
+            )
+              option(value="active") Đang bán
+              option(value="inactive") Tạm ngưng
+
+        .flex.items-center.justify-end.gap-3.px-6.py-4.bg-slate-50.border-t.border-slate-100
+          button#cancelModalBtn.px-4.py-2.rounded-xl.border.border-slate-300.bg-white.text-sm.font-semibold.text-slate-700(
+            type="button"
+            class="hover:bg-slate-100"
+          ) Đóng
+          button#saveServiceBtn.px-4.py-2.rounded-xl.bg-emerald-600.text-white.text-sm.font-bold(
+            type="button"
+            class="hover:bg-emerald-700"
+          ) Lưu dịch vụ
+
+    script.
+      (function () {
+        const modal = document.getElementById('serviceModal');
+        const yardSelector = document.getElementById('yardSelector');
+
+        function openModal() {
+          if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+          if (modal) modal.classList.add('hidden');
+        }
+
+        function openCreateModal() {
+          document.getElementById('serviceModalTitle').textContent = 'Thêm dịch vụ đi kèm';
+          document.getElementById('srvId').value = '';
+          document.getElementById('srvName').value = '';
+          document.getElementById('srvUnit').value = 'lượt';
+          document.getElementById('srvPrice').value = '';
+          document.getElementById('srvDesc').value = '';
+          document.getElementById('srvStatus').value = 'active';
+          openModal();
+        }
+
+        function openEditModal(srv) {
+          document.getElementById('serviceModalTitle').textContent = 'Sửa dịch vụ (' + srv._id + ')';
+          document.getElementById('srvId').value = srv._id || '';
+          document.getElementById('srvName').value = srv.name || '';
+          document.getElementById('srvUnit').value = srv.unit || 'lượt';
+          document.getElementById('srvPrice').value = srv.price || 0;
+          document.getElementById('srvDesc').value = srv.description || '';
+          document.getElementById('srvStatus').value = srv.status || 'active';
+          openModal();
+        }
+
+        async function saveService() {
+          const yardId = yardSelector ? yardSelector.value : '';
+          const serviceId = document.getElementById('srvId').value.trim();
+          const payload = {
+            name: document.getElementById('srvName').value.trim(),
+            unit: document.getElementById('srvUnit').value.trim(),
+            price: Number(document.getElementById('srvPrice').value),
+            description: document.getElementById('srvDesc').value.trim(),
+            status: document.getElementById('srvStatus').value
+          };
+
+          if (!payload.name) {
+            return alert('Vui lòng nhập tên dịch vụ');
+          }
+
+          if (!serviceId && !yardId) {
+            return alert('Vui lòng chọn sân');
+          }
+
+          const url = serviceId
+            ? '/api/owner/services/' + encodeURIComponent(serviceId)
+            : '/api/owner/yards/' + encodeURIComponent(yardId) + '/services';
+          const method = serviceId ? 'PATCH' : 'POST';
+
+          const res = await fetch(url, {
+            method,
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || json.success === false) {
+            return alert(json.message || 'Có lỗi xảy ra');
+          }
+          window.location.reload();
+        }
+
+        async function deleteService(serviceId) {
+          if (!confirm('Bạn có chắc muốn xóa dịch vụ này?')) return;
+          const res = await fetch('/api/owner/services/' + encodeURIComponent(serviceId), {
+            method: 'DELETE',
+            credentials: 'same-origin'
+          });
+          const json = await res.json().catch(() => ({}));
+          if (!res.ok || json.success === false) {
+            return alert(json.message || 'Không thể xóa');
+          }
+          window.location.reload();
+        }
+
+        if (yardSelector) {
+          yardSelector.addEventListener('change', function () {
+            window.location.href = '/owner/services?yardId=' + encodeURIComponent(this.value);
+          });
+        }
+
+        document.getElementById('openCreateModalBtn')?.addEventListener('click', openCreateModal);
+        document.getElementById('closeModalBtn')?.addEventListener('click', closeModal);
+        document.getElementById('cancelModalBtn')?.addEventListener('click', closeModal);
+        document.getElementById('saveServiceBtn')?.addEventListener('click', saveService);
+
+        document.querySelectorAll('.edit-service-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            try {
+              const srv = JSON.parse(btn.getAttribute('data-service') || '{}');
+              openEditModal(srv);
+            } catch (e) {
+              alert('Không thể đọc dữ liệu dịch vụ');
+            }
+          });
+        });
+
+        document.querySelectorAll('.delete-service-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-id');
+            if (id) deleteService(id);
+          });
+        });
+      })();

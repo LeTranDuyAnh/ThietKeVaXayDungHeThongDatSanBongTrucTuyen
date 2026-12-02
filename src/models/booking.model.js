@@ -1,4 +1,3 @@
-
 const mongoose = require('mongoose');
 
 const BOOKING_STATUS = {
@@ -69,6 +68,58 @@ const paymentSchema = new mongoose.Schema(
     paidAt: {
       type: Date,
       default: null
+    }
+  },
+  {
+    _id: false
+  }
+);
+
+// ============================================================
+// BOOKING SERVICE ITEM SCHEMA
+// ============================================================
+
+const bookingServiceItemSchema = new mongoose.Schema(
+  {
+    serviceId: {
+      type: String,
+      required: true,
+      trim: true,
+      uppercase: true
+    },
+
+    name: {
+      type: String,
+      required: true,
+      trim: true
+    },
+
+    unit: {
+      type: String,
+      default: 'lượt',
+      trim: true
+    },
+
+    price: {
+      type: Number,
+      required: true,
+      min: 0
+    },
+
+    quantity: {
+      type: Number,
+      required: true,
+      min: 1,
+      validate: {
+        validator: Number.isInteger,
+        message: 'Số lượng dịch vụ phải là số nguyên lớn hơn 0'
+      }
+    },
+
+    lineTotal: {
+      type: Number,
+      required: true,
+      min: 0
     }
   },
   {
@@ -384,6 +435,27 @@ const bookingSchema = new mongoose.Schema(
         message:
           'Danh sách khung giờ đặt sân không hợp lệ'
       }
+    },
+
+    // ========================================================
+    // ADDITIONAL SERVICES
+    // ========================================================
+
+    services: {
+      type: [bookingServiceItemSchema],
+      default: []
+    },
+
+    yardSubtotal: {
+      type: Number,
+      default: 0,
+      min: 0
+    },
+
+    servicesTotal: {
+      type: Number,
+      default: 0,
+      min: 0
     },
 
     // ========================================================
@@ -714,27 +786,46 @@ bookingSchema.pre(
 );
 
 // ============================================================
-// VALIDATE PRICE
+// VALIDATE PRICE & SERVICES
 // ============================================================
 
 bookingSchema.pre(
   'validate',
   function (next) {
     try {
-      const subtotal =
-        Number(
-          this.subtotal || 0
-        );
+      const serviceList = Array.isArray(this.services)
+        ? this.services
+        : [];
 
-      const discountAmount =
-        Number(
-          this.discountAmount || 0
-        );
+      let calculatedServicesTotal = 0;
 
-      const totalPrice =
-        Number(
-          this.totalPrice || 0
-        );
+      for (const item of serviceList) {
+        const price = Number(item?.price || 0);
+        const quantity = Number(item?.quantity || 0);
+        const lineTotal = price * quantity;
+
+        if (
+          !Number.isFinite(price) ||
+          price < 0 ||
+          !Number.isInteger(quantity) ||
+          quantity < 1
+        ) {
+          return next(
+            new Error(
+              'Dịch vụ đi kèm không hợp lệ'
+            )
+          );
+        }
+
+        item.lineTotal = lineTotal;
+        calculatedServicesTotal += lineTotal;
+      }
+
+      this.servicesTotal = calculatedServicesTotal;
+
+      const subtotal = Number(this.subtotal || 0);
+      const discountAmount = Number(this.discountAmount || 0);
+      const totalPrice = Number(this.totalPrice || 0);
 
       if (
         !Number.isFinite(subtotal) ||
@@ -747,10 +838,18 @@ bookingSchema.pre(
         );
       }
 
+      if (subtotal < this.servicesTotal) {
+        return next(
+          new Error(
+            'Subtotal không được nhỏ hơn tổng tiền dịch vụ đi kèm'
+          )
+        );
+      }
+
+      this.yardSubtotal = subtotal - this.servicesTotal;
+
       if (
-        !Number.isFinite(
-          discountAmount
-        ) ||
+        !Number.isFinite(discountAmount) ||
         discountAmount < 0
       ) {
         return next(
@@ -760,9 +859,7 @@ bookingSchema.pre(
         );
       }
 
-      if (
-        discountAmount > subtotal
-      ) {
+      if (discountAmount > subtotal) {
         return next(
           new Error(
             'Discount amount không được lớn hơn subtotal'
@@ -781,21 +878,25 @@ bookingSchema.pre(
         );
       }
 
-      const calculatedTotal =
-        Math.max(
-          0,
-          subtotal - discountAmount
-        );
+      const calculatedTotal = Math.max(
+        0,
+        subtotal - discountAmount
+      );
 
-      if (
-        totalPrice !==
-        calculatedTotal
-      ) {
+      if (totalPrice !== calculatedTotal) {
         return next(
           new Error(
             'Total price không khớp với subtotal và discountAmount'
           )
         );
+      }
+
+      if (
+        this.payment &&
+        (this.payment.amount === null ||
+          this.payment.amount === undefined)
+      ) {
+        this.payment.amount = totalPrice;
       }
 
       next();

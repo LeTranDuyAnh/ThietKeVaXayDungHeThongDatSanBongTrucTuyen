@@ -562,8 +562,23 @@ main.max-w-7xl.mx-auto.px-4.py-8(class="sm:px-6 lg:px-8")
                   | Chi tiết thanh toán
 
           .p-6
-            .space-y-4
+            .space-y-3
               .flex.items-center.justify-between.gap-4
+                span.text-sm.text-slate-500
+                  | Tiền thuê sân
+                span#yardSubtotal.font-semibold.text-slate-900
+                  | 0 ₫
+
+              #paymentServicesBlock.hidden.rounded-xl.bg-slate-50.border.border-slate-100.p-3.space-y-2
+              .flex.items-center.justify-between.gap-4
+                span.text-xs.font-bold.uppercase.tracking-wide.text-slate-600
+                  i.fa-solid.fa-concierge-bell.text-green-600.mr-2
+                  | Dịch vụ đi kèm
+                span#servicesTotal.text-sm.font-bold.text-slate-900
+                  | 0 ₫
+              #paymentServicesList.space-y-1.text-xs.text-slate-600.border-t.border-slate-200.pt-2
+
+              .flex.items-center.justify-between.gap-4.pt-1
                 span.text-sm.text-slate-500
                   | Tạm tính
                 span#subtotal.font-semibold.text-slate-900
@@ -581,7 +596,7 @@ main.max-w-7xl.mx-auto.px-4.py-8(class="sm:px-6 lg:px-8")
                     | Tổng thanh toán
 
                   p.text-xs.text-slate-400.mt-1
-                    | Đã bao gồm giảm giá
+                    | Đã bao gồm dịch vụ & giảm giá
 
                 span#totalPrice.text-2xl.font-extrabold.text-green-600
                   | 0 ₫
@@ -661,7 +676,7 @@ main.max-w-7xl.mx-auto.px-4.py-8(class="sm:px-6 lg:px-8")
       p.mt-3.text-sm.text-slate-500.leading-6
         | Ảnh bill đã được gửi cho chủ sân.
         | Booking của bạn đang ở trạng thái Chờ duyệt.
-        
+
       .mt-6
         a#successDetailButton(href="/customer/my-bookings")
           i.fa-solid.fa-receipt
@@ -1314,6 +1329,62 @@ script.
       );
     }
 
+    function getServices(data) {
+      var booking =
+        (data && data.booking) ||
+        state.booking ||
+        {};
+
+      var list =
+        (data && Array.isArray(data.services) && data.services) ||
+        (Array.isArray(booking.services) && booking.services) ||
+        [];
+
+      return list.map(function (item) {
+        var price = Number(item.price || 0);
+        var quantity = Number(item.quantity || 0);
+        var lineTotal =
+          item.lineTotal !== undefined && item.lineTotal !== null
+            ? Number(item.lineTotal)
+            : price * quantity;
+
+        return {
+          serviceId: String(item.serviceId || ''),
+          name: String(item.name || 'Dịch vụ'),
+          unit: String(item.unit || 'lượt'),
+          price: price,
+          quantity: quantity,
+          lineTotal: lineTotal
+        };
+      });
+    }
+
+    function getServicesTotal(data, services) {
+      var booking =
+        (data && data.booking) ||
+        state.booking ||
+        {};
+
+      if (
+        data &&
+        data.servicesTotal !== undefined &&
+        data.servicesTotal !== null
+      ) {
+        return Number(data.servicesTotal);
+      }
+
+      if (
+        booking.servicesTotal !== undefined &&
+        booking.servicesTotal !== null
+      ) {
+        return Number(booking.servicesTotal);
+      }
+
+      return (services || []).reduce(function (sum, item) {
+        return sum + Number(item.lineTotal || 0);
+      }, 0);
+    }
+
     function getSubtotal(data) {
       var booking =
         (data && data.booking) ||
@@ -1325,6 +1396,30 @@ script.
         (data && data.subtotal) ||
         0
       );
+    }
+
+    function getYardSubtotal(data, subtotal, servicesTotal) {
+      var booking =
+        (data && data.booking) ||
+        state.booking ||
+        {};
+
+      if (
+        data &&
+        data.yardSubtotal !== undefined &&
+        data.yardSubtotal !== null
+      ) {
+        return Number(data.yardSubtotal);
+      }
+
+      if (
+        booking.yardSubtotal !== undefined &&
+        booking.yardSubtotal !== null
+      ) {
+        return Number(booking.yardSubtotal);
+      }
+
+      return Math.max(0, Number(subtotal || 0) - Number(servicesTotal || 0));
     }
 
     function getDiscount(data) {
@@ -1355,24 +1450,57 @@ script.
       );
     }
 
+    function renderPaymentServices(services, servicesTotal) {
+      var block = getElement('paymentServicesBlock');
+      var totalEl = getElement('servicesTotal');
+      var listEl = getElement('paymentServicesList');
+
+      if (!block || !totalEl || !listEl) {
+        return;
+      }
+
+      if (!Array.isArray(services) || services.length === 0) {
+        block.classList.add('hidden');
+        totalEl.textContent = formatMoney(0);
+        listEl.innerHTML = '';
+        return;
+      }
+
+      block.classList.remove('hidden');
+      totalEl.textContent = formatMoney(servicesTotal);
+      listEl.innerHTML = services.map(function (s) {
+        return (
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="truncate">• ' +
+              escapeHtml(s.name) +
+              ' (' + escapeHtml(s.quantity) + ' ' + escapeHtml(s.unit) + ')' +
+            '</span>' +
+            '<span class="font-semibold text-slate-700 shrink-0">' +
+              formatMoney(s.lineTotal) +
+            '</span>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
     function updateSummary(data) {
-      var subtotal =
-        getSubtotal(data);
+      var services = getServices(data);
+      var servicesTotal = getServicesTotal(data, services);
+      var subtotal = getSubtotal(data);
+      var yardSubtotal = getYardSubtotal(data, subtotal, servicesTotal);
+      var discount = getDiscount(data);
+      var total = getTotalPrice(data);
 
-      var discount =
-        getDiscount(data);
+      var yardSubtotalElement = getElement('yardSubtotal');
+      var subtotalElement = getElement('subtotal');
+      var discountElement = getElement('discount');
+      var totalElement = getElement('totalPrice');
 
-      var total =
-        getTotalPrice(data);
+      if (yardSubtotalElement) {
+        yardSubtotalElement.textContent = formatMoney(yardSubtotal);
+      }
 
-      var subtotalElement =
-        getElement('subtotal');
-
-      var discountElement =
-        getElement('discount');
-
-      var totalElement =
-        getElement('totalPrice');
+      renderPaymentServices(services, servicesTotal);
 
       if (subtotalElement) {
         subtotalElement.textContent =

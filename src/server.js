@@ -43,7 +43,8 @@ const ownerCustomersRoutes =
 
 const ownerReviewRoutes =
   require('./routes/owner-review.route');
-const ownerSettingsRoutes = 
+
+const ownerSettingsRoutes =
   require('./routes/owner-settings.route');
 
 const customerRoutes =
@@ -64,9 +65,9 @@ const adminCategoryRoutes =
 const adminTypeYardsRoutes =
   require('./routes/admin-type-yards.route');
 
-const adminSettingsRoutes = 
+const adminSettingsRoutes =
   require('./routes/admin-settings.route');
-  
+
 const voucherRoutes =
   require('./routes/voucher.route');
 
@@ -166,7 +167,7 @@ async function registerRoutes() {
   await fastify.register(ownerDashboardRoutes);
   await fastify.register(ownerBookingsRoutes);
   await fastify.register(ownerCustomersRoutes);
-  
+
   await fastify.register(ownerSettingsRoutes);
 
   await fastify.register(voucherRoutes);
@@ -222,6 +223,11 @@ fastify.get(
     );
   }
 );
+
+// ==========================================
+// OWNER - SERVICES PAGE
+// ==========================================
+fastify.register(require('./routes/owner-services.route.js'));
 
 // ==========================================
 // OWNER - BOOKINGS PAGE

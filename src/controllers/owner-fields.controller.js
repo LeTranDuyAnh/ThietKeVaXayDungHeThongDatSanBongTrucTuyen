@@ -1259,44 +1259,23 @@ async function getOwnerTypeYards(
  * GET AREAS
  * ========================================================= */
 
-async function getOwnerAreas(
-  request,
-  reply
-) {
+async function getOwnerAreas(request, reply) {
   try {
-    const areas =
-      await Area.find(
-        {},
-        {
-          _id: 1,
-          city: 1
-        }
-      )
-        .sort({
-          city: 1
-        })
-        .lean()
-        .exec();
+    const areas = await Area.find({})
+      .sort({ city: 1 })
+      .lean()
+      .exec();
 
-    return reply
-      .code(200)
-      .send({
-        success: true,
-        data: areas
-      });
+    return reply.code(200).send({
+      success: true,
+      data: areas
+    });
   } catch (error) {
-    console.error(
-      'GET OWNER AREAS ERROR:',
-      error
-    );
-
-    return reply
-      .code(500)
-      .send({
-        success: false,
-        message:
-          'Không thể tải danh sách thành phố.'
-      });
+    console.error('GET OWNER AREAS ERROR:', error);
+    return reply.code(500).send({
+      success: false,
+      message: 'Không thể tải danh sách khu vực.'
+    });
   }
 }
 
@@ -1403,34 +1382,27 @@ async function attachAreas(yards) {
   }
 
   const areas = await Area.find({
-    _id: {
-      $in: areaIds
-    }
+    _id: { $in: areaIds }
   })
-    .select('_id city')
     .lean()
     .exec();
 
   const areaMap = new Map(
-    areas.map(area => [
-      String(area._id),
-      area.city
-    ])
+    areas.map(area => {
+      const label = [area.city, area.ward, area.group]
+        .map(v => String(v || '').trim())
+        .filter(Boolean)
+        .join(' → ');
+
+      return [String(area._id), label || area.city || 'Chưa xác định'];
+    })
   );
 
   return yards.map(yard => ({
     ...yard,
-
-    areaName:
-      areaMap.get(
-        String(yard.areaId || '')
-      ) || 'Chưa xác định'
+    areaName: areaMap.get(String(yard.areaId || '')) || 'Chưa xác định'
   }));
 }
-
-/* =========================================================
- * GET OWNER FIELDS PAGE
- * ========================================================= */
 
 /* =========================================================
  * GET OWNER FIELDS PAGE

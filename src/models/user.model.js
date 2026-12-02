@@ -13,23 +13,23 @@ const userSchema = new mongoose.Schema(
       trim: true
     },
 
-    email: {
+    phone: {
       type: String,
       required: true,
       unique: true,
+      trim: true
+    },
+
+    email: {
+      type: String,
       trim: true,
-      lowercase: true
+      lowercase: true,
+      sparse: true
     },
 
     passwordHash: {
       type: String,
       required: true
-    },
-
-    phone: {
-      type: String,
-      required: true,
-      trim: true
     },
 
     favoriteYards: {

@@ -70,6 +70,20 @@ aside(
         | Quản lý sân
 
 
+    // ======================================
+    // QUẢN LÝ DỊCH VỤ
+    // ======================================
+    a(
+      href="/owner/services"
+      class=`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${activePage === 'dich-vu' ? 'bg-emerald-50 text-emerald-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`
+    )
+      i(
+        class="fa-solid fa-concierge-bell w-5 text-center"
+      )
+
+      span
+        | Quản lý dịch vụ
+
 
     a(
       href="/owner/blocked-slots"
@@ -138,7 +152,7 @@ aside(
       i(class="fa-solid fa-comments w-5 text-center")
       span(class="flex-1") Tin nhắn khách hàng
       span(id="ownerMessageUnreadCount" class="hidden min-w-[22px] h-[22px] px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold items-center justify-center" aria-label="Tin nhắn chưa đọc")
-        
+
     div(
       class="my-4 border-t border-gray-100"
     )

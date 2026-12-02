@@ -6,11 +6,25 @@ const areaSchema = new mongoose.Schema(
       type: String,
       required: true
     },
-
     city: {
       type: String,
       required: true,
       trim: true
+    },
+    ward: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    group: {
+      type: String,
+      trim: true,
+      default: ''
+    },
+    // Tùy chọn: các từ khóa phụ (tên đường, khu vực lân cận, viết tắt...) để tìm rộng hơn
+    tags: {
+      type: [String],
+      default: []
     }
   },
   {
@@ -19,9 +33,8 @@ const areaSchema = new mongoose.Schema(
   }
 );
 
+areaSchema.index({ city: 1, ward: 1, group: 1 });
+
 module.exports =
   mongoose.models.Area ||
-  mongoose.model(
-    'Area',
-    areaSchema
-  );
+  mongoose.model('Area', areaSchema);

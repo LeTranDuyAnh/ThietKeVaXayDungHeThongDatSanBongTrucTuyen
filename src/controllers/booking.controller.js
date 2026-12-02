@@ -3,6 +3,7 @@ const Area = require('../models/area.model');
 const SubField = require('../models/sub-fields.model');
 const TypeYard = require('../models/type-yards.model');
 const Category = require('../models/category.model');
+const Service = require('../models/service.model');
 const Booking = require('../models/booking.model');
 const BookingSlotLock = require('../models/booking-slot-lock.model');
 const FieldBlock = require('../models/field-block.model');
@@ -53,17 +54,25 @@ function sameId(a, b) {
   return normalizeId(a) === normalizeId(b);
 }
 
+function toMoney(value) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) {
+    return 0;
+  }
+  return Math.round(num);
+}
+
 // ============================================================
 // BOOKING CODE
 // ============================================================
 
 /**
- * bookingCode công khai:
- * BKC + 5 chữ số
+- bookingCode công khai:
+- BKC + 5 chữ số
  *
- * Ví dụ:
- * BKC12345
- * BKC63947
+- Ví dụ:
+- BKC12345
+- BKC63947
  */
 function normalizeBookingCode(value) {
   return String(value || '')
@@ -200,16 +209,16 @@ function sortSlots(slots = []) {
 }
 
 /**
- * Slot bắt đầu chỉ được phép:
+- Slot bắt đầu chỉ được phép:
  *
- * 00:00
- * 00:30
- * 01:00
- * ...
- * 23:00
- * 23:30
+- 00:00
+- 00:30
+- 01:00
+- ...
+- 23:00
+- 23:30
  *
- * 24:00 KHÔNG phải slot bắt đầu.
+- 24:00 KHÔNG phải slot bắt đầu.
  */
 function validateSlotFormat(slot) {
   return /^(?:[01]\d|2[0-3]):(?:00|30)$/.test(
@@ -222,13 +231,13 @@ function validateSlotFormat(slot) {
 // ============================================================
 
 /**
- * Chuyển HH:mm thành số phút.
+- Chuyển HH:mm thành số phút.
  *
- * Ví dụ:
- * 00:00 -> 0
- * 07:30 -> 450
- * 23:30 -> 1410
- * 24:00 -> 1440
+- Ví dụ:
+- 00:00 -> 0
+- 07:30 -> 450
+- 23:30 -> 1410
+- 24:00 -> 1440
  */
 function timeToMinutes(
   time,
@@ -259,13 +268,13 @@ function timeToMinutes(
 }
 
 /**
- * Chuẩn hóa giờ.
+- Chuẩn hóa giờ.
  *
- * openingTime:
- * 00:00 -> 23:30
+- openingTime:
+- 00:00 -> 23:30
  *
- * closingTime:
- * 00:30 -> 24:00
+- closingTime:
+- 00:30 -> 24:00
  */
 function normalizeYardTime(
   value,
@@ -398,19 +407,19 @@ function getYardOperatingSchedule(yard) {
   const timeSlots = [];
 
   /**
-   * Ví dụ:
+- Ví dụ:
    *
-   * opening = 06:00
-   * closing = 23:00
+- opening = 06:00
+- closing = 23:00
    *
-   * slot cuối = 22:30
+- slot cuối = 22:30
    *
-   * opening = 06:00
-   * closing = 24:00
+- opening = 06:00
+- closing = 24:00
    *
-   * slot cuối = 23:30
+- slot cuối = 23:30
    *
-   * 24:00 KHÔNG được thêm vào timeSlots.
+- 24:00 KHÔNG được thêm vào timeSlots.
    */
   for (
     let minutes = openingMinutes;
@@ -496,11 +505,11 @@ function isSlotWithinYardOperatingHours(
 // ============================================================
 
 /**
- * Chuyển:
+- Chuyển:
  *
- * DD/MM/YYYY + HH:mm
+- DD/MM/YYYY + HH:mm
  *
- * thành JavaScript Date.
+- thành JavaScript Date.
  */
 function parseBookingDateTime(
   dateString,
@@ -547,15 +556,15 @@ function parseBookingDateTime(
 }
 
 /**
- * Kiểm tra một slot đã bắt đầu hay chưa.
+- Kiểm tra một slot đã bắt đầu hay chưa.
  *
- * Ví dụ:
+- Ví dụ:
  *
- * 04/10/2026 10:56
+- 04/10/2026 10:56
  *
- * 10:30 => true
- * 10:00 => true
- * 11:00 => false
+- 10:30 => true
+- 10:00 => true
+- 11:00 => false
  */
 function isPastBookingSlot(
   dateString,
@@ -578,8 +587,8 @@ function isPastBookingSlot(
 }
 
 /**
- * Lấy toàn bộ slot đã bắt đầu/đã qua
- * theo ngày đang xem.
+- Lấy toàn bộ slot đã bắt đầu/đã qua
+- theo ngày đang xem.
  */
 function getPastSlots(
   dateString,
@@ -730,7 +739,7 @@ async function getYardInformation(yard) {
 }
 
 // ============================================================
-// PRICE
+// PRICE & SERVICES
 // ============================================================
 
 function calculateSlotPrice(
@@ -760,6 +769,80 @@ function calculateSlotPrice(
   }
 
   return Math.round(total);
+}
+
+async function resolveBookingServices(yardId, rawServices) {
+  if (!Array.isArray(rawServices) || rawServices.length === 0) {
+    return {
+      services: [],
+      servicesTotal: 0
+    };
+  }
+
+  const quantityMap = new Map();
+
+  for (const item of rawServices) {
+    const serviceId = String(
+      item?.serviceId || item?._id || ''
+    ).trim();
+    const quantity = Number(item?.quantity);
+
+    if (!serviceId) {
+      throw new Error('Dịch vụ đi kèm thiếu serviceId.');
+    }
+
+    if (!Number.isInteger(quantity) || quantity < 1) {
+      throw new Error('Số lượng dịch vụ đi kèm phải là số nguyên lớn hơn 0.');
+    }
+
+    quantityMap.set(
+      serviceId,
+      (quantityMap.get(serviceId) || 0) + quantity
+    );
+  }
+
+  const serviceIds = [...quantityMap.keys()];
+
+  const dbServices = await Service.find({
+    _id: { $in: serviceIds },
+    yardId: String(yardId),
+    status: 'active'
+  }).lean();
+
+  if (dbServices.length !== serviceIds.length) {
+    throw new Error(
+      'Một hoặc nhiều dịch vụ đi kèm không tồn tại hoặc không thuộc sân này.'
+    );
+  }
+
+  const dbServiceMap = new Map(
+    dbServices.map((s) => [String(s._id).trim(), s])
+  );
+
+  const services = [];
+  let servicesTotal = 0;
+
+  for (const [serviceId, quantity] of quantityMap.entries()) {
+    const doc = dbServiceMap.get(serviceId);
+    const price = toMoney(doc?.price);
+    const lineTotal = toMoney(price * quantity);
+
+    servicesTotal += lineTotal;
+
+    services.push({
+      serviceId: String(doc._id).trim(),
+      name: String(doc.name || '').trim(),
+      unit: String(doc.unit || 'lượt').trim() || 'lượt',
+      price,
+      quantity,
+      lineTotal
+    });
+  }
+
+  return {
+    services,
+    servicesTotal: toMoney(servicesTotal)
+  };
 }
 
 // ============================================================
@@ -860,14 +943,14 @@ function calculateEndTime(
 // ============================================================
 
 /**
- * Tìm booking bằng:
+- Tìm booking bằng:
  *
- * bookingCode:
- * BKC12345
+- bookingCode:
+- BKC12345
  *
- * hoặc internal booking ID:
- * BK001
- * BK002
+- hoặc internal booking ID:
+- BK001
+- BK002
  */
 async function findBookingByIdentifier(
   identifier,
@@ -926,7 +1009,7 @@ async function findBookingByIdentifier(
 }
 
 /**
- * Tìm booking và kiểm tra customer.
+- Tìm booking và kiểm tra customer.
  */
 async function findCustomerBooking(
   identifier,
@@ -1262,13 +1345,18 @@ async function renderBookingDetail(
         yard
       );
 
-    const {
-      category,
-      area
-    } =
-      await getYardInformation(
-        yard
-      );
+    const [
+      { category, area },
+      yardServices
+    ] = await Promise.all([
+      getYardInformation(yard),
+      Service.find({
+        yardId,
+        status: 'active'
+      })
+        .sort({ createdAt: -1 })
+        .lean()
+    ]);
 
     const subFields =
       await SubField.find({
@@ -1406,7 +1494,12 @@ async function renderBookingDetail(
             ? yard.subImages
             : [],
 
-        activeSubFields
+        activeSubFields,
+
+        yardServices,
+
+        services:
+          yardServices
       }
     );
   } catch (error) {
@@ -1921,7 +2014,8 @@ async function createBooking(
       yardId,
       subFieldId,
       date,
-      slots
+      slots,
+      services: rawServices
     } =
       request.body || {};
 
@@ -2058,18 +2152,6 @@ async function createBooking(
 
     // ========================================================
     // YARD SCHEDULE
-    // ========================================================
-    // QUAN TRỌNG:
-    // Đây chính là phần bị thiếu trong file cũ.
-    //
-    // Nếu không khai báo:
-    //
-    // yardSchedule.openingTime
-    //
-    // sẽ gây:
-    //
-    // ReferenceError:
-    // yardSchedule is not defined
     // ========================================================
 
     const yardSchedule =
@@ -2229,6 +2311,36 @@ async function createBooking(
     }
 
     // ========================================================
+    // SERVICES & PRICE
+    // ========================================================
+
+    const {
+      services: resolvedServices,
+      servicesTotal
+    } = await resolveBookingServices(
+      normalizedYardId,
+      rawServices
+    );
+
+    const yardSubtotal =
+      calculateSlotPrice(
+        sortedSlots,
+        yard.priceMorning,
+        yard.priceEvening
+      );
+
+    const subtotal =
+      toMoney(yardSubtotal + servicesTotal);
+
+    const discountAmount = 0;
+
+    const totalPrice =
+      Math.max(
+        0,
+        toMoney(subtotal - discountAmount)
+      );
+
+    // ========================================================
     // CHECK EXISTING HOLDING
     // ========================================================
 
@@ -2268,6 +2380,42 @@ async function createBooking(
           existingHolding._id
         );
 
+      const existingServices = Array.isArray(existingHolding.services)
+        ? existingHolding.services
+        : [];
+
+      const existingServicesTotal =
+        existingHolding.servicesTotal !== undefined &&
+        existingHolding.servicesTotal !== null
+          ? toMoney(existingHolding.servicesTotal)
+          : toMoney(
+              existingServices.reduce(
+                (sum, item) => sum + toMoney(item.lineTotal),
+                0
+              )
+            );
+
+      const existingSubtotal =
+        existingHolding.subtotal !== undefined &&
+        existingHolding.subtotal !== null
+          ? toMoney(existingHolding.subtotal)
+          : subtotal;
+
+      const existingYardSubtotal =
+        existingHolding.yardSubtotal !== undefined &&
+        existingHolding.yardSubtotal !== null
+          ? toMoney(existingHolding.yardSubtotal)
+          : Math.max(0, existingSubtotal - existingServicesTotal);
+
+      const existingDiscount =
+        toMoney(existingHolding.discountAmount || 0);
+
+      const existingTotalPrice =
+        existingHolding.totalPrice !== undefined &&
+        existingHolding.totalPrice !== null
+          ? toMoney(existingHolding.totalPrice)
+          : Math.max(0, existingSubtotal - existingDiscount);
+
       return reply.send({
         success: true,
 
@@ -2279,6 +2427,24 @@ async function createBooking(
 
         bookingCode:
           existingHolding.bookingCode,
+
+        services:
+          existingServices,
+
+        yardSubtotal:
+          existingYardSubtotal,
+
+        servicesTotal:
+          existingServicesTotal,
+
+        subtotal:
+          existingSubtotal,
+
+        discountAmount:
+          existingDiscount,
+
+        totalPrice:
+          existingTotalPrice,
 
         booking: {
           _id:
@@ -2306,14 +2472,23 @@ async function createBooking(
           expiresAt:
             existingHolding.expiresAt,
 
+          services:
+            existingServices,
+
+          yardSubtotal:
+            existingYardSubtotal,
+
+          servicesTotal:
+            existingServicesTotal,
+
           totalPrice:
-            existingHolding.totalPrice,
+            existingTotalPrice,
 
           subtotal:
-            existingHolding.subtotal,
+            existingSubtotal,
 
           discountAmount:
-            existingHolding.discountAmount
+            existingDiscount
         }
       });
     }
@@ -2403,26 +2578,6 @@ async function createBooking(
     }
 
     // ========================================================
-    // PRICE
-    // ========================================================
-
-    const subtotal =
-      calculateSlotPrice(
-        sortedSlots,
-        yard.priceMorning,
-        yard.priceEvening
-      );
-
-    const discountAmount = 0;
-
-    const totalPrice =
-      Math.max(
-        0,
-        subtotal -
-        discountAmount
-      );
-
-    // ========================================================
     // TIME
     // ========================================================
 
@@ -2473,6 +2628,13 @@ async function createBooking(
 
         slots:
           sortedSlots,
+
+        services:
+          resolvedServices,
+
+        yardSubtotal,
+
+        servicesTotal,
 
         subtotal,
 
@@ -2594,6 +2756,25 @@ async function createBooking(
     const transferContent =
       `SPORTHUB ${bookingCode}`;
 
+    const finalServices = Array.isArray(savedBooking.services)
+      ? savedBooking.services
+      : resolvedServices;
+
+    const finalServicesTotal =
+      savedBooking.servicesTotal ?? servicesTotal;
+
+    const finalYardSubtotal =
+      savedBooking.yardSubtotal ?? yardSubtotal;
+
+    const finalSubtotal =
+      savedBooking.subtotal ?? subtotal;
+
+    const finalDiscountAmount =
+      savedBooking.discountAmount ?? discountAmount;
+
+    const finalTotalPrice =
+      savedBooking.totalPrice ?? totalPrice;
+
     // ========================================================
     // RESPONSE
     // ========================================================
@@ -2609,6 +2790,24 @@ async function createBooking(
         bookingId,
 
         bookingCode,
+
+        services:
+          finalServices,
+
+        yardSubtotal:
+          finalYardSubtotal,
+
+        servicesTotal:
+          finalServicesTotal,
+
+        subtotal:
+          finalSubtotal,
+
+        discountAmount:
+          finalDiscountAmount,
+
+        totalPrice:
+          finalTotalPrice,
 
         booking: {
           _id:
@@ -2649,17 +2848,23 @@ async function createBooking(
             savedBooking.expiresAt ||
             null,
 
+          services:
+            finalServices,
+
+          yardSubtotal:
+            finalYardSubtotal,
+
+          servicesTotal:
+            finalServicesTotal,
+
           totalPrice:
-            savedBooking.totalPrice ??
-            totalPrice,
+            finalTotalPrice,
 
           subtotal:
-            savedBooking.subtotal ??
-            subtotal,
+            finalSubtotal,
 
           discountAmount:
-            savedBooking.discountAmount ??
-            discountAmount
+            finalDiscountAmount
         },
 
         data: {
@@ -2768,20 +2973,26 @@ async function createBooking(
             endTime,
 
           // ==================================================
-          // PRICE
+          // SERVICES & PRICE
           // ==================================================
 
+          services:
+            finalServices,
+
+          yardSubtotal:
+            finalYardSubtotal,
+
+          servicesTotal:
+            finalServicesTotal,
+
           subtotal:
-            savedBooking.subtotal ??
-            subtotal,
+            finalSubtotal,
 
           discountAmount:
-            savedBooking.discountAmount ??
-            discountAmount,
+            finalDiscountAmount,
 
           totalPrice:
-            savedBooking.totalPrice ??
-            totalPrice,
+            finalTotalPrice,
 
           // ==================================================
           // STATUS

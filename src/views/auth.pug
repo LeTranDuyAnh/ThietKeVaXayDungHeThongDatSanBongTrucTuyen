@@ -323,16 +323,16 @@ main(class="min-h-screen grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]")
             div
 
               label(
-                for="loginEmail"
+                for="loginPhone"
                 class="block text-sm font-semibold text-[#16241d] mb-2"
               )
-                | Email
+                | Số điện thoại
 
-              input#loginEmail.auth-input(
-                type="email"
-                name="email"
-                placeholder="you@example.com"
-                autocomplete="email"
+              input#loginPhone.auth-input(
+                type="tel"
+                name="phone"
+                placeholder="0912345678"
+                autocomplete="tel"
                 required
               )
 
@@ -435,23 +435,6 @@ main(class="min-h-screen grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]")
             div
 
               label(
-                for="registerEmail"
-                class="block text-sm font-semibold text-[#16241d] mb-2"
-              )
-                | Email
-
-              input#registerEmail.auth-input(
-                type="email"
-                name="email"
-                placeholder="you@example.com"
-                autocomplete="email"
-                required
-              )
-
-
-            div
-
-              label(
                 for="registerPhone"
                 class="block text-sm font-semibold text-[#16241d] mb-2"
               )
@@ -462,6 +445,23 @@ main(class="min-h-screen grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]")
                 name="phone"
                 placeholder="0912345678"
                 autocomplete="tel"
+                required
+              )
+
+
+            div
+
+              label(
+                for="registerEmail"
+                class="block text-sm font-semibold text-[#16241d] mb-2"
+              )
+                | Email (không bắt buộc)
+
+              input#registerEmail.auth-input(
+                type="email"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
               )
 
 
@@ -674,10 +674,17 @@ script.
     }
   }
 
-  function validateLoginForm(email, password) {
-    if (!email || !password) {
+  function normalizePhoneClient(phone) {
+    return String(phone || '')
+      .trim()
+      .replace(/[\s.-]+/g, '')
+      .replace(/^\+84/, '0');
+  }
+
+  function validateLoginForm(phone, password) {
+    if (!phone || !password) {
       showToast(
-        'Vui lòng nhập đầy đủ email và mật khẩu.',
+        'Vui lòng nhập đầy đủ số điện thoại và mật khẩu.',
         'error'
       );
       return false;
@@ -686,10 +693,10 @@ script.
     return true;
   }
 
-  function validateRegisterForm(name, email, password) {
-    if (!name || !email || !password) {
+  function validateRegisterForm(name, phone, password) {
+    if (!name || !phone || !password) {
       showToast(
-        'Vui lòng nhập họ tên, email và mật khẩu.',
+        'Vui lòng nhập họ tên, số điện thoại và mật khẩu.',
         'error'
       );
       return false;
@@ -716,18 +723,17 @@ script.
       const button =
         document.getElementById('loginButton');
 
-      const email =
-        document.getElementById('loginEmail')
-          .value
-          .trim()
-          .toLowerCase();
+      const phone =
+        normalizePhoneClient(
+          document.getElementById('loginPhone').value
+        );
 
       const password =
         document.getElementById('loginPassword')
           .value;
 
 
-      if (!validateLoginForm(email, password)) {
+      if (!validateLoginForm(phone, password)) {
         return;
       }
 
@@ -749,7 +755,7 @@ script.
             },
 
             body: JSON.stringify({
-              email,
+              phone,
               password
             })
           }
@@ -773,7 +779,7 @@ script.
           throw new Error(
             data.error ||
             data.message ||
-            'Email hoặc mật khẩu không chính xác.'
+            'Số điện thoại hoặc mật khẩu không chính xác.'
           );
         }
 
@@ -907,23 +913,23 @@ script.
           .value
           .trim();
 
+      const phone =
+        normalizePhoneClient(
+          document.getElementById('registerPhone').value
+        );
+
       const email =
         document.getElementById('registerEmail')
           .value
           .trim()
           .toLowerCase();
 
-      const phone =
-        document.getElementById('registerPhone')
-          .value
-          .trim();
-
       const password =
         document.getElementById('registerPassword')
           .value;
 
 
-      if (!validateRegisterForm(name, email, password)) {
+      if (!validateRegisterForm(name, phone, password)) {
         return;
       }
 
@@ -935,6 +941,15 @@ script.
 
       try {
 
+        const payload = {
+          name,
+          phone,
+          password
+        };
+        if (email) {
+          payload.email = email;
+        }
+
         const response = await fetch(
           '/api/auth/register',
           {
@@ -944,12 +959,7 @@ script.
               'Content-Type': 'application/json'
             },
 
-            body: JSON.stringify({
-              name,
-              email,
-              password,
-              phone
-            })
+            body: JSON.stringify(payload)
           }
         );
 
@@ -991,8 +1001,8 @@ script.
           switchTab('login');
 
           document
-            .getElementById('loginEmail')
-            .value = email;
+            .getElementById('loginPhone')
+            .value = phone;
 
         }, 800);
 

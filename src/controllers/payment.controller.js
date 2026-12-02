@@ -86,6 +86,56 @@ function toMoney(value) {
   return Math.round(number);
 }
 
+function normalizeBookingServices(booking) {
+  const list = Array.isArray(booking?.services)
+    ? booking.services
+    : [];
+
+  return list.map((item) => {
+    const price = toMoney(item?.price);
+    const quantity = Math.max(0, Number(item?.quantity || 0));
+    const lineTotal = toMoney(
+      item?.lineTotal !== undefined && item?.lineTotal !== null
+        ? item.lineTotal
+        : price * quantity
+    );
+
+    return {
+      serviceId: normalizeId(item?.serviceId).toUpperCase(),
+      name: normalizeId(item?.name),
+      unit: normalizeId(item?.unit) || 'lượt',
+      price,
+      quantity,
+      lineTotal
+    };
+  });
+}
+
+function getServicesTotal(booking) {
+  if (
+    booking?.servicesTotal !== undefined &&
+    booking?.servicesTotal !== null
+  ) {
+    return toMoney(booking.servicesTotal);
+  }
+
+  return normalizeBookingServices(booking).reduce(
+    (sum, item) => sum + toMoney(item.lineTotal),
+    0
+  );
+}
+
+function getYardSubtotal(booking, subtotalValue, servicesTotalValue) {
+  if (
+    booking?.yardSubtotal !== undefined &&
+    booking?.yardSubtotal !== null
+  ) {
+    return toMoney(booking.yardSubtotal);
+  }
+
+  return Math.max(0, toMoney(subtotalValue) - toMoney(servicesTotalValue));
+}
+
 // ============================================================
 // BOOKING CODE
 // ============================================================
@@ -1026,6 +1076,44 @@ function buildBookingResponse(
       payment.status
     );
 
+  const services =
+    normalizeBookingServices(
+      booking
+    );
+
+  const servicesTotal =
+    getServicesTotal(
+      booking
+    );
+
+  const subtotal =
+    toMoney(
+      booking.subtotal
+    );
+
+  const yardSubtotal =
+    getYardSubtotal(
+      booking,
+      subtotal,
+      servicesTotal
+    );
+
+  const discountAmount =
+    toMoney(
+      booking.discountAmount
+    );
+
+  const totalPrice =
+    toMoney(
+      booking.totalPrice
+    );
+
+  const paymentAmount =
+    payment.amount !== null &&
+    payment.amount !== undefined
+      ? toMoney(payment.amount)
+      : totalPrice;
+
   return {
     _id:
       bookingId,
@@ -1080,8 +1168,7 @@ function buildBookingResponse(
         null,
 
       amount:
-        payment.amount ??
-        null,
+        paymentAmount,
 
       paidAt:
         payment.paidAt ||
@@ -1112,8 +1199,7 @@ function buildBookingResponse(
       null,
 
     amount:
-      payment.amount ??
-      null,
+      paymentAmount,
 
     expiresAt:
       booking.expiresAt ||
@@ -1138,20 +1224,17 @@ function buildBookingResponse(
         ? booking.slots
         : [],
 
-    subtotal:
-      toMoney(
-        booking.subtotal
-      ),
+    services,
 
-    discountAmount:
-      toMoney(
-        booking.discountAmount
-      ),
+    yardSubtotal,
 
-    totalPrice:
-      toMoney(
-        booking.totalPrice
-      ),
+    servicesTotal,
+
+    subtotal,
+
+    discountAmount,
+
+    totalPrice,
 
     voucher:
       booking.voucher ||
@@ -1378,6 +1461,24 @@ async function getPaymentBooking(
       expiresAt,
 
       remainingSeconds,
+
+      services:
+        bookingData.services,
+
+      yardSubtotal:
+        bookingData.yardSubtotal,
+
+      servicesTotal:
+        bookingData.servicesTotal,
+
+      subtotal:
+        bookingData.subtotal,
+
+      discountAmount:
+        bookingData.discountAmount,
+
+      totalPrice:
+        bookingData.totalPrice,
 
       booking:
         bookingData,
@@ -1627,12 +1728,29 @@ async function validateVoucher(
     }
 
     // --------------------------------------------------------
-    // DISCOUNT
+    // DISCOUNT (tính trên subtotal = yardSubtotal + servicesTotal)
     // --------------------------------------------------------
+
+    const services =
+      normalizeBookingServices(
+        booking
+      );
+
+    const servicesTotal =
+      getServicesTotal(
+        booking
+      );
 
     const originalAmount =
       toMoney(
         booking.subtotal
+      );
+
+    const yardSubtotal =
+      getYardSubtotal(
+        booking,
+        originalAmount,
+        servicesTotal
       );
 
     if (originalAmount <= 0) {
@@ -1704,6 +1822,12 @@ async function validateVoucher(
 
         bookingCode:
           booking.bookingCode,
+
+        services,
+
+        yardSubtotal,
+
+        servicesTotal,
 
         subtotal:
           originalAmount,
@@ -1998,12 +2122,24 @@ async function submitPayment(
     }
 
     // --------------------------------------------------------
-    // ORIGINAL AMOUNT
+    // ORIGINAL AMOUNT (subtotal đã bao gồm dịch vụ)
     // --------------------------------------------------------
+
+    const servicesTotal =
+      getServicesTotal(
+        booking
+      );
 
     const originalAmount =
       toMoney(
         booking.subtotal
+      );
+
+    const yardSubtotal =
+      getYardSubtotal(
+        booking,
+        originalAmount,
+        servicesTotal
       );
 
     if (originalAmount <= 0) {
@@ -2129,6 +2265,12 @@ async function submitPayment(
     // --------------------------------------------------------
     // UPDATE BOOKING MONEY
     // --------------------------------------------------------
+
+    booking.servicesTotal =
+      servicesTotal;
+
+    booking.yardSubtotal =
+      yardSubtotal;
 
     booking.subtotal =
       originalAmount;
@@ -2271,6 +2413,15 @@ async function submitPayment(
       transactionId:
         bookingData.transactionId,
 
+      services:
+        bookingData.services,
+
+      yardSubtotal:
+        bookingData.yardSubtotal,
+
+      servicesTotal:
+        bookingData.servicesTotal,
+
       subtotal:
         bookingData.subtotal,
 
@@ -2279,6 +2430,9 @@ async function submitPayment(
 
       totalPrice:
         bookingData.totalPrice,
+
+      amount:
+        bookingData.amount,
 
       voucher:
         bookingData.voucher
@@ -2818,6 +2972,15 @@ async function approvePayment(
       transactionId:
         bookingData.transactionId,
 
+      services:
+        bookingData.services,
+
+      yardSubtotal:
+        bookingData.yardSubtotal,
+
+      servicesTotal:
+        bookingData.servicesTotal,
+
       subtotal:
         bookingData.subtotal,
 
@@ -2826,6 +2989,9 @@ async function approvePayment(
 
       totalPrice:
         bookingData.totalPrice,
+
+      amount:
+        bookingData.amount,
 
       voucher:
         bookingData.voucher,
@@ -2961,6 +3127,15 @@ async function getCustomerBookingStatus(
         remainingSeconds:
           0,
 
+        services:
+          bookingData.services,
+
+        yardSubtotal:
+          bookingData.yardSubtotal,
+
+        servicesTotal:
+          bookingData.servicesTotal,
+
         subtotal:
           bookingData.subtotal,
 
@@ -2969,6 +3144,9 @@ async function getCustomerBookingStatus(
 
         totalPrice:
           bookingData.totalPrice,
+
+        amount:
+          bookingData.amount,
 
         booking:
           bookingData
@@ -3060,6 +3238,15 @@ async function getCustomerBookingStatus(
         remainingSeconds:
           0,
 
+        services:
+          cancelledData.services,
+
+        yardSubtotal:
+          cancelledData.yardSubtotal,
+
+        servicesTotal:
+          cancelledData.servicesTotal,
+
         subtotal:
           cancelledData.subtotal,
 
@@ -3068,6 +3255,9 @@ async function getCustomerBookingStatus(
 
         totalPrice:
           cancelledData.totalPrice,
+
+        amount:
+          cancelledData.amount,
 
         booking:
           cancelledData
@@ -3126,6 +3316,15 @@ async function getCustomerBookingStatus(
       slots:
         bookingData.slots,
 
+      services:
+        bookingData.services,
+
+      yardSubtotal:
+        bookingData.yardSubtotal,
+
+      servicesTotal:
+        bookingData.servicesTotal,
+
       subtotal:
         bookingData.subtotal,
 
@@ -3134,6 +3333,9 @@ async function getCustomerBookingStatus(
 
       totalPrice:
         bookingData.totalPrice,
+
+      amount:
+        bookingData.amount,
 
       voucher:
         bookingData.voucher,

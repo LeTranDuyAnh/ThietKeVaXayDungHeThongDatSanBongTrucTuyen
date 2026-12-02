@@ -8,9 +8,9 @@ html(lang="vi")
 
     link(
       rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" 
-    ) 
- 
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    )
+
     style.
       * {
         box-sizing: border-box;
@@ -33,6 +33,7 @@ html(lang="vi")
         min-height: 100vh;
         display: flex;
         flex-direction: column;
+        min-width: 0;
       }
 
       .page-content {
@@ -83,21 +84,15 @@ html(lang="vi")
         align-items: center;
         justify-content: center;
         gap: 8px;
-
         padding: 0 16px;
-
         border: none;
         border-radius: 8px;
-
         background: #16a34a;
         color: #ffffff;
-
         font-size: 13px;
         font-weight: 600;
-
         cursor: pointer;
         text-decoration: none;
-
         transition: all 0.2s ease;
       }
 
@@ -106,67 +101,81 @@ html(lang="vi")
         transform: translateY(-1px);
       }
 
+      /* ================================
+         FILTER CARD & FOLDER STEPS
+      ================================= */
 
       .filter-card {
         width: 100%;
-
         background: #ffffff;
-
         border: 1px solid #e5e7eb;
         border-radius: 12px;
-
         padding: 18px 20px;
-
         margin-bottom: 20px;
       }
 
-      .filter-grid {
+      .filter-row-top {
         display: flex;
+        flex-wrap: wrap;
         align-items: flex-end;
-        gap: 10px;
+        gap: 12px;
       }
 
-      /* ================================
-         SEARCH
-      ================================= */
+      .filter-select-group {
+        min-width: 180px;
+        flex: 1 1 180px;
+      }
+
+      .folder-step.hidden {
+        display: none;
+      }
+
+      .form-select {
+        width: 100%;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #ffffff;
+        font-size: 14px;
+        color: #111827;
+        outline: none;
+        transition: all 0.2s ease;
+      }
+
+      .form-select:focus {
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+      }
 
       .form-group {
-        width: 420px;
-        flex-shrink: 0;
-        }
+        min-width: 240px;
+        flex: 1.4 1 260px;
+      }
 
       .form-label {
         display: block;
-
         margin-bottom: 7px;
-
         font-size: 13px;
         font-weight: 600;
-
         color: #374151;
       }
 
       .search-wrapper {
         position: relative;
-        width: 420px;
+        width: 100%;
       }
 
       .form-input {
         width: 100%;
         height: 40px;
-
         padding: 0 40px 0 13px;
-
         border: 1px solid #d1d5db;
         border-radius: 8px;
-
         background: #ffffff;
-
         font-size: 14px;
         color: #111827;
-
         outline: none;
-
         transition: all 0.2s ease;
       }
 
@@ -180,46 +189,26 @@ html(lang="vi")
 
       .form-input:focus {
         border-color: #2563eb;
-
-        box-shadow:
-          0 0 0 3px
-          rgba(37, 99, 235, 0.08);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
       }
-
-      /* ================================
-         NÚT XÓA SEARCH
-      ================================= */
 
       .clear-search {
         position: absolute;
-
         right: 7px;
         top: 50%;
-
         transform: translateY(-50%);
-
         width: 27px;
         height: 27px;
-
         padding: 0;
-
         border: none;
-
         background: transparent;
-
         color: #9ca3af;
-
         font-size: 13px;
-
         cursor: pointer;
-
         display: none;
-
         align-items: center;
         justify-content: center;
-
         border-radius: 50%;
-
         transition: all 0.2s ease;
       }
 
@@ -232,54 +221,27 @@ html(lang="vi")
         color: #374151;
       }
 
-      .clear-search:active {
-        background: #e5e7eb;
-      }
-
-      .clear-search i {
-        line-height: 1;
-      }
-
-      /* ================================
-         SEARCH ACTIONS
-      ================================= */
-
       .search-actions {
         display: flex;
-
         align-items: center;
-
         gap: 8px;
-
         height: 40px;
       }
-
-      /* ================================
-         BUTTON TÌM KIẾM
-      ================================= */
 
       .btn-search {
         height: 40px;
-
         padding: 0 15px;
-
         border: none;
         border-radius: 8px;
-
         background: #2563eb;
         color: #ffffff;
-
         font-size: 13px;
         font-weight: 600;
-
         cursor: pointer;
-
         display: inline-flex;
         align-items: center;
         justify-content: center;
-
         gap: 7px;
-
         transition: all 0.2s ease;
       }
 
@@ -287,36 +249,20 @@ html(lang="vi")
         background: #1d4ed8;
       }
 
-      .btn-search:active {
-        transform: translateY(1px);
-      }
-
-      /* ================================
-         BUTTON REFRESH
-      ================================= */
-
       .btn-refresh {
         height: 40px;
-
         padding: 0 14px;
-
         border: 1px solid #d1d5db;
         border-radius: 8px;
-
         background: #ffffff;
         color: #374151;
-
         font-size: 13px;
         font-weight: 600;
-
         cursor: pointer;
-
         display: inline-flex;
         align-items: center;
         justify-content: center;
-
         gap: 7px;
-
         transition: all 0.2s ease;
       }
 
@@ -324,10 +270,6 @@ html(lang="vi")
         background: #f9fafb;
         border-color: #9ca3af;
         color: #111827;
-      }
-
-      .btn-refresh:active {
-        transform: translateY(1px);
       }
 
       .btn-refresh:disabled {
@@ -339,38 +281,71 @@ html(lang="vi")
         pointer-events: none;
       }
 
+      .filter-expand-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px dashed #e5e7eb;
+        font-size: 13px;
+        color: #4b5563;
+      }
+
+      .expand-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        user-select: none;
+        font-weight: 500;
+      }
+
+      .expand-toggle input {
+        width: 15px;
+        height: 15px;
+        accent-color: #2563eb;
+        cursor: pointer;
+      }
+
+      .folder-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: #1d4ed8;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
       /* ================================
-         TABLE CARD
+         TABLE CARD & TREE GROUPING
       ================================= */
 
       .table-card {
         background: #ffffff;
-
         border: 1px solid #e5e7eb;
         border-radius: 12px;
-
         overflow: hidden;
       }
 
       .table-header {
         min-height: 64px;
-
         padding: 16px 22px;
-
         border-bottom: 1px solid #e5e7eb;
-
         display: flex;
-
         justify-content: space-between;
         align-items: center;
       }
 
       .table-title {
         margin: 0;
-
         font-size: 17px;
         font-weight: 700;
-
         color: #111827;
       }
 
@@ -379,40 +354,26 @@ html(lang="vi")
         font-size: 13px;
       }
 
-      /* ================================
-         TABLE
-      ================================= */
-
       .area-table {
         width: 100%;
-
         border-collapse: collapse;
       }
 
       .area-table th {
         padding: 13px 20px;
-
         background: #f9fafb;
-
         color: #6b7280;
-
         font-size: 12px;
         font-weight: 700;
-
         text-align: left;
-
         text-transform: uppercase;
-
         white-space: nowrap;
       }
 
       .area-table td {
-        padding: 15px 20px;
-
+        padding: 14px 20px;
         border-top: 1px solid #f0f0f0;
-
         font-size: 14px;
-
         color: #374151;
       }
 
@@ -422,6 +383,57 @@ html(lang="vi")
 
       .area-table tbody tr:hover {
         background: #fafafa;
+      }
+
+      .ward-group-row {
+        background: #f8fafc !important;
+        border-top: 1px solid #e2e8f0;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .ward-group-row:hover {
+        background: #eff6ff !important;
+      }
+
+      .ward-group-cell {
+        padding: 12px 20px !important;
+        font-weight: 700;
+        color: #1e3a8a;
+      }
+
+      .ward-group-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .ward-count-pill {
+        display: inline-block;
+        margin-left: 8px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: #dbeafe;
+        color: #1d4ed8;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .tree-branch {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding-left: 14px;
+        color: #374151;
+      }
+
+      .tree-branch-line {
+        color: #9ca3af;
+        font-family: monospace;
+      }
+
+      .ward-child-row.collapsed {
+        display: none;
       }
 
       .area-name {
@@ -442,18 +454,13 @@ html(lang="vi")
       .action-btn {
         width: 34px;
         height: 34px;
-
         border: none;
         border-radius: 8px;
-
         display: flex;
         align-items: center;
         justify-content: center;
-
         cursor: pointer;
-
         text-decoration: none;
-
         transition: all 0.2s ease;
       }
 
@@ -476,27 +483,19 @@ html(lang="vi")
       }
 
       /* ================================
-         EMPTY STATE
+         EMPTY STATE & MODAL
       ================================= */
 
       .empty-state {
         padding: 60px 20px !important;
-
         text-align: center;
-
         color: #9ca3af;
       }
 
       .empty-state i {
         display: inline-block;
-
         font-size: 40px;
-
         margin-bottom: 12px;
-      }
-
-      .empty-state small {
-        color: #9ca3af;
       }
 
       .area-modal {
@@ -509,7 +508,9 @@ html(lang="vi")
         padding: 20px;
       }
 
-      .area-modal.open { display: flex; }
+      .area-modal.open {
+        display: flex;
+      }
 
       .area-modal-backdrop {
         position: absolute;
@@ -529,18 +530,85 @@ html(lang="vi")
         box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24);
       }
 
-      .area-modal-title { margin: 0; color: #111827; font-size: 22px; font-weight: 700; }
-      .area-modal-description { margin: 6px 0 22px; color: #6b7280; font-size: 14px; }
-      .area-modal-label { display: block; margin-bottom: 8px; color: #374151; font-size: 14px; font-weight: 600; }
-      .area-modal-input { width: 100%; height: 44px; padding: 0 12px; border: 1px solid #d1d5db; border-radius: 8px; color: #111827; outline: none; }
-      .area-modal-input:focus { border-color: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, .12); }
-      .area-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
-      .area-modal-cancel, .area-modal-submit { min-height: 42px; padding: 0 16px; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; }
-      .area-modal-cancel { background: #f3f4f6; color: #374151; }
-      .area-modal-submit { background: #16a34a; color: #fff; }
-      .area-modal-submit:hover { background: #15803d; }
-      .area-modal-submit:disabled { opacity: .65; cursor: wait; }
-      body.modal-open { overflow: hidden; }
+      .area-modal-title {
+        margin: 0;
+        color: #111827;
+        font-size: 22px;
+        font-weight: 700;
+      }
+
+      .area-modal-description {
+        margin: 6px 0 22px;
+        color: #6b7280;
+        font-size: 14px;
+      }
+
+      .area-modal-field + .area-modal-field {
+        margin-top: 14px;
+      }
+
+      .area-modal-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #374151;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .area-modal-input {
+        width: 100%;
+        height: 44px;
+        padding: 0 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        color: #111827;
+        outline: none;
+      }
+
+      .area-modal-input:focus {
+        border-color: #16a34a;
+        box-shadow: 0 0 0 3px rgba(22, 163, 74, .12);
+      }
+
+      .area-modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 24px;
+      }
+
+      .area-modal-cancel,
+      .area-modal-submit {
+        min-height: 42px;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .area-modal-cancel {
+        background: #f3f4f6;
+        color: #374151;
+      }
+
+      .area-modal-submit {
+        background: #16a34a;
+        color: #fff;
+      }
+
+      .area-modal-submit:hover {
+        background: #15803d;
+      }
+
+      .area-modal-submit:disabled {
+        opacity: .65;
+        cursor: wait;
+      }
+
+      body.modal-open {
+        overflow: hidden;
+      }
 
       /* ================================
          RESPONSIVE
@@ -552,70 +620,22 @@ html(lang="vi")
       }
 
       @media (max-width: 768px) {
-
         .sidebar { position: relative; width: 100%; height: auto; }
         .main-content { width: 100%; margin-left: 0; }
         .top-navbar { padding: 0 16px; }
-
-
-        .page-content {
-          padding: 20px;
-        }
-
-        .page-header {
-          align-items: flex-start;
-
-          flex-direction: column;
-
-          gap: 15px;
-        }
-
-        .page-actions {
-          width: 100%;
-
-          margin-left: 0;
-        }
-
-        .btn-primary {
-          width: 100%;
-        }
-
-        .filter-card {
-          padding: 16px;
-        }
-
-        .filter-grid {
-          flex-direction: column;
-
-          align-items: stretch;
-
-          gap: 10px;
-        }
-
-        .form-group,
-        .search-wrapper {
-          width: 100%;
-        }
-
-        .search-actions {
-          width: 100%;
-        }
-
-        .btn-search,
-        .btn-refresh {
-          flex: 1;
-        }
-
-        .table-card {
-          overflow-x: auto;
-        }
-
-        .area-table {
-          min-width: 650px;
-        }
+        .page-content { padding: 20px; }
+        .page-header { align-items: flex-start; flex-direction: column; gap: 15px; }
+        .page-actions { width: 100%; margin-left: 0; }
+        .btn-primary { width: 100%; }
+        .filter-card { padding: 16px; }
+        .form-group, .search-wrapper, .filter-select-group { width: 100%; }
+        .search-actions { width: 100%; }
+        .btn-search, .btn-refresh { flex: 1; }
+        .table-card { overflow-x: auto; }
+        .area-table { min-width: 680px; }
       }
- 
-    body
+
+  body
 
     include admin-sidebar.pug
 
@@ -623,50 +643,57 @@ html(lang="vi")
 
       include admin-header.pug
 
-      style.
-        .main-content { width: calc(100% - 260px); margin-left: 260px; min-width: 0; }
-        @media (max-width: 1024px) {
-          .sidebar { width: 220px; }
-          .main-content { width: calc(100% - 220px); margin-left: 220px; }
-        }
-        @media (max-width: 768px) {
-          .sidebar { position: relative; width: 100%; height: auto; }
-          .main-content { width: 100%; margin-left: 0; }
-          .top-navbar { padding: 0 16px; }
-        }
-
       section.page-content
 
         div.page-header
 
           div.page-title
             h1 Quản lý khu vực
-            p Quản lý danh sách khu vực trên hệ thống
+            p Quản lý danh sách khu vực theo Thành phố → Phường → Tổ trên hệ thống
 
           div.page-actions
-
             button#openCreateModal.btn-primary.admin-add-button(type="button")
               i.fa-solid.fa-plus
               | Thêm khu vực
 
         div.filter-card
 
-          div.filter-grid
+          div.filter-row-top
 
-            //- Ô tìm kiếm
+            //- Cấp 1: Thành phố (Thư mục gốc)
+            div.filter-select-group
+              label.form-label(for="cityFilter")
+                i.fa-solid.fa-hard-drive.mr-1.text-blue-600
+                | Thành phố
+              select.form-select#cityFilter(onchange="onCityFilterChange()")
+                option(value="") -- Chọn thành phố --
+
+            //- Cấp 2: Phường (Chỉ hiện khi đã chọn Thành phố)
+            div.filter-select-group.folder-step.hidden#wardStep
+              label.form-label(for="wardFilter")
+                i.fa-solid.fa-folder.mr-1.text-amber-500
+                | Phường
+              select.form-select#wardFilter(onchange="onWardFilterChange()")
+                option(value="") Tất cả phường
+
+            //- Cấp 3: Tổ (Chỉ hiện khi đã chọn Phường)
+            div.filter-select-group.folder-step.hidden#groupStep
+              label.form-label(for="groupFilter")
+                i.fa-solid.fa-folder-open.mr-1.text-emerald-600
+                | Tổ
+              select.form-select#groupFilter(onchange="loadAreas()")
+                option(value="") Tất cả tổ
+
+            //- Ô tìm kiếm nhanh
             div.form-group
-
-              label.form-label(
-                for="searchInput"
-              )
+              label.form-label(for="searchInput")
                 | Tìm kiếm khu vực
 
               div.search-wrapper
-
                 input.form-input(
                   type="text"
                   id="searchInput"
-                  placeholder="Nhập tên thành phố..."
+                  placeholder="Nhập thành phố, phường, tổ..."
                   autocomplete="off"
                 )
 
@@ -677,10 +704,8 @@ html(lang="vi")
                 )
                   i.fa-solid.fa-xmark
 
-
             //- Các nút thao tác
             div.search-actions
-
               button.btn-search(
                 type="button"
                 onclick="loadAreas()"
@@ -695,10 +720,24 @@ html(lang="vi")
                 i.fa-solid.fa-rotate-right#refreshIcon
                 span Làm mới
 
+          //- Mở rộng phạm vi tìm kiếm
+          div.filter-expand-bar
+            label.expand-toggle(for="expandScopeCheckbox")
+              input#expandScopeCheckbox(
+                type="checkbox"
+                onchange="loadAreas()"
+              )
+              span
+                | Mở rộng phạm vi tìm kiếm (xem toàn bộ các Phường / Tổ con trong thư mục đang chọn)
+
+            div#activeScopeSummary
+              span.folder-badge
+                i.fa-solid.fa-hard-drive
+                span Toàn bộ khu vực
+
         div.table-card
 
           div.table-header
-
             h2.table-title
               | Danh sách khu vực
             span.table-count#tableCount
@@ -710,12 +749,12 @@ html(lang="vi")
                 tr
                   th STT
                   th Thành phố
+                  th Phường
+                  th Tổ
                   th Thao tác
               tbody#areaTableBody
                 tr
-                  td.empty-state(
-                    colspan="4"
-                  )
+                  td.empty-state(colspan="5")
                     i.fas.fa-spinner.fa-spin
                     br
                     | Đang tải dữ liệu...
@@ -726,14 +765,20 @@ html(lang="vi")
           div(class="flex items-start justify-between gap-4")
             div
               h2#areaModalTitle.area-modal-title Thêm khu vực
-              p#areaModalDescription.area-modal-description Nhập tên thành phố/khu vực cần thêm.
+              p#areaModalDescription.area-modal-description Nhập thông tin Thành phố, Phường, Tổ cần thêm.
             button#closeAreaModal(type="button" class="text-gray-400 hover:text-gray-700" aria-label="Đóng")
               i.fa-solid.fa-xmark
           form#areaModalForm
             input#areaModalId(type="hidden")
-            div
-              label.area-modal-label(for="areaModalCity") Tên thành phố/khu vực
-              input#areaModalCity.area-modal-input(type="text" maxlength="120" required autocomplete="off" placeholder="Ví dụ: Thành phố Hồ Chí Minh")
+            div.area-modal-field
+              label.area-modal-label(for="areaModalCity") Thành phố / Khu vực
+              input#areaModalCity.area-modal-input(type="text" maxlength="120" required autocomplete="off" placeholder="Ví dụ: Hải Phòng")
+            div.area-modal-field
+              label.area-modal-label(for="areaModalWard") Phường
+              input#areaModalWard.area-modal-input(type="text" maxlength="120" autocomplete="off" placeholder="Ví dụ: Phường Máy Tơ (để trống nếu áp dụng toàn thành phố)")
+            div.area-modal-field
+              label.area-modal-label(for="areaModalGroup") Tổ
+              input#areaModalGroup.area-modal-input(type="text" maxlength="120" autocomplete="off" placeholder="Ví dụ: Tổ 1 (để trống nếu áp dụng toàn phường)")
             div.area-modal-actions
               button#cancelAreaModal.area-modal-cancel(type="button") Hủy
               button#submitAreaModal.area-modal-submit(type="submit")
@@ -742,544 +787,498 @@ html(lang="vi")
 
       include admin-footer.pug
 
-script.
-  let areas = [];
-  let currentSearch = '';
+    script.
+      let areas = [];
+      let allAreasCache = [];
+      let currentSearch = '';
 
-  function escapeHtml(value) {
+      function escapeHtml(value) {
+        if (value === null || value === undefined) {
+          return '';
+        }
 
-    if (
-      value === null ||
-      value === undefined
-    ) {
-      return '';
-    }
-
-    return String(value)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#039;');
-  }
-
-
-  // ==========================================
-  // TOAST
-  // ==========================================
-  function showToast(
-    type,
-    title,
-    message
-  ) {
-
-    const container =
-      document.getElementById(
-        'toastContainer'
-      );
-
-    if (!container) {
-      return;
-    }
-
-    const toast =
-      document.createElement('div');
-
-    toast.className =
-      `toast ${type}`;
-
-    const icon =
-      type === 'success'
-        ? 'fa-circle-check'
-        : 'fa-circle-exclamation';
-
-    toast.innerHTML = `
-      <i class="fa-solid ${icon}"></i>
-
-      <div class="toast-content">
-        <p class="toast-title">
-          ${escapeHtml(title)}
-        </p>
-
-        <p class="toast-message">
-          ${escapeHtml(message)}
-        </p>
-      </div>
-    `;
-
-    container.appendChild(toast);
-
-    setTimeout(() => {
-
-      toast.style.opacity = '0';
-      toast.style.transform =
-        'translateY(10px)';
-
-      setTimeout(() => {
-        toast.remove();
-      }, 250);
-
-    }, 3000);
-  }
-
-
-  // ==========================================
-  // HIỂN THỊ / ẨN NÚT X TÌM KIẾM
-  // ==========================================
-  function updateClearSearchButton() {
-
-    const searchInput =
-      document.getElementById(
-        'searchInput'
-      );
-
-    const clearSearchBtn =
-      document.getElementById(
-        'clearSearchBtn'
-      );
-
-    if (
-      !searchInput ||
-      !clearSearchBtn
-    ) {
-      return;
-    }
-
-    if (
-      searchInput.value.trim()
-    ) {
-
-      clearSearchBtn.classList.add(
-        'show'
-      );
-
-    } else {
-
-      clearSearchBtn.classList.remove(
-        'show'
-      );
-
-    }
-  }
-
-
-  // ==========================================
-  // TRẠNG THÁI LOADING NÚT REFRESH
-  // ==========================================
-  function setRefreshLoading(
-    loading
-  ) {
-
-    const refreshBtn =
-      document.getElementById(
-        'refreshBtn'
-      );
-
-    const refreshIcon =
-      document.getElementById(
-        'refreshIcon'
-      );
-
-    if (!refreshBtn) {
-      return;
-    }
-
-    refreshBtn.disabled =
-      loading;
-
-    if (loading) {
-
-      refreshBtn.classList.add(
-        'loading'
-      );
-
-      if (refreshIcon) {
-
-        refreshIcon.className =
-          'fa-solid fa-spinner fa-spin';
-
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
       }
 
-    } else {
+      // ==========================================
+      // TOAST
+      // ==========================================
+      function showToast(type, title, message) {
+        const container = document.getElementById('toastContainer');
+        if (!container) return;
 
-      refreshBtn.classList.remove(
-        'loading'
-      );
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
 
-      if (refreshIcon) {
+        const icon =
+          type === 'success'
+            ? 'fa-circle-check'
+            : 'fa-circle-exclamation';
 
-        refreshIcon.className =
-          'fa-solid fa-rotate-right';
+        toast.innerHTML = `
+          <i class="fa-solid ${icon}"></i>
+          <div class="toast-content">
+            <p class="toast-title">${escapeHtml(title)}</p>
+            <p class="toast-message">${escapeHtml(message)}</p>
+          </div>
+        `;
 
+        container.appendChild(toast);
+
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(10px)';
+          setTimeout(() => toast.remove(), 250);
+        }, 3000);
       }
 
-    }
-  }
+      // ==========================================
+      // HIỂN THỊ / ẨN NÚT X TÌM KIẾM
+      // ==========================================
+      function updateClearSearchButton() {
+        const searchInput = document.getElementById('searchInput');
+        const clearSearchBtn = document.getElementById('clearSearchBtn');
+        if (!searchInput || !clearSearchBtn) return;
 
-
-  // ==========================================
-  // LOAD DANH SÁCH KHU VỰC
-  // ==========================================
-  async function loadAreas() {
-
-    const tableBody =
-      document.getElementById(
-        'areaTableBody'
-      );
-
-    const areaCount =
-      document.getElementById(
-        'tableCount'
-      );
-
-    const searchInput =
-      document.getElementById(
-        'searchInput'
-      );
-
-    if (!tableBody) {
-
-      console.error(
-        '❌ Không tìm thấy #areaTableBody'
-      );
-
-      return;
-    }
-
-    currentSearch =
-      searchInput
-        ? searchInput.value.trim()
-        : '';
-
-
-    // ------------------------------------------
-    // LOADING
-    // ------------------------------------------
-
-    tableBody.innerHTML = `
-      <tr>
-        <td
-          colspan="4"
-          class="empty-state"
-        >
-          <i class="fas fa-spinner fa-spin"></i>
-          <br>
-          Đang tải dữ liệu...
-        </td>
-      </tr>
-    `;
-
-    setRefreshLoading(true);
-
-
-    try {
-
-      // ----------------------------------------
-      // TẠO QUERY SEARCH
-      // ----------------------------------------
-
-      const params =
-        new URLSearchParams();
-
-      if (currentSearch) {
-
-        params.append(
-          'search',
-          currentSearch
-        );
-
+        if (searchInput.value.trim()) {
+          clearSearchBtn.classList.add('show');
+        } else {
+          clearSearchBtn.classList.remove('show');
+        }
       }
 
-      const queryString =
-        params.toString();
+      // ==========================================
+      // TRẠNG THÁI LOADING NÚT REFRESH
+      // ==========================================
+      function setRefreshLoading(loading) {
+        const refreshBtn = document.getElementById('refreshBtn');
+        const refreshIcon = document.getElementById('refreshIcon');
+        if (!refreshBtn) return;
 
-      const url =
-        queryString
-          ? `/api/admin/areas?${queryString}`
-          : '/api/admin/areas';
+        refreshBtn.disabled = loading;
 
-
-      console.log(
-        '📡 Gọi API:',
-        url
-      );
-
-
-      // ----------------------------------------
-      // CALL API
-      // ----------------------------------------
-
-      const response =
-        await fetch(
-          url,
-          {
-            method: 'GET',
-
-            headers: {
-              'Accept':
-                'application/json'
-            },
-
-            credentials: 'include'
+        if (loading) {
+          refreshBtn.classList.add('loading');
+          if (refreshIcon) {
+            refreshIcon.className = 'fa-solid fa-spinner fa-spin';
           }
+        } else {
+          refreshBtn.classList.remove('loading');
+          if (refreshIcon) {
+            refreshIcon.className = 'fa-solid fa-rotate-right';
+          }
+        }
+      }
+
+      // ==========================================
+      // ẨN / HIỆN CẤP THƯ MỤC TP -> PHƯỜNG -> TỔ
+      // ==========================================
+      function syncFolderVisibility() {
+        const cityVal = document.getElementById('cityFilter')?.value || '';
+        const wardVal = document.getElementById('wardFilter')?.value || '';
+        const wardStep = document.getElementById('wardStep');
+        const groupStep = document.getElementById('groupStep');
+
+        if (wardStep) {
+          wardStep.classList.toggle('hidden', !cityVal);
+        }
+        if (groupStep) {
+          groupStep.classList.toggle('hidden', !(cityVal && wardVal));
+        }
+      }
+
+      function populateLocationSelects(sourceList) {
+        const citySelect = document.getElementById('cityFilter');
+        const wardSelect = document.getElementById('wardFilter');
+        const groupSelect = document.getElementById('groupFilter');
+
+        if (!citySelect || !wardSelect || !groupSelect) return;
+
+        const prevCity = citySelect.value;
+        const prevWard = wardSelect.value;
+        const prevGroup = groupSelect.value;
+
+        const cities = [...new Set(
+          sourceList
+            .map(item => (item.city || '').trim())
+            .filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b, 'vi'));
+
+        citySelect.innerHTML =
+          '<option value="">-- Chọn thành phố --</option>' +
+          cities
+            .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+            .join('');
+        citySelect.value = cities.includes(prevCity) ? prevCity : '';
+
+        const selectedCity = citySelect.value;
+        const wardSource = selectedCity
+          ? sourceList.filter(item => (item.city || '').trim() === selectedCity)
+          : [];
+
+        const wards = [...new Set(
+          wardSource
+            .map(item => (item.ward || '').trim())
+            .filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b, 'vi'));
+
+        wardSelect.innerHTML =
+          '<option value="">Tất cả phường</option>' +
+          wards
+            .map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`)
+            .join('');
+        wardSelect.value = wards.includes(prevWard) ? prevWard : '';
+
+        const selectedWard = wardSelect.value;
+        const groupSource = (selectedCity && selectedWard)
+          ? wardSource.filter(item => (item.ward || '').trim() === selectedWard)
+          : [];
+
+        const groups = [...new Set(
+          groupSource
+            .map(item => (item.group || '').trim())
+            .filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b, 'vi'));
+
+        groupSelect.innerHTML =
+          '<option value="">Tất cả tổ</option>' +
+          groups
+            .map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`)
+            .join('');
+        groupSelect.value = groups.includes(prevGroup) ? prevGroup : '';
+
+        syncFolderVisibility();
+      }
+
+      function onCityFilterChange() {
+        const wardSelect = document.getElementById('wardFilter');
+        const groupSelect = document.getElementById('groupFilter');
+
+        if (wardSelect) wardSelect.value = '';
+        if (groupSelect) groupSelect.value = '';
+
+        populateLocationSelects(allAreasCache);
+        loadAreas();
+      }
+
+      function onWardFilterChange() {
+        const groupSelect = document.getElementById('groupFilter');
+        if (groupSelect) groupSelect.value = '';
+
+        populateLocationSelects(allAreasCache);
+        loadAreas();
+      }
+
+      function updateScopeSummary(city, ward, group, expanded) {
+        const summaryEl = document.getElementById('activeScopeSummary');
+        if (!summaryEl) return;
+
+        const parts = [];
+        if (city) parts.push(city);
+        if (ward) parts.push(ward);
+        if (group) parts.push(group);
+
+        const baseText = parts.length
+          ? parts.join(' → ')
+          : 'Toàn bộ khu vực';
+
+        const labelText = expanded
+          ? `${baseText} (đã mở rộng)`
+          : baseText;
+
+        summaryEl.innerHTML = `
+          <span class="folder-badge">
+            <i class="fa-solid fa-folder-tree"></i>
+            <span>${escapeHtml(labelText)}</span>
+          </span>
+        `;
+      }
+
+      // ==========================================
+      // LOAD DANH SÁCH KHU VỰC
+      // ==========================================
+      async function loadAreas() {
+        const tableBody = document.getElementById('areaTableBody');
+        const areaCount = document.getElementById('tableCount');
+        const searchInput = document.getElementById('searchInput');
+        const cityFilter = document.getElementById('cityFilter')?.value || '';
+        const wardFilter = document.getElementById('wardFilter')?.value || '';
+        const groupFilter = document.getElementById('groupFilter')?.value || '';
+        const expanded = Boolean(
+          document.getElementById('expandScopeCheckbox')?.checked
         );
 
+        if (!tableBody) return;
 
-      console.log(
-        '📡 Status:',
-        response.status
-      );
+        currentSearch = searchInput ? searchInput.value.trim() : '';
+        updateScopeSummary(cityFilter, wardFilter, groupFilter, expanded);
 
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="empty-state">
+              <i class="fas fa-spinner fa-spin"></i>
+              <br>
+              Đang tải dữ liệu...
+            </td>
+          </tr>
+        `;
 
-      if (!response.ok) {
+        setRefreshLoading(true);
 
-        throw new Error(
-          `API lỗi: ${response.status}`
-        );
+        try {
+          const params = new URLSearchParams();
+          if (currentSearch) params.append('search', currentSearch);
+          if (cityFilter) params.append('city', cityFilter);
+          if (wardFilter) params.append('ward', wardFilter);
+          if (groupFilter) params.append('group', groupFilter);
+          if (expanded) params.append('expand', '1');
 
-      }
+          const queryString = params.toString();
+          const url = queryString
+            ? `/api/admin/areas?${queryString}`
+            : '/api/admin/areas';
 
+          const response = await fetch(url, {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' },
+            credentials: 'include'
+          });
 
-      // ----------------------------------------
-      // ĐỌC RESPONSE
-      // ----------------------------------------
+          if (!response.ok) {
+            throw new Error(`API lỗi: ${response.status}`);
+          }
 
-      const result =
-        await response.json();
+          const result = await response.json();
 
+          let rawList = [];
+          if (Array.isArray(result)) {
+            rawList = result;
+          } else if (Array.isArray(result.data)) {
+            rawList = result.data;
+          } else if (Array.isArray(result.areas)) {
+            rawList = result.areas;
+          }
 
-      console.log(
-        '📦 API trả về:',
-        result
-      );
+          if (
+            !cityFilter &&
+            !wardFilter &&
+            !groupFilter &&
+            !currentSearch &&
+            !expanded
+          ) {
+            allAreasCache = rawList;
+          } else if (allAreasCache.length === 0) {
+            allAreasCache = rawList;
+          }
 
+          populateLocationSelects(allAreasCache);
 
-      /*
-       * Hỗ trợ:
-       *
-       * 1. [ {...}, {...} ]
-       *
-       * 2. { areas: [...] }
-       *
-       * 3. { success: true, data: [...] }
-       */
+          let filtered = [...rawList];
 
-      if (
-        Array.isArray(result)
-      ) {
+          if (cityFilter) {
+            filtered = filtered.filter(item =>
+              (item.city || '').trim().toLowerCase() === cityFilter.toLowerCase()
+            );
+          }
 
-        areas = result;
+          if (wardFilter && !expanded) {
+            filtered = filtered.filter(item =>
+              (item.ward || '').trim().toLowerCase() === wardFilter.toLowerCase()
+            );
+          }
 
-      } else if (
-        Array.isArray(result.data)
-      ) {
-
-        areas = result.data;
-
-      } else if (
-        Array.isArray(result.areas)
-      ) {
-
-        areas = result.areas;
-
-      } else {
-
-        areas = [];
-
-      }
-
-
-      console.log(
-        '✅ Danh sách areas:',
-        areas
-      );
-
-
-      // ----------------------------------------
-      // HIỂN THỊ TABLE
-      // ----------------------------------------
-
-      renderAreas(areas);
-
-
-    } catch (error) {
-
-      console.error(
-        '❌ LOAD AREAS ERROR:',
-        error
-      );
-
-
-      tableBody.innerHTML = `
-        <tr>
-          <td
-            colspan="4"
-            class="empty-state"
-          >
-            <i class="fas fa-circle-exclamation"></i>
-            <br>
-            Không thể tải dữ liệu khu vực
-            <br>
-            <small>
-              ${escapeHtml(
-                error.message
-              )}
-            </small>
-          </td>
-        </tr>
-      `;
-
-
-      if (areaCount) {
-
-        areaCount.textContent =
-          '0 khu vực';
-
-      }
-
-
-      showToast(
-        'error',
-        'Lỗi',
-        error.message ||
-        'Không thể tải danh sách khu vực.'
-      );
-
-
-    } finally {
-
-      setRefreshLoading(false);
-
-    }
-  }
-
-
-  // ==========================================
-  // HIỂN THỊ DỮ LIỆU RA TABLE
-  // ==========================================
-  function renderAreas(data) {
-
-    const tbody =
-      document.getElementById(
-        'areaTableBody'
-      );
-
-    const count =
-      document.getElementById(
-        'tableCount'
-      );
-
-
-    if (!tbody) {
-
-      console.error(
-        '❌ Không tìm thấy #areaTableBody'
-      );
-
-      return;
-    }
-
-
-    if (!Array.isArray(data)) {
-
-      data = [];
-
-    }
-
-
-    // ------------------------------------------
-    // SỐ LƯỢNG
-    // ------------------------------------------
-
-    if (count) {
-
-      count.textContent =
-        `${data.length} khu vực`;
-
-    }
-
-
-    // ------------------------------------------
-    // KHÔNG CÓ DỮ LIỆU
-    // ------------------------------------------
-
-    if (data.length === 0) {
-
-      tbody.innerHTML = `
-        <tr>
-          <td
-            colspan="4"
-            class="empty-state"
-          >
-            <i class="fas fa-map-location-dot"></i>
-            <br>
-
-            ${
-              currentSearch
-                ? 'Không tìm thấy khu vực phù hợp.'
-                : 'Chưa có khu vực nào.'
+          if (groupFilter) {
+            if (expanded) {
+              filtered = filtered.filter(item => {
+                const g = (item.group || '').trim().toLowerCase();
+                return !g || g === groupFilter.toLowerCase() || !wardFilter;
+              });
+            } else {
+              filtered = filtered.filter(item =>
+                (item.group || '').trim().toLowerCase() === groupFilter.toLowerCase()
+              );
             }
+          }
 
-          </td>
-        </tr>
-      `;
+          if (currentSearch) {
+            const kw = currentSearch.toLowerCase();
+            filtered = filtered.filter(item =>
+              String(item._id || '').toLowerCase().includes(kw) ||
+              String(item.city || '').toLowerCase().includes(kw) ||
+              String(item.ward || '').toLowerCase().includes(kw) ||
+              String(item.group || '').toLowerCase().includes(kw)
+            );
+          }
 
-      return;
-    }
+          areas = filtered;
+          renderAreas(areas);
+        } catch (error) {
+          console.error('LOAD AREAS ERROR:', error);
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="5" class="empty-state">
+                <i class="fas fa-circle-exclamation"></i>
+                <br>
+                Không thể tải dữ liệu khu vực
+                <br>
+                <small>${escapeHtml(error.message)}</small>
+              </td>
+            </tr>
+          `;
 
+          if (areaCount) {
+            areaCount.textContent = '0 khu vực';
+          }
 
-    // ------------------------------------------
-    // RENDER TỪNG DÒNG
-    // ------------------------------------------
+          showToast(
+            'error',
+            'Lỗi',
+            error.message || 'Không thể tải danh sách khu vực.'
+          );
+        } finally {
+          setRefreshLoading(false);
+        }
+      }
 
-    tbody.innerHTML =
-      data
-        .map(
-          (area, index) => {
+      // ==========================================
+      // THU GỌN / MỞ RỘNG THƯ MỤC PHƯỜNG
+      // ==========================================
+      function toggleWardGroup(groupKey) {
+        const headerRow = document.querySelector(
+          `tr[data-ward-header="${CSS.escape(groupKey)}"]`
+        );
+        const childRows = document.querySelectorAll(
+          `tr[data-ward-parent="${CSS.escape(groupKey)}"]`
+        );
 
-            const areaId =
-              escapeHtml(
-                area._id ||
-                area.id ||
-                '-'
-              );
+        if (!headerRow) return;
 
+        const isCollapsed = headerRow.classList.toggle('is-collapsed');
+        const folderIcon = headerRow.querySelector('.ward-folder-icon');
 
-            const city =
-              escapeHtml(
-                area.city ||
-                '-'
-              );
+        if (folderIcon) {
+          folderIcon.className = isCollapsed
+            ? 'fa-solid fa-folder text-amber-500 ward-folder-icon'
+            : 'fa-solid fa-folder-open text-amber-500 ward-folder-icon';
+        }
 
+        childRows.forEach(row => {
+          row.classList.toggle('collapsed', isCollapsed);
+        });
+      }
 
-            const rawId =
-              String(
-                area._id ||
-                area.id ||
-                ''
-              );
+      // ==========================================
+      // HIỂN THỊ DỮ LIỆU RA TABLE (GOM NHÓM THEO PHƯỜNG)
+      // ==========================================
+      function renderAreas(data) {
+        const tbody = document.getElementById('areaTableBody');
+        const count = document.getElementById('tableCount');
 
+        if (!tbody) return;
+        if (!Array.isArray(data)) data = [];
 
-            return `
-              <tr>
+        if (count) {
+          count.textContent = `${data.length} khu vực`;
+        }
 
-                <!-- STT -->
+        if (data.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" class="empty-state">
+                <i class="fas fa-map-location-dot"></i>
+                <br>
+                ${
+                  currentSearch
+                    ? 'Không tìm thấy khu vực phù hợp.'
+                    : 'Chưa có khu vực nào.'
+                }
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        const groupedMap = new Map();
+
+        data.forEach(item => {
+          const cityKey = (item.city || '').trim() || 'Chưa phân thành phố';
+          const wardKey = (item.ward || '').trim() || 'Chưa phân phường';
+          const compositeKey = `${cityKey}|||${wardKey}`;
+
+          if (!groupedMap.has(compositeKey)) {
+            groupedMap.set(compositeKey, {
+              key: compositeKey,
+              city: cityKey,
+              ward: wardKey,
+              items: []
+            });
+          }
+
+          groupedMap.get(compositeKey).items.push(item);
+        });
+
+        let stt = 0;
+        const rowsHtml = [];
+
+        groupedMap.forEach(group => {
+          const safeKey = escapeHtml(group.key);
+          const safeCity = escapeHtml(group.city);
+          const safeWard = escapeHtml(group.ward);
+
+          rowsHtml.push(`
+            <tr
+              class="ward-group-row"
+              data-ward-header="${safeKey}"
+              onclick="toggleWardGroup(${JSON.stringify(group.key)})"
+              title="Bấm để thu gọn / mở rộng các tổ trong phường này"
+            >
+              <td colspan="5" class="ward-group-cell">
+                <span class="ward-group-badge">
+                  <i class="fa-solid fa-folder-open text-amber-500 ward-folder-icon"></i>
+                  <span>${safeCity}</span>
+                  <i class="fa-solid fa-chevron-right text-xs text-gray-400"></i>
+                  <span>${safeWard}</span>
+                </span>
+                <span class="ward-count-pill">
+                  ${group.items.length} mục
+                </span>
+              </td>
+            </tr>
+          `);
+
+          group.items.forEach((area, idx) => {
+            stt += 1;
+            const isLast = idx === group.items.length - 1;
+            const areaId = escapeHtml(area._id || area.id || '-');
+            const city = escapeHtml(area.city || '-');
+            const ward = escapeHtml(area.ward || '-');
+            const groupName = escapeHtml(
+              area.group || 'Toàn phường (chưa chia tổ)'
+            );
+            const rawId = String(area._id || area.id || '');
+
+            rowsHtml.push(`
+              <tr
+                class="ward-child-row"
+                data-ward-parent="${safeKey}"
+              >
+                <td>${stt}</td>
+                <td class="text-gray-500">${city}</td>
+                <td class="text-gray-600">${ward}</td>
                 <td>
-                  ${index + 1}
+                  <span class="tree-branch">
+                    <span class="tree-branch-line">${isLast ? '└─' : '├─'}</span>
+                    <i class="fa-regular fa-file-lines text-blue-500"></i>
+                    <strong class="text-gray-900">${groupName}</strong>
+                  </span>
                 </td>
-
-                <!-- THÀNH PHỐ -->
                 <td>
-                  ${city}
-                </td>
-
-
-                <!-- THAO TÁC -->
-                <td>
-
                   <div class="action-group">
-
-                    <!-- SỬA -->
                     <button
                       type="button"
                       class="action-btn btn-edit"
@@ -1288,9 +1287,6 @@ script.
                     >
                       <i class="fas fa-pen"></i>
                     </button>
-
-
-                    <!-- XÓA -->
                     <button
                       type="button"
                       class="action-btn btn-delete"
@@ -1299,334 +1295,271 @@ script.
                     >
                       <i class="fas fa-trash"></i>
                     </button>
-
                   </div>
-
                 </td>
-
               </tr>
-            `;
+            `);
+          });
+        });
 
-          }
-        )
-        .join('');
-  }
-
-
-  // ==========================================
-  // MODAL TẠO / CHỈNH SỬA KHU VỰC
-  // ==========================================
-  const areaModal = document.getElementById('areaModal');
-  const areaModalForm = document.getElementById('areaModalForm');
-  const areaModalTitle = document.getElementById('areaModalTitle');
-  const areaModalDescription = document.getElementById('areaModalDescription');
-  const areaModalId = document.getElementById('areaModalId');
-  const areaModalCity = document.getElementById('areaModalCity');
-  const submitAreaModal = document.getElementById('submitAreaModal');
-  let areaModalMode = 'create';
-
-  function showAreaModal() {
-    areaModal.classList.add('open');
-    areaModal.setAttribute('aria-hidden', 'false');
-    document.body.classList.add('modal-open');
-    window.setTimeout(() => areaModalCity.focus(), 0);
-  }
-
-  function closeAreaModal() {
-    areaModal.classList.remove('open');
-    areaModal.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('modal-open');
-  }
-
-  function openCreateAreaModal() {
-    areaModalMode = 'create';
-    areaModalForm.reset();
-    areaModalId.value = '';
-    areaModalTitle.textContent = 'Thêm khu vực';
-    areaModalDescription.textContent = 'Nhập tên thành phố/khu vực cần thêm.';
-    submitAreaModal.innerHTML = '<i class="fa-solid fa-plus mr-2"></i><span>Thêm khu vực</span>';
-    showAreaModal();
-  }
-
-  window.openEditAreaModal = function(id) {
-    const area = areas.find(item => String(item._id || item.id) === String(id));
-    if (!area) {
-      showToast('error', 'Không tìm thấy khu vực', 'Vui lòng tải lại danh sách rồi thử lại.');
-      return;
-    }
-    areaModalMode = 'edit';
-    areaModalId.value = String(area._id || area.id);
-    areaModalCity.value = area.city || '';
-    areaModalTitle.textContent = 'Chỉnh sửa khu vực';
-    areaModalDescription.textContent = 'Cập nhật tên thành phố/khu vực.';
-    submitAreaModal.innerHTML = '<i class="fa-solid fa-floppy-disk mr-2"></i><span>Lưu thay đổi</span>';
-    showAreaModal();
-  };
-
-  document.getElementById('openCreateModal').addEventListener('click', openCreateAreaModal);
-  document.getElementById('closeAreaModal').addEventListener('click', closeAreaModal);
-  document.getElementById('cancelAreaModal').addEventListener('click', closeAreaModal);
-  areaModal.querySelector('[data-modal-close]').addEventListener('click', closeAreaModal);
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && areaModal.classList.contains('open')) closeAreaModal();
-  });
-
-  document.getElementById('areaTableBody').addEventListener('click', event => {
-    const editButton = event.target.closest('.btn-edit[data-area-id]');
-    if (editButton) window.openEditAreaModal(editButton.dataset.areaId);
-  });
-
-  areaModalForm.addEventListener('submit', async event => {
-    event.preventDefault();
-    const city = areaModalCity.value.trim();
-    if (!city) {
-      areaModalCity.focus();
-      showToast('error', 'Thiếu tên khu vực', 'Vui lòng nhập tên thành phố/khu vực.');
-      return;
-    }
-
-    const editing = areaModalMode === 'edit';
-    const areaId = areaModalId.value;
-    submitAreaModal.disabled = true;
-    submitAreaModal.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i><span>Đang lưu...</span>';
-    try {
-      const response = await fetch(
-        editing ? '/api/admin/areas/' + encodeURIComponent(areaId) : '/api/admin/areas',
-        {
-          method: editing ? 'PUT' : 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ city })
-        }
-      );
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.message || (editing ? 'Không thể cập nhật khu vực' : 'Không thể thêm khu vực'));
-      showToast('success', 'Thành công', result.message || (editing ? 'Đã cập nhật khu vực.' : 'Đã thêm khu vực.'));
-      closeAreaModal();
-      await loadAreas();
-    } catch (error) {
-      console.error('SAVE AREA ERROR:', error);
-      showToast('error', 'Không thể lưu', error.message || 'Đã xảy ra lỗi khi lưu khu vực.');
-    } finally {
-      submitAreaModal.disabled = false;
-      submitAreaModal.innerHTML = editing
-        ? '<i class="fa-solid fa-floppy-disk mr-2"></i><span>Lưu thay đổi</span>'
-        : '<i class="fa-solid fa-plus mr-2"></i><span>Thêm khu vực</span>';
-    }
-  });
-
-
-  // ==========================================
-  // XÓA KHU VỰC
-  // ==========================================
-  async function deleteArea(id) {
-
-    if (!id) {
-      return;
-    }
-
-
-    const area =
-      areas.find(
-        item =>
-          String(item._id || item.id) ===
-          String(id)
-      );
-
-
-    const city =
-      area?.city ||
-      id;
-
-
-    const confirmed =
-      confirm(
-        `Bạn có chắc muốn xóa khu vực "${city}" (${id})?\n\nHành động này không thể hoàn tác.`
-      );
-
-
-    if (!confirmed) {
-      return;
-    }
-
-
-    try {
-
-      const response =
-        await fetch(
-          `/api/admin/areas/${encodeURIComponent(id)}`,
-          {
-            method: 'DELETE',
-
-            headers: {
-              'Accept':
-                'application/json'
-            },
-
-            credentials: 'include'
-          }
-        );
-
-
-      const result =
-        await response
-          .json()
-          .catch(
-            () => ({})
-          );
-
-
-      if (!response.ok) {
-
-        throw new Error(
-          result.message ||
-          'Không thể xóa khu vực'
-        );
-
+        tbody.innerHTML = rowsHtml.join('');
       }
 
+      // ==========================================
+      // MODAL TẠO / CHỈNH SỬA KHU VỰC
+      // ==========================================
+      const areaModal = document.getElementById('areaModal');
+      const areaModalForm = document.getElementById('areaModalForm');
+      const areaModalTitle = document.getElementById('areaModalTitle');
+      const areaModalDescription = document.getElementById('areaModalDescription');
+      const areaModalId = document.getElementById('areaModalId');
+      const areaModalCity = document.getElementById('areaModalCity');
+      const areaModalWard = document.getElementById('areaModalWard');
+      const areaModalGroup = document.getElementById('areaModalGroup');
+      const submitAreaModal = document.getElementById('submitAreaModal');
+      let areaModalMode = 'create';
 
-      showToast(
-        'success',
-        'Thành công',
-        result.message ||
-        'Đã xóa khu vực thành công.'
-      );
-
-
-      await loadAreas();
-
-
-    } catch (error) {
-
-      console.error(
-        'DELETE AREA ERROR:',
-        error
-      );
-
-
-      showToast(
-        'error',
-        'Không thể xóa',
-        error.message ||
-        'Đã xảy ra lỗi khi xóa khu vực.'
-      );
-
-    }
-  }
-
-
-  // ==========================================
-  // SEARCH
-  // ==========================================
-  const searchInput =
-    document.getElementById(
-      'searchInput'
-    );
-
-
-  if (searchInput) {
-
-    // Tìm kiếm khi nhập
-    searchInput.addEventListener(
-      'input',
-      function() {
-
-        updateClearSearchButton();
-
-        loadAreas();
-
+      function showAreaModal() {
+        areaModal.classList.add('open');
+        areaModal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('modal-open');
+        window.setTimeout(() => areaModalCity.focus(), 0);
       }
-    );
 
-
-    // Enter + Escape
-    searchInput.addEventListener(
-      'keydown',
-      function(event) {
-
-        // Enter
-        if (
-          event.key === 'Enter'
-        ) {
-
-          event.preventDefault();
-
-          loadAreas();
-
-        }
-
-
-        // Escape
-        if (
-          event.key === 'Escape'
-        ) {
-
-          event.preventDefault();
-
-          this.value = '';
-
-          updateClearSearchButton();
-
-          loadAreas();
-
-        }
-
+      function closeAreaModal() {
+        areaModal.classList.remove('open');
+        areaModal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('modal-open');
       }
-    );
-  }
 
-  const clearSearchBtn =
-    document.getElementById(
-      'clearSearchBtn'
-    );
+      function openCreateAreaModal() {
+        areaModalMode = 'create';
+        areaModalForm.reset();
+        areaModalId.value = '';
+        if (areaModalWard) areaModalWard.value = '';
+        if (areaModalGroup) areaModalGroup.value = '';
+        areaModalTitle.textContent = 'Thêm khu vực';
+        areaModalDescription.textContent = 'Nhập thông tin Thành phố, Phường, Tổ cần thêm.';
+        submitAreaModal.innerHTML = '<i class="fa-solid fa-plus mr-2"></i><span>Thêm khu vực</span>';
+        showAreaModal();
+      }
 
+      window.openEditAreaModal = function(id) {
+        const area =
+          areas.find(item => String(item._id || item.id) === String(id)) ||
+          allAreasCache.find(item => String(item._id || item.id) === String(id));
 
-  if (clearSearchBtn) {
-
-    clearSearchBtn.addEventListener(
-      'click',
-      async function() {
-
-        const input =
-          document.getElementById(
-            'searchInput'
-          );
-
-
-        if (!input) {
+        if (!area) {
+          showToast('error', 'Không tìm thấy khu vực', 'Vui lòng tải lại danh sách rồi thử lại.');
           return;
         }
 
+        areaModalMode = 'edit';
+        areaModalId.value = String(area._id || area.id);
+        areaModalCity.value = area.city || '';
+        if (areaModalWard) areaModalWard.value = area.ward || '';
+        if (areaModalGroup) areaModalGroup.value = area.group || '';
+        areaModalTitle.textContent = 'Chỉnh sửa khu vực';
+        areaModalDescription.textContent = 'Cập nhật thông tin Thành phố, Phường, Tổ.';
+        submitAreaModal.innerHTML = '<i class="fa-solid fa-floppy-disk mr-2"></i><span>Lưu thay đổi</span>';
+        showAreaModal();
+      };
 
-        input.value = '';
+      document.getElementById('openCreateModal').addEventListener('click', openCreateAreaModal);
+      document.getElementById('closeAreaModal').addEventListener('click', closeAreaModal);
+      document.getElementById('cancelAreaModal').addEventListener('click', closeAreaModal);
+      areaModal.querySelector('[data-modal-close]').addEventListener('click', closeAreaModal);
 
-        updateClearSearchButton();
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && areaModal.classList.contains('open')) {
+          closeAreaModal();
+        }
+      });
 
-        await loadAreas();
+      document.getElementById('areaTableBody').addEventListener('click', event => {
+        const editButton = event.target.closest('.btn-edit[data-area-id]');
+        if (editButton) {
+          window.openEditAreaModal(editButton.dataset.areaId);
+        }
+      });
 
-        input.focus();
+      areaModalForm.addEventListener('submit', async event => {
+        event.preventDefault();
 
+        const city = areaModalCity.value.trim();
+        const ward = areaModalWard ? areaModalWard.value.trim() : '';
+        const group = areaModalGroup ? areaModalGroup.value.trim() : '';
+
+        if (!city) {
+          areaModalCity.focus();
+          showToast('error', 'Thiếu tên khu vực', 'Vui lòng nhập tên thành phố/khu vực.');
+          return;
+        }
+
+        const editing = areaModalMode === 'edit';
+        const areaId = areaModalId.value;
+        submitAreaModal.disabled = true;
+        submitAreaModal.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i><span>Đang lưu...</span>';
+
+        try {
+          const response = await fetch(
+            editing ? '/api/admin/areas/' + encodeURIComponent(areaId) : '/api/admin/areas',
+            {
+              method: editing ? 'PUT' : 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              credentials: 'include',
+              body: JSON.stringify({ city, ward, group })
+            }
+          );
+
+          const result = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            throw new Error(
+              result.message ||
+              (editing ? 'Không thể cập nhật khu vực' : 'Không thể thêm khu vực')
+            );
+          }
+
+          showToast(
+            'success',
+            'Thành công',
+            result.message || (editing ? 'Đã cập nhật khu vực.' : 'Đã thêm khu vực.')
+          );
+
+          closeAreaModal();
+          allAreasCache = [];
+          await loadAreas();
+        } catch (error) {
+          console.error('SAVE AREA ERROR:', error);
+          showToast(
+            'error',
+            'Không thể lưu',
+            error.message || 'Đã xảy ra lỗi khi lưu khu vực.'
+          );
+        } finally {
+          submitAreaModal.disabled = false;
+          submitAreaModal.innerHTML = editing
+            ? '<i class="fa-solid fa-floppy-disk mr-2"></i><span>Lưu thay đổi</span>'
+            : '<i class="fa-solid fa-plus mr-2"></i><span>Thêm khu vực</span>';
+        }
+      });
+
+      // ==========================================
+      // XÓA KHU VỰC
+      // ==========================================
+      async function deleteArea(id) {
+        if (!id) return;
+
+        const area =
+          areas.find(item => String(item._id || item.id) === String(id)) ||
+          allAreasCache.find(item => String(item._id || item.id) === String(id));
+
+        const label =
+          [area?.city, area?.ward, area?.group]
+            .filter(Boolean)
+            .join(' - ') || id;
+
+        const confirmed = confirm(
+          `Bạn có chắc muốn xóa khu vực "${label}" (${id})?\n\nHành động này không thể hoàn tác.`
+        );
+        if (!confirmed) return;
+
+        try {
+          const response = await fetch(`/api/admin/areas/${encodeURIComponent(id)}`, {
+            method: 'DELETE',
+            headers: { 'Accept': 'application/json' },
+            credentials: 'include'
+          });
+
+          const result = await response.json().catch(() => ({}));
+
+          if (!response.ok) {
+            throw new Error(result.message || 'Không thể xóa khu vực');
+          }
+
+          showToast(
+            'success',
+            'Thành công',
+            result.message || 'Đã xóa khu vực thành công.'
+          );
+
+          allAreasCache = [];
+          await loadAreas();
+        } catch (error) {
+          console.error('DELETE AREA ERROR:', error);
+          showToast(
+            'error',
+            'Không thể xóa',
+            error.message || 'Đã xảy ra lỗi khi xóa khu vực.'
+          );
+        }
       }
-    );
-  }
-  const refreshBtn =
-    document.getElementById(
-      'refreshBtn'
-    );
 
+      // ==========================================
+      // SEARCH & REFRESH
+      // ==========================================
+      const searchInput = document.getElementById('searchInput');
 
-  if (refreshBtn) {
+      if (searchInput) {
+        searchInput.addEventListener('input', function() {
+          updateClearSearchButton();
+          loadAreas();
+        });
 
-    refreshBtn.addEventListener(
-      'click',
-      function() {
+        searchInput.addEventListener('keydown', function(event) {
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            loadAreas();
+          }
 
-        loadAreas();
-
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            this.value = '';
+            updateClearSearchButton();
+            loadAreas();
+          }
+        });
       }
-    );
-  }
-  updateClearSearchButton();
 
-  loadAreas();
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+      if (clearSearchBtn) {
+        clearSearchBtn.addEventListener('click', async function() {
+          const input = document.getElementById('searchInput');
+          if (!input) return;
+
+          input.value = '';
+          updateClearSearchButton();
+          await loadAreas();
+          input.focus();
+        });
+      }
+
+      const refreshBtn = document.getElementById('refreshBtn');
+
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+          const citySelect = document.getElementById('cityFilter');
+          const wardSelect = document.getElementById('wardFilter');
+          const groupSelect = document.getElementById('groupFilter');
+          const searchEl = document.getElementById('searchInput');
+          const expandEl = document.getElementById('expandScopeCheckbox');
+
+          if (citySelect) citySelect.value = '';
+          if (wardSelect) wardSelect.value = '';
+          if (groupSelect) groupSelect.value = '';
+          if (searchEl) searchEl.value = '';
+          if (expandEl) expandEl.checked = false;
+
+          updateClearSearchButton();
+          allAreasCache = [];
+          loadAreas();
+        });
+      }
+
+      updateClearSearchButton();
+      loadAreas();

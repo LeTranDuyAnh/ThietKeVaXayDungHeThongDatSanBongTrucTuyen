@@ -45,6 +45,23 @@ async function generateCustomerId() {
 
 
 // =====================================================
+// CHUẨN HÓA SỐ ĐIỆN THOẠI
+// =====================================================
+
+function normalizePhone(phone) {
+
+  if (typeof phone !== 'string') {
+    return '';
+  }
+
+  return phone
+    .trim()
+    .replace(/[\s.-]+/g, '')
+    .replace(/^\+84/, '0');
+}
+
+
+// =====================================================
 // CHUẨN HÓA INPUT ĐĂNG KÝ
 // =====================================================
 
@@ -74,9 +91,7 @@ function normalizeRegisterInput(
 
 
   const normalizedPhone =
-    typeof phone === 'string'
-      ? phone.trim()
-      : '';
+    normalizePhone(phone);
 
 
   return {
@@ -124,13 +139,24 @@ async function register(req, reply) {
 
     if (
       !normalizedName ||
-      !normalizedEmail ||
+      !normalizedPhone ||
       !normalizedPassword
     ) {
 
       return reply.code(400).send({
         error:
-          'Vui lòng nhập đầy đủ họ tên, email và mật khẩu!'
+          'Vui lòng nhập đầy đủ họ tên, số điện thoại và mật khẩu!'
+      });
+    }
+
+
+    if (
+      !/^0[35789][0-9]{8}$/.test(normalizedPhone)
+    ) {
+
+      return reply.code(400).send({
+        error:
+          'Số điện thoại không hợp lệ!'
       });
     }
 
@@ -147,21 +173,39 @@ async function register(req, reply) {
 
 
     // -------------------------------------------------
-    // KIỂM TRA EMAIL
+    // KIỂM TRA SỐ ĐIỆN THOẠI & EMAIL (NẾU CÓ)
     // -------------------------------------------------
 
-    const existingUser =
+    const existingPhoneUser =
       await User.findOne({
-        email: normalizedEmail
+        phone: normalizedPhone
       });
 
 
-    if (existingUser) {
+    if (existingPhoneUser) {
 
       return reply.code(400).send({
         error:
-          'Email này đã được đăng ký bởi tài khoản khác!'
+          'Số điện thoại này đã được đăng ký bởi tài khoản khác!'
       });
+    }
+
+
+    if (normalizedEmail) {
+
+      const existingEmailUser =
+        await User.findOne({
+          email: normalizedEmail
+        });
+
+
+      if (existingEmailUser) {
+
+        return reply.code(400).send({
+          error:
+            'Email này đã được đăng ký bởi tài khoản khác!'
+        });
+      }
     }
 
 
@@ -199,31 +243,36 @@ async function register(req, reply) {
     // TẠO USER
     // -------------------------------------------------
 
+    const userDoc = {
+
+      _id:
+        customerId,
+
+      name:
+        normalizedName,
+
+      phone:
+        normalizedPhone,
+
+      passwordHash:
+        passwordHash,
+
+      role:
+        'customer',
+
+      status:
+        'active'
+
+    };
+
+
+    if (normalizedEmail) {
+      userDoc.email = normalizedEmail;
+    }
+
+
     const newUser =
-      new User({
-
-        _id:
-          customerId,
-
-        name:
-          normalizedName,
-
-        email:
-          normalizedEmail,
-
-        passwordHash:
-          passwordHash,
-
-        phone:
-          normalizedPhone,
-
-        role:
-          'customer',
-
-        status:
-          'active'
-
-      });
+      new User(userDoc);
 
 
     await newUser.save();
@@ -274,14 +323,12 @@ async function register(req, reply) {
 // =====================================================
 
 function normalizeLoginInput(
-  email,
+  phone,
   password
 ) {
 
-  const normalizedEmail =
-    typeof email === 'string'
-      ? email.trim().toLowerCase()
-      : '';
+  const normalizedPhone =
+    normalizePhone(phone);
 
 
   const normalizedPassword =
@@ -291,7 +338,7 @@ function normalizeLoginInput(
 
 
   return {
-    normalizedEmail,
+    normalizedPhone,
     normalizedPassword
   };
 }
@@ -306,29 +353,29 @@ async function login(req, reply) {
   try {
 
     const {
-      email,
+      phone,
       password
     } = req.body;
 
 
     const {
-      normalizedEmail,
+      normalizedPhone,
       normalizedPassword
     } =
       normalizeLoginInput(
-        email,
+        phone,
         password
       );
 
 
     if (
-      !normalizedEmail ||
+      !normalizedPhone ||
       !normalizedPassword
     ) {
 
       return reply.code(400).send({
         error:
-          'Vui lòng nhập email và mật khẩu!'
+          'Vui lòng nhập số điện thoại và mật khẩu!'
       });
     }
 
@@ -339,8 +386,8 @@ async function login(req, reply) {
 
     const user =
       await User.findOne({
-        email:
-          normalizedEmail
+        phone:
+          normalizedPhone
       });
 
 
@@ -348,7 +395,7 @@ async function login(req, reply) {
 
       return reply.code(400).send({
         error:
-          'Email hoặc mật khẩu không chính xác!'
+          'Số điện thoại hoặc mật khẩu không chính xác!'
       });
     }
 
@@ -368,7 +415,7 @@ async function login(req, reply) {
 
       return reply.code(400).send({
         error:
-          'Email hoặc mật khẩu không chính xác!'
+          'Số điện thoại hoặc mật khẩu không chính xác!'
       });
     }
 
@@ -461,8 +508,8 @@ async function login(req, reply) {
     );
 
     console.log(
-      'Email:',
-      user.email
+      'Phone:',
+      user.phone
     );
 
     console.log(
@@ -488,6 +535,9 @@ async function login(req, reply) {
 
           userId:
             userId,
+
+          phone:
+            user.phone,
 
           email:
             user.email,
@@ -558,11 +608,11 @@ async function login(req, reply) {
         name:
           user.name,
 
-        email:
-          user.email,
-
         phone:
           user.phone,
+
+        email:
+          user.email,
 
         role:
           user.role

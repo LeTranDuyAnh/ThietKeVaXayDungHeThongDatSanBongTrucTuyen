@@ -1,4 +1,3 @@
-
 const bcrypt = require('bcrypt');
 const mongoose = require('mongoose');
 
@@ -7,6 +6,7 @@ const OWNER_STATUS = ['pending', 'active', 'blocked', 'rejected'];
 
 const OWNER_ID_REGEX = /^ON\d{3,}$/;
 const CATEGORY_ID_REGEX = /^CAT\d{3,}$/;
+const VN_PHONE_REGEX = /^0[35789]\d{8}$/;
 
 // ============================================================
 // DATABASE
@@ -32,6 +32,15 @@ function normalizeString(value) {
   }
 
   return String(value).trim();
+}
+
+function normalizePhone(value) {
+  const raw = normalizeString(value);
+  if (!raw) return '';
+
+  return raw
+    .replace(/[\s.-]+/g, '')
+    .replace(/^\+84/, '0');
 }
 
 function isValidOwnerId(value) {
@@ -76,7 +85,7 @@ function getRequestData(request) {
     name: normalizeString(body.name),
     email: normalizeString(body.email).toLowerCase(),
     password: normalizeString(body.password),
-    phone: normalizeString(body.phone),
+    phone: normalizePhone(body.phone),
     status: normalizeString(body.status).toLowerCase(),
     categoryIds: normalizeCategoryIds(
       body.categoryIds || body.categories
@@ -388,8 +397,6 @@ async function getOwnersApi(request, reply) {
 // ============================================================
 // 3. OWNER DETAIL API
 // GET /api/admin/owners/:id
-// Dùng để mở modal trên trang danh sách.
-// Không render admin-owner-detail.pug.
 // ============================================================
 
 async function getOwnerDetailApi(request, reply) {
@@ -488,10 +495,17 @@ async function createOwner(request, reply) {
     const db = getDB();
     const data = getRequestData(request);
 
-    if (!data.name || !data.email || !data.password) {
+    if (!data.name || !data.email || !data.password || !data.phone) {
       return reply.code(400).send({
         success: false,
-        message: 'Vui lòng nhập họ tên, email và mật khẩu.'
+        message: 'Vui lòng nhập đầy đủ họ tên, số điện thoại, email và mật khẩu.'
+      });
+    }
+
+    if (!VN_PHONE_REGEX.test(data.phone)) {
+      return reply.code(400).send({
+        success: false,
+        message: 'Số điện thoại không đúng định dạng.'
       });
     }
 
@@ -506,6 +520,17 @@ async function createOwner(request, reply) {
       return reply.code(400).send({
         success: false,
         message: 'Mật khẩu phải có ít nhất 6 ký tự.'
+      });
+    }
+
+    const existingPhone = await db.collection('users').findOne({
+      phone: data.phone
+    });
+
+    if (existingPhone) {
+      return reply.code(409).send({
+        success: false,
+        message: 'Số điện thoại này đã được sử dụng bởi tài khoản khác.'
       });
     }
 
@@ -553,7 +578,6 @@ async function createOwner(request, reply) {
     try {
       await saveOwnerCategories(db, ownerId, data.categoryIds);
     } catch (categoryError) {
-      // Tránh để lại tài khoản nếu việc gán danh mục thất bại.
       await db.collection('users').deleteOne({ _id: ownerId });
       throw categoryError;
     }
@@ -574,9 +598,22 @@ async function createOwner(request, reply) {
     });
   } catch (error) {
     if (error && error.code === 11000) {
+      const keyPattern = error.keyPattern || {};
+      if (Object.prototype.hasOwnProperty.call(keyPattern, 'phone')) {
+        return reply.code(409).send({
+          success: false,
+          message: 'Số điện thoại này đã được sử dụng.'
+        });
+      }
+      if (Object.prototype.hasOwnProperty.call(keyPattern, 'email')) {
+        return reply.code(409).send({
+          success: false,
+          message: 'Email đã tồn tại.'
+        });
+      }
       return reply.code(409).send({
         success: false,
-        message: 'Mã chủ sân hoặc email đã tồn tại.'
+        message: 'Mã chủ sân, số điện thoại hoặc email đã tồn tại.'
       });
     }
 
@@ -687,10 +724,17 @@ async function updateOwner(request, reply) {
       });
     }
 
-    if (!data.name || !data.email) {
+    if (!data.name || !data.email || !data.phone) {
       return reply.code(400).send({
         success: false,
-        message: 'Họ tên và email không được để trống.'
+        message: 'Họ tên, số điện thoại và email không được để trống.'
+      });
+    }
+
+    if (!VN_PHONE_REGEX.test(data.phone)) {
+      return reply.code(400).send({
+        success: false,
+        message: 'Số điện thoại không đúng định dạng.'
       });
     }
 
@@ -698,6 +742,18 @@ async function updateOwner(request, reply) {
       return reply.code(400).send({
         success: false,
         message: 'Email không đúng định dạng.'
+      });
+    }
+
+    const duplicatePhone = await db.collection('users').findOne({
+      phone: data.phone,
+      _id: { $ne: id }
+    });
+
+    if (duplicatePhone) {
+      return reply.code(409).send({
+        success: false,
+        message: 'Số điện thoại này đã được sử dụng bởi tài khoản khác.'
       });
     }
 
@@ -778,6 +834,13 @@ async function updateOwner(request, reply) {
     });
   } catch (error) {
     if (error && error.code === 11000) {
+      const keyPattern = error.keyPattern || {};
+      if (Object.prototype.hasOwnProperty.call(keyPattern, 'phone')) {
+        return reply.code(409).send({
+          success: false,
+          message: 'Số điện thoại đã được sử dụng.'
+        });
+      }
       return reply.code(409).send({
         success: false,
         message: 'Email đã được sử dụng.'
@@ -865,7 +928,6 @@ async function updateOwnerStatus(request, reply) {
 // ============================================================
 // 9. DELETE OWNER
 // DELETE /api/admin/owners/:id
-// Không cho xóa nếu chủ sân vẫn có sân thuộc quyền quản lý.
 // ============================================================
 
 async function deleteOwner(request, reply) {

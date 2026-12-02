@@ -1,4 +1,3 @@
-
 const mongoose = require('mongoose');
 
 function getDB() {
@@ -52,6 +51,30 @@ function formatOwner(owner) {
   };
 }
 
+// Chuẩn hóa thông tin khu vực (tách riêng với địa chỉ chi tiết).
+function formatArea(area) {
+  if (!area || typeof area !== 'object') {
+    return null;
+  }
+
+  const city = String(area.city || '').trim();
+  const ward = String(area.ward || '').trim();
+  const group = String(area.group || '').trim();
+  const name = String(area.name || '').trim();
+
+  const hierarchy = [city, ward, group].filter(Boolean).join(' → ');
+  const displayName = hierarchy || name;
+
+  return {
+    _id: toIdString(area._id),
+    name: displayName,
+    rawName: name,
+    city,
+    ward,
+    group
+  };
+}
+
 // ============================================================
 // TRANG TỔNG SÂN
 // ============================================================
@@ -95,20 +118,27 @@ async function getAllYardsApi(request, reply) {
     const selectedOwner = String(owner).trim();
 
     // --------------------------------------------------------
-    // 1. LẤY DANH SÁCH CHỦ SÂN
+    // 1. LẤY DANH SÁCH CHỦ SÂN & KHU VỰC
     // --------------------------------------------------------
 
-    const owners = await db
-      .collection('users')
-      .find({ role: 'owner' })
-      .project({
-        password: 0,
-        passwordHash: 0,
-        refreshToken: 0,
-        resetPasswordToken: 0
-      })
-      .sort({ name: 1 })
-      .toArray();
+    const [owners, areas] = await Promise.all([
+      db
+        .collection('users')
+        .find({ role: 'owner' })
+        .project({
+          password: 0,
+          passwordHash: 0,
+          refreshToken: 0,
+          resetPasswordToken: 0
+        })
+        .sort({ name: 1 })
+        .toArray(),
+
+      db
+        .collection('areas')
+        .find({})
+        .toArray()
+    ]);
 
     const ownerMap = new Map();
 
@@ -119,26 +149,59 @@ async function getAllYardsApi(request, reply) {
       );
     }
 
+    const areaMap = new Map();
+    const matchedAreaIds = [];
+    const keywordRegex = keyword
+      ? new RegExp(escapeRegex(keyword), 'i')
+      : null;
+
+    for (const areaItem of areas) {
+      const areaIdStr = toIdString(areaItem._id);
+      areaMap.set(areaIdStr, areaItem);
+
+      if (keywordRegex) {
+        const areaText = [
+          areaItem._id,
+          areaItem.name,
+          areaItem.city,
+          areaItem.ward,
+          areaItem.group
+        ]
+          .filter(Boolean)
+          .join(' ');
+
+        if (keywordRegex.test(areaText)) {
+          matchedAreaIds.push(areaItem._id);
+        }
+      }
+    }
+
     // --------------------------------------------------------
     // 2. TẠO FILTER TÌM KIẾM
     // --------------------------------------------------------
 
     const filter = {};
 
-    if (keyword) {
-      const regex = new RegExp(
-        escapeRegex(keyword),
-        'i'
-      );
-
-      filter.$or = [
-        { _id: regex },
-        { name: regex },
-        { ownerId: regex },
-        { categoryId: regex },
-        { areaId: regex },
-        { location: regex }
+    if (keywordRegex) {
+      const orConditions = [
+        { _id: keywordRegex },
+        { name: keywordRegex },
+        { ownerId: keywordRegex },
+        { categoryId: keywordRegex },
+        { areaId: keywordRegex },
+        { location: keywordRegex },
+        { address: keywordRegex },
+        { 'area.name': keywordRegex },
+        { 'area.city': keywordRegex },
+        { 'area.ward': keywordRegex },
+        { 'area.group': keywordRegex }
       ];
+
+      if (matchedAreaIds.length > 0) {
+        orConditions.push({ areaId: { $in: matchedAreaIds } });
+      }
+
+      filter.$or = orConditions;
     }
 
     // --------------------------------------------------------
@@ -178,25 +241,46 @@ async function getAllYardsApi(request, reply) {
       .toArray();
 
     // --------------------------------------------------------
-    // 6. GẮN THÔNG TIN CHỦ SÂN VÀ CHUẨN HÓA ẢNH
+    // 6. GẮN THÔNG TIN CHỦ SÂN, KHU VỰC VÀ GIỮ NGUYÊN ĐỊA CHỈ CHI TIẾT
     // --------------------------------------------------------
 
     const data = yards.map((yard) => {
       const ownerId = toIdString(yard.ownerId);
       const ownerInfo = ownerMap.get(ownerId) || null;
 
+      const areaId = toIdString(yard.areaId);
+      const rawArea =
+        areaMap.get(areaId) ||
+        (yard.area && typeof yard.area === 'object' ? yard.area : null);
+
+      const areaInfo = formatArea(rawArea);
+      const areaName = areaInfo && areaInfo.name
+        ? areaInfo.name
+        : 'Chưa cập nhật';
+
+      // Giữ nguyên địa chỉ chi tiết gốc từ DB
+      const detailAddress = String(yard.location || yard.address || '').trim();
+
       return {
         ...yard,
 
-        // Chuẩn hóa mã chủ sân.
+        // Chuẩn hóa mã chủ sân & khu vực.
         ownerId,
+        areaId: areaId || (areaInfo ? areaInfo._id : ''),
 
         // Thông tin chủ sân cho frontend.
         ownerInfo: formatOwner(ownerInfo),
-
         ownerName: ownerInfo
           ? ownerInfo.name || ''
           : 'Không xác định',
+
+        // Thông tin khu vực riêng biệt.
+        areaInfo,
+        areaName,
+
+        // Giữ nguyên địa chỉ chi tiết gốc.
+        location: detailAddress,
+        address: String(yard.address || detailAddress).trim(),
 
         // Ảnh đại diện sân.
         image: normalizeImagePath(yard.image),

@@ -1747,7 +1747,7 @@ script.
 
               <button type="button" class="venue-detail-tab" data-tab="chat" role="tab" aria-selected="false">
                 <i class="fa-solid fa-comments"></i>
-                <span>Trò chuyện với chủ sân</span>
+                <span>Trò chuyện với Câu lạc bộ</span>
               </button>
 
             </div>
@@ -1884,7 +1884,7 @@ script.
                     <div class="min-w-0">
 
                       <p class="text-xs font-semibold text-slate-500">
-                        Chủ sân
+                        Câu lạc bộ
                       </p>
 
                       <p class="mt-1 text-sm font-bold text-slate-800">
@@ -2644,7 +2644,7 @@ script.
             <section class="venue-detail-tab-content hidden" data-tab-content="chat">
               <div class="rounded-2xl border border-slate-200 overflow-hidden">
                 <div class="p-4 bg-slate-50 border-b border-slate-200">
-                  <h3 class="font-extrabold text-slate-900">Hỏi chủ sân</h3>
+                  <h3 class="font-extrabold text-slate-900">Hỏi Câu lạc bộ</h3>
                   <p class="text-sm text-slate-500 mt-1">Trao đổi trực tiếp về sân này.</p>
                 </div>
                 <div data-yard-chat-login class="hidden p-5 text-center">
@@ -2652,7 +2652,7 @@ script.
                   <a href="/auth?mode=login" class="inline-flex mt-3 rounded-xl bg-teal2 px-4 py-2.5 text-sm font-bold text-white">Đăng nhập</a>
                 </div>
                 <div data-yard-chat-messages class="h-72 overflow-y-auto p-4 space-y-3 bg-white">
-                  <p data-yard-chat-empty class="text-sm text-slate-500 text-center py-10">Hãy gửi câu hỏi đầu tiên cho chủ sân.</p>
+                  <p data-yard-chat-empty class="text-sm text-slate-500 text-center py-10">Hãy gửi câu hỏi đầu tiên cho Câu lạc bộ.</p>
                 </div>
                 <form data-yard-chat-form class="flex gap-2 border-t border-slate-200 p-3">
                   <input data-yard-chat-input maxlength="2000" autocomplete="off" placeholder="Nhập câu hỏi của bạn..." class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-teal-500">
@@ -2854,7 +2854,7 @@ script.
           if (!response.ok || !result.success) throw new Error(result.message || 'Không tải được cuộc trò chuyện.');
           login.classList.add('hidden'); form.classList.remove('hidden'); list.classList.remove('hidden');
           const items = result.data?.messages || [];
-          list.innerHTML = items.length ? items.map(message => `<div class="flex ${message.senderRole === 'customer' ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] rounded-2xl px-3 py-2 ${message.senderRole === 'customer' ? 'bg-teal2 text-white' : 'bg-slate-100 text-slate-800'}"><p class="text-[11px] font-bold opacity-75 mb-1">${escapeHtml(message.senderName || '')}</p><p class="text-sm whitespace-pre-wrap break-words">${escapeHtml(message.content || '')}</p><p class="text-[10px] opacity-70 mt-1">${new Date(message.createdAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}</p></div></div>`).join('') : '<p data-yard-chat-empty class="text-sm text-slate-500 text-center py-10">Hãy gửi câu hỏi đầu tiên cho chủ sân.</p>';
+          list.innerHTML = items.length ? items.map(message => `<div class="flex ${message.senderRole === 'customer' ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] rounded-2xl px-3 py-2 ${message.senderRole === 'customer' ? 'bg-teal2 text-white' : 'bg-slate-100 text-slate-800'}"><p class="text-[11px] font-bold opacity-75 mb-1">${escapeHtml(message.senderName || '')}</p><p class="text-sm whitespace-pre-wrap break-words">${escapeHtml(message.content || '')}</p><p class="text-[10px] opacity-70 mt-1">${new Date(message.createdAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}</p></div></div>`).join('') : '<p data-yard-chat-empty class="text-sm text-slate-500 text-center py-10">Hãy gửi câu hỏi đầu tiên cho Câu lạc bộ.</p>';
           list.scrollTop = list.scrollHeight;
         } catch (error) {
           errorBox.textContent = error.message; errorBox.classList.remove('hidden');
