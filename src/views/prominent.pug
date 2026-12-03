@@ -32,24 +32,45 @@ html(lang="vi")
             h1(class="mt-5 text-3xl font-extrabold leading-tight text-white sm:text-5xl")
               | Sân nổi bật, trải nghiệm tuyệt vời
             p(class="mt-4 max-w-2xl text-sm leading-7 text-emerald-50/85 sm:text-base")
-              | Khám phá những sân được khách hàng đánh giá cao. Chọn khu vực gần bạn để tìm sân thuận tiện hơn.
+              | Khám phá những sân được khách hàng đánh giá cao. Chọn khu vực, phường và tổ gần bạn để tìm sân thuận tiện hơn.
 
       section(class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8")
-        div(class="mb-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5")
+        div(class="mb-6 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between lg:p-5")
           div
             h2(class="text-lg font-extrabold text-slate-900")
               | Sân được yêu thích
             p(class="mt-1 text-sm text-slate-500")
-              | Ưu tiên điểm đánh giá và số lượng nhận xét thực tế.
-          form(action="/prominent" method="GET" class="flex flex-col gap-2 sm:flex-row")
-            label(for="location" class="sr-only") Chọn khu vực
-            select#location(name="location" class="min-h-11 min-w-52 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100")
-              option(value="") Tất cả khu vực
-              each area in areas
-                option(value=area._id selected=(selectedArea === String(area._id)))= area.city
+              | Lọc theo khu vực, phường, tổ và ưu tiên điểm đánh giá thực tế.
+
+          form#locationFilterForm(action="/prominent" method="GET" class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center")
+            div
+              label(for="citySelect" class="sr-only") Khu vực
+              select#citySelect(name="city" class="min-h-11 min-w-44 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100")
+                option(value="") Tất cả khu vực
+                each city in (cities || [])
+                  option(value=city selected=(selectedCity === city))= city
+
+            div
+              label(for="wardSelect" class="sr-only") Phường
+              select#wardSelect(name="ward" class="min-h-11 min-w-44 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100")
+                option(value="") Tất cả phường
+                each ward in (wards || [])
+                  option(value=ward selected=(selectedWard === ward))= ward
+
+            div
+              label(for="groupSelect" class="sr-only") Tổ
+              select#groupSelect(name="group" class="min-h-11 min-w-40 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100")
+                option(value="") Tất cả tổ
+                each group in (groups || [])
+                  option(value=group selected=(selectedGroup === group))= group
+
             button(type="submit" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-bold text-white transition hover:bg-emerald-800")
               i(class="fa-solid fa-location-dot")
               | Tìm sân gần bạn
+
+            if selectedCity || selectedWard || selectedGroup
+              a(href="/prominent" class="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-semibold text-slate-600 no-underline transition hover:bg-slate-100")
+                | Đặt lại
 
         if loadError
           div(class="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center text-sm font-medium text-rose-700")
@@ -73,6 +94,10 @@ html(lang="vi")
                         i(class="fa-solid fa-location-dot mr-1")
                         = venue.location || 'Đang cập nhật địa chỉ'
                   div(class="p-4")
+                    if venue.areaLabel
+                      div(class="mb-3 inline-flex max-w-full items-center gap-1.5 rounded-lg bg-slate-100 px-2.5 py-1.5 text-xs font-semibold text-slate-700")
+                        i(class="fa-solid fa-map-pin text-emerald-700")
+                        span(class="truncate")= venue.areaLabel
                     div(class="flex items-center justify-between gap-3")
                       div(class="flex items-center gap-1.5 text-amber-500")
                         i(class="fa-solid fa-star")
@@ -92,8 +117,71 @@ html(lang="vi")
             div(class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700")
               i(class="fa-solid fa-location-dot text-2xl")
             h3(class="mt-5 text-lg font-extrabold text-slate-900") Chưa có sân nổi bật ở khu vực này
-            p(class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500") Hãy chọn khu vực khác hoặc xem toàn bộ sân để tìm địa điểm phù hợp.
-            a(href="/" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white no-underline hover:bg-emerald-800")
+            p(class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500") Hãy chọn khu vực, phường hoặc tổ khác hoặc xem toàn bộ sân để tìm địa điểm phù hợp.
+            a(href="/prominent" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white no-underline hover:bg-emerald-800")
               i(class="fa-solid fa-futbol")
               | Khám phá tất cả sân
-include footer.pug
+    include footer.pug
+
+    script.
+      (function () {
+        const allAreas = !{JSON.stringify(areas || [])};
+        const citySelect = document.getElementById('citySelect');
+        const wardSelect = document.getElementById('wardSelect');
+        const groupSelect = document.getElementById('groupSelect');
+
+        function populateWards(selectedCity, preferredWard = '') {
+          const wards = [
+            ...new Set(
+              allAreas
+                .filter((a) => !selectedCity || String(a.city || '').trim() === selectedCity)
+                .map((a) => String(a.ward || '').trim())
+                .filter(Boolean)
+            )
+          ];
+
+          wardSelect.innerHTML = '<option value="">Tất cả phường</option>';
+          wards.forEach((ward) => {
+            const opt = document.createElement('option');
+            opt.value = ward;
+            opt.textContent = ward;
+            if (ward === preferredWard) opt.selected = true;
+            wardSelect.appendChild(opt);
+          });
+        }
+
+        function populateGroups(selectedCity, selectedWard, preferredGroup = '') {
+          const groups = [
+            ...new Set(
+              allAreas
+                .filter((a) => {
+                  const matchCity = !selectedCity || String(a.city || '').trim() === selectedCity;
+                  const matchWard = !selectedWard || String(a.ward || '').trim() === selectedWard;
+                  return matchCity && matchWard;
+                })
+                .map((a) => String(a.group || '').trim())
+                .filter(Boolean)
+            )
+          ];
+
+          groupSelect.innerHTML = '<option value="">Tất cả tổ</option>';
+          groups.forEach((group) => {
+            const opt = document.createElement('option');
+            opt.value = group;
+            opt.textContent = group;
+            if (group === preferredGroup) opt.selected = true;
+            groupSelect.appendChild(opt);
+          });
+        }
+
+        if (citySelect && wardSelect && groupSelect) {
+          citySelect.addEventListener('change', function () {
+            populateWards(this.value, '');
+            populateGroups(this.value, '', '');
+          });
+
+          wardSelect.addEventListener('change', function () {
+            populateGroups(citySelect.value, this.value, '');
+          });
+        }
+      })();

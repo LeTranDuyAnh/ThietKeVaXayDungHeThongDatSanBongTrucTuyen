@@ -1,1032 +1,1729 @@
 html(lang="vi")
-head
-meta(charset="UTF-8")
-meta(name="viewport" content="width=device-width, initial-scale=1.0")
-meta(name="description" content="Đăng nhập và đăng ký tài khoản Sàn Thể Thao")
-title Tài khoản - Sàn Thể Thao
-script(src="https://cdn.tailwindcss.com")
-link(rel="preconnect" href="https://fonts.googleapis.com")
-link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
-link(
-  href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
-  rel="stylesheet"
-)
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content="Đăng nhập và đăng ký tài khoản Sàn Thể Thao")
+    title Tài khoản - Sàn Thể Thao
+    script(src="https://cdn.tailwindcss.com")
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    )
 
-style.
-  :root {
-    --pitch: #123f2e;
-    --grass: #1b6b48;
-    --chalk: #f5f6f0;
-    --line: #d9ddd2;
-    --court: #f2b632;
-    --ink: #16241d;
-    --muted: #5d6b63;
-  }
+    style.
+      :root {
+        --pitch: #123f2e;
+        --grass: #1b6b48;
+        --chalk: #f5f6f0;
+        --line: #d9ddd2;
+        --court: #f2b632;
+        --ink: #16241d;
+        --muted: #5d6b63;
+      }
 
-  * {
-    box-sizing: border-box;
-  }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
 
-  html,
-  body {
-    margin: 0;
-    min-height: 100%;
-  }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
 
-  body {
-    font-family: "Be Vietnam Pro", sans-serif;
-    background: var(--chalk);
-    color: var(--ink);
-  }
+      body {
+        font-family: "Be Vietnam Pro", sans-serif;
+        background: var(--chalk);
+        color: var(--ink);
+      }
 
-  .auth-input {
-    width: 100%;
-    height: 50px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #fff;
-    padding: 0 16px;
-    color: var(--ink);
-    outline: none;
-    transition: all 0.2s ease;
-  }
+      .auth-input {
+        width: 100%;
+        height: 50px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        padding: 0 16px;
+        color: var(--ink);
+        outline: none;
+        transition: all 0.2s ease;
+      }
 
-  .auth-input:focus {
-    border-color: var(--grass);
-    box-shadow: 0 0 0 3px rgba(27, 107, 72, 0.12);
-  }
+      .auth-input:focus {
+        border-color: var(--grass);
+        box-shadow: 0 0 0 3px rgba(27, 107, 72, 0.12);
+      }
 
-  .auth-input.has-eye {
-    padding-right: 50px;
-  }
+      .auth-input.has-eye {
+        padding-right: 50px;
+      }
 
-  .password-wrapper {
-    position: relative;
-  }
+      .password-wrapper {
+        position: relative;
+      }
 
-  .password-toggle {
-    position: absolute;
-    top: 50%;
-    right: 14px;
-    transform: translateY(-50%);
-    width: 34px;
-    height: 34px;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    color: #64748b;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-  }
+      .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 14px;
+        transform: translateY(-50%);
+        width: 34px;
+        height: 34px;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+      }
 
-  .password-toggle:hover {
-    background: #f1f5f9;
-    color: var(--grass);
-  }
+      .password-toggle:hover {
+        background: #f1f5f9;
+        color: var(--grass);
+      }
 
-  .auth-tab {
-    position: relative;
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    cursor: pointer;
-    font-weight: 600;
-    padding: 12px 4px;
-  }
+      .auth-tab {
+        position: relative;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-weight: 600;
+        padding: 12px 4px;
+      }
 
-  .auth-tab.active {
-    color: var(--pitch);
-  }
+      .auth-tab.active {
+        color: var(--pitch);
+      }
 
-  .auth-tab.active::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 3px;
-    border-radius: 999px;
-    background: var(--grass);
-  }
+      .auth-tab.active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 3px;
+        border-radius: 999px;
+        background: var(--grass);
+      }
 
-  .btn-court {
-    height: 50px;
-    border: none;
-    border-radius: 12px;
-    background: var(--pitch);
-    color: white;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
+      .btn-court {
+        height: 50px;
+        border: none;
+        border-radius: 12px;
+        background: var(--pitch);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
 
-  .btn-court:hover {
-    background: var(--grass);
-    transform: translateY(-1px);
-  }
+      .btn-court:hover {
+        background: var(--grass);
+        transform: translateY(-1px);
+      }
 
-  .btn-court:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
-    transform: none;
-  }
+      .btn-court:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        transform: none;
+      }
 
-  .hero-background {
-    background:
-      linear-gradient(
-        135deg,
-        rgba(18, 63, 46, 0.96),
-        rgba(27, 107, 72, 0.88)
-      ),
-      url("https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=1600&q=85");
-    background-size: cover;
-    background-position: center;
-  }
+      .hero-background {
+        background:
+          linear-gradient(
+            135deg,
+            rgba(18, 63, 46, 0.96),
+            rgba(27, 107, 72, 0.88)
+          ),
+          url("https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=1600&q=85");
+        background-size: cover;
+        background-position: center;
+      }
 
-  .pitch-line {
-    position: absolute;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 999px;
-    pointer-events: none;
-  }
+      .pitch-line {
+        position: absolute;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 999px;
+        pointer-events: none;
+      }
 
-  .toast {
-    position: fixed;
-    top: 24px;
-    right: 24px;
-    z-index: 100;
-    min-width: 300px;
-    max-width: 420px;
-    padding: 15px 18px;
-    border-radius: 12px;
-    color: white;
-    font-size: 14px;
-    font-weight: 600;
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.18);
-    transform: translateX(120%);
-    opacity: 0;
-    transition: all 0.3s ease;
-  }
+      .toast {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 100;
+        min-width: 300px;
+        max-width: 420px;
+        padding: 15px 18px;
+        border-radius: 12px;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.18);
+        transform: translateX(120%);
+        opacity: 0;
+        transition: all 0.3s ease;
+      }
 
-  .toast.show {
-    transform: translateX(0);
-    opacity: 1;
-  }
+      .toast.show {
+        transform: translateX(0);
+        opacity: 1;
+      }
 
-  .toast.success {
-    background: #15803d;
-  }
+      .toast.success {
+        background: #15803d;
+      }
 
-  .toast.error {
-    background: #dc2626;
-  }
+      .toast.error {
+        background: #dc2626;
+      }
 
-  @media (max-width: 1023px) {
-    .hero-panel {
-      min-height: 420px;
-    }
-  }
+      @media (max-width: 1023px) {
+        .hero-panel {
+          min-height: 420px;
+        }
+      }
 
-body
-#toast.toast
+  body
+    #toast.toast
 
-main(class="min-h-screen grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]")
+    main(class="min-h-screen grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]")
 
-  //- ============================================================
-  //- LEFT - HERO
-  //- ============================================================
+      //- ============================================================
+      //- LEFT - HERO
+      //- ============================================================
 
-  section(class="hero-panel hero-background relative overflow-hidden flex items-center")
+      section(class="hero-panel hero-background relative overflow-hidden flex items-center")
 
-    div(class="pitch-line w-[420px] h-[420px] -right-40 -top-20")
-    div(class="pitch-line w-[180px] h-[180px] -left-20 bottom-[-40px]")
+        div(class="pitch-line w-[420px] h-[420px] -right-40 -top-20")
+        div(class="pitch-line w-[180px] h-[180px] -left-20 bottom-[-40px]")
 
-    div(class="absolute inset-0 bg-black/10")
+        div(class="absolute inset-0 bg-black/10")
 
-    div(class="relative z-10 w-full px-8 py-14 sm:px-12 lg:px-16 xl:px-20 text-white")
+        div(class="relative z-10 w-full px-8 py-14 sm:px-12 lg:px-16 xl:px-20 text-white")
 
-      a(
-        href="/"
-        class="inline-flex items-center gap-2 text-sm font-semibold text-white/90 hover:text-white transition mb-12"
-      )
-        svg(
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        )
-          path(d="M19 12H5")
-          path(d="M12 19l-7-7 7-7")
-
-        span Về trang chủ
-
-      div(class="max-w-xl")
-
-        div(
-          class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-sm font-medium mb-6"
-        )
-          span(class="w-2 h-2 rounded-full bg-[#f2b632]")
-          span Sàn đặt sân thể thao
-
-        h1(
-          class="text-4xl sm:text-5xl xl:text-6xl font-extrabold leading-tight tracking-tight"
-        )
-          | Chọn sân,
-          br
-          | chọn giờ,
-          br
-          span(class="text-[#f2b632]") ra sân thôi.
-
-        p(class="mt-6 text-base sm:text-lg leading-8 text-white/80 max-w-lg")
-          | Xem lịch trống theo thời gian thực và đặt sân chỉ trong vài bước.
-          | Chủ sân quản lý lịch đặt ngay trên cùng một nơi.
-
-        div(class="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-3")
-
-          div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
-            div(class="text-2xl mb-2") ⚽
-            div(class="text-sm font-semibold") Bóng đá
-
-          div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
-            div(class="text-2xl mb-2") 🏸
-            div(class="text-sm font-semibold") Cầu lông
-
-          div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
-            div(class="text-2xl mb-2") 🎾
-            div(class="text-sm font-semibold") Tennis
-
-          div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
-            div(class="text-2xl mb-2") 🏀
-            div(class="text-sm font-semibold") Bóng rổ
-
-          div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
-            div(class="text-2xl mb-2") 🏓
-            div(class="text-sm font-semibold") Pickleball
-
-  section(class="bg-white flex items-center justify-center px-6 py-10 sm:px-10 lg:px-14 xl:px-20")
-
-    div(class="w-full max-w-xl")
-
-      //- Header
-      div(class="mb-8")
-
-        div(class="flex items-center gap-3 mb-5")
-
-          div(
-            class="w-11 h-11 rounded-xl bg-[#123f2e] text-white flex items-center justify-center font-extrabold text-lg"
+          a(
+            href="/"
+            class="inline-flex items-center gap-2 text-sm font-semibold text-white/90 hover:text-white transition mb-12"
           )
-            | S
-
-          div
-            div(class="font-extrabold text-lg text-[#123f2e]")
-              | Sàn Thể Thao
-
-            div(class="text-xs text-slate-500")
-              | Đặt sân nhanh chóng
-
-        h2(class="text-3xl sm:text-4xl font-extrabold text-[#16241d]")
-          | Tài khoản của bạn
-
-        p(class="mt-2 text-sm sm:text-base text-slate-500")
-          | Đăng nhập để xem lịch sân trống và quản lý các lượt đặt.
-
-      div(class="border-b border-slate-200 flex gap-8 mb-8")
-
-        button(
-          type="button"
-          id="loginTab"
-          class="auth-tab active"
-          onclick="switchTab('login')"
-        )
-          | Đăng nhập
-
-        button(
-          type="button"
-          id="registerTab"
-          class="auth-tab"
-          onclick="switchTab('register')"
-        )
-          | Đăng ký
-
-      div#loginPanel
-
-        form#loginForm
-
-          div(class="space-y-5")
-
-            div
-
-              label(
-                for="loginPhone"
-                class="block text-sm font-semibold text-[#16241d] mb-2"
-              )
-                | Số điện thoại
-
-              input#loginPhone.auth-input(
-                type="tel"
-                name="phone"
-                placeholder="0912345678"
-                autocomplete="tel"
-                required
-              )
-
-
-            div
-
-              label(
-                for="loginPassword"
-                class="block text-sm font-semibold text-[#16241d] mb-2"
-              )
-                | Mật khẩu
-
-              div.password-wrapper
-
-                input#loginPassword.auth-input.has-eye(
-                  type="password"
-                  name="password"
-                  placeholder="Nhập mật khẩu"
-                  autocomplete="current-password"
-                  required
-                )
-
-                button.password-toggle(
-                  type="button"
-                  onclick="togglePassword('loginPassword', this)"
-                  aria-label="Hiển thị mật khẩu"
-                )
-
-                  svg(
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="eye-open"
-                  )
-                    path(d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z")
-                    circle(cx="12" cy="12" r="3")
-
-                  svg(
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="eye-closed hidden"
-                  )
-                    path(d="M3 3l18 18")
-                    path(d="M10.6 10.6a2 2 0 0 0 2.8 2.8")
-                    path(d="M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 10 8 10 8a17.5 17.5 0 0 1-3.1 4.5")
-                    path(d="M6.6 6.6C3.8 8.5 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1.1")
-
-
-            button#loginButton.btn-court(
-              type="submit"
-              class="w-full"
+            svg(
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
             )
-              | Đăng nhập
+              path(d="M19 12H5")
+              path(d="M12 19l-7-7 7-7")
 
+            span Về trang chủ
 
-          p(class="text-center text-sm text-slate-500 mt-7")
-            | Chưa có tài khoản?
+          div(class="max-w-xl")
+
+            div(
+              class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-sm font-medium mb-6"
+            )
+              span(class="w-2 h-2 rounded-full bg-[#f2b632]")
+              span Sàn đặt sân thể thao
+
+            h1(
+              class="text-4xl sm:text-5xl xl:text-6xl font-extrabold leading-tight tracking-tight"
+            )
+              | Chọn sân,
+              br
+              | chọn giờ,
+              br
+              span(class="text-[#f2b632]") ra sân thôi.
+
+            p(class="mt-6 text-base sm:text-lg leading-8 text-white/80 max-w-lg")
+              | Xem lịch trống theo thời gian thực và đặt sân chỉ trong vài bước.
+              | Chủ sân quản lý lịch đặt ngay trên cùng một nơi.
+
+            div(class="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-3")
+
+              div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
+                div(class="text-2xl mb-2") ⚽
+                div(class="text-sm font-semibold") Bóng đá
+
+              div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
+                div(class="text-2xl mb-2") 🏸
+                div(class="text-sm font-semibold") Cầu lông
+
+              div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
+                div(class="text-2xl mb-2") 🎾
+                div(class="text-sm font-semibold") Tennis
+
+              div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
+                div(class="text-2xl mb-2") 🏀
+                div(class="text-sm font-semibold") Bóng rổ
+
+              div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
+                div(class="text-2xl mb-2") 🏓
+                div(class="text-sm font-semibold") Pickleball
+
+      section(class="bg-white flex items-center justify-center px-6 py-10 sm:px-10 lg:px-14 xl:px-20")
+
+        div(class="w-full max-w-xl")
+
+          //- Header
+          div(class="mb-8")
+
+            div(class="flex items-center gap-3 mb-5")
+
+              div(
+                class="w-11 h-11 rounded-xl bg-[#123f2e] text-white flex items-center justify-center font-extrabold text-lg"
+              )
+                | S
+
+              div
+                div(class="font-extrabold text-lg text-[#123f2e]")
+                  | Sàn Thể Thao
+
+                div(class="text-xs text-slate-500")
+                  | Đặt sân nhanh chóng
+
+            h2(class="text-3xl sm:text-4xl font-extrabold text-[#16241d]")
+              | Tài khoản của bạn
+
+            p(class="mt-2 text-sm sm:text-base text-slate-500")
+              | Đăng nhập để xem lịch sân trống và quản lý các lượt đặt.
+
+          div(class="border-b border-slate-200 flex gap-8 mb-8")
 
             button(
               type="button"
-              class="ml-1 font-bold text-[#1b6b48] hover:underline"
-              onclick="switchTab('register')"
-            )
-              | Đăng ký ngay
-
-      div#registerPanel.hidden
-
-        form#registerForm
-
-          div(class="space-y-5")
-
-            div
-
-              label(
-                for="registerName"
-                class="block text-sm font-semibold text-[#16241d] mb-2"
-              )
-                | Họ và tên
-
-              input#registerName.auth-input(
-                type="text"
-                name="name"
-                placeholder="Nguyễn Văn A"
-                autocomplete="name"
-                required
-              )
-
-
-            div
-
-              label(
-                for="registerPhone"
-                class="block text-sm font-semibold text-[#16241d] mb-2"
-              )
-                | Số điện thoại
-
-              input#registerPhone.auth-input(
-                type="tel"
-                name="phone"
-                placeholder="0912345678"
-                autocomplete="tel"
-                required
-              )
-
-
-            div
-
-              label(
-                for="registerEmail"
-                class="block text-sm font-semibold text-[#16241d] mb-2"
-              )
-                | Email (không bắt buộc)
-
-              input#registerEmail.auth-input(
-                type="email"
-                name="email"
-                placeholder="you@example.com"
-                autocomplete="email"
-              )
-
-
-            div
-
-              label(
-                for="registerPassword"
-                class="block text-sm font-semibold text-[#16241d] mb-2"
-              )
-                | Mật khẩu
-
-              div.password-wrapper
-
-                input#registerPassword.auth-input.has-eye(
-                  type="password"
-                  name="password"
-                  placeholder="Tối thiểu 6 ký tự"
-                  autocomplete="new-password"
-                  minlength="6"
-                  required
-                )
-
-                button.password-toggle(
-                  type="button"
-                  onclick="togglePassword('registerPassword', this)"
-                  aria-label="Hiển thị mật khẩu"
-                )
-
-                  svg(
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="eye-open"
-                  )
-                    path(d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z")
-                    circle(cx="12" cy="12" r="3")
-
-                  svg(
-                    width="20"
-                    height="20"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    class="eye-closed hidden"
-                  )
-                    path(d="M3 3l18 18")
-                    path(d="M10.6 10.6a2 2 0 0 0 2.8 2.8")
-                    path(d="M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 10 8 10 8a17.5 17.5 0 0 1-3.1 4.5")
-                    path(d="M6.6 6.6C3.8 8.5 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1.1")
-
-
-            div(class="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3")
-
-              div(class="flex gap-3")
-
-                div(class="mt-0.5 text-[#1b6b48]")
-
-                  svg(
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  )
-                    circle(cx="12" cy="12" r="10")
-                    line(x1="12" y1="16" x2="12" y2="12")
-                    line(x1="12" y1="8" x2="12.01" y2="8")
-
-                p(class="text-xs leading-5 text-slate-600")
-                  | Tài khoản đăng ký mới mặc định là 
-                  strong(class="text-[#123f2e]") khách hàng.
-                  |  Quyền chủ sân và quản trị viên được cấp riêng.
-
-
-            button#registerButton.btn-court(
-              type="submit"
-              class="w-full"
-            )
-              | Tạo tài khoản
-
-
-          p(class="text-center text-sm text-slate-500 mt-7")
-            | Đã có tài khoản?
-
-            button(
-              type="button"
-              class="ml-1 font-bold text-[#1b6b48] hover:underline"
+              id="loginTab"
+              class="auth-tab active"
               onclick="switchTab('login')"
             )
               | Đăng nhập
 
+            button(
+              type="button"
+              id="registerTab"
+              class="auth-tab"
+              onclick="switchTab('register')"
+            )
+              | Đăng ký
 
-      //- Footer
-      div(class="mt-10 pt-6 border-t border-slate-100 text-center")
+          div#loginPanel
 
-        p(class="text-xs text-slate-400")
-          | Bằng việc tiếp tục, bạn đồng ý với các điều khoản sử dụng của Sàn Thể Thao.
+            form#loginForm
 
+              div(class="space-y-5")
 
-script.
+                div
 
-  let toastTimer = null;
+                  label(
+                    for="loginPhone"
+                    class="block text-sm font-semibold text-[#16241d] mb-2"
+                  )
+                    | Số điện thoại
 
-  function showToast(message, type = 'success') {
+                  input#loginPhone.auth-input(
+                    type="tel"
+                    name="phone"
+                    placeholder="0912345678"
+                    autocomplete="tel"
+                    required
+                  )
 
-    const toast = document.getElementById('toast');
+                div
 
-    if (!toast) return;
+                  div(class="flex items-center justify-between mb-2")
+                    label(
+                      for="loginPassword"
+                      class="block text-sm font-semibold text-[#16241d]"
+                    )
+                      | Mật khẩu
 
-    toast.textContent = message;
+                    a(
+                      href="/forgot-password"
+                      class="text-sm font-semibold text-[#1b6b48] hover:underline"
+                    )
+                      | Quên mật khẩu?
 
-    toast.className = 'toast ' + type;
+                  div.password-wrapper
 
-    setTimeout(() => {
-      toast.classList.add('show');
-    }, 10);
+                    input#loginPassword.auth-input.has-eye(
+                      type="password"
+                      name="password"
+                      placeholder="Nhập mật khẩu"
+                      autocomplete="current-password"
+                      required
+                    )
 
-    clearTimeout(toastTimer);
+                    button.password-toggle(
+                      type="button"
+                      onclick="togglePassword('loginPassword', this)"
+                      aria-label="Hiển thị mật khẩu"
+                    )
 
-    toastTimer = setTimeout(() => {
-      toast.classList.remove('show');
-    }, 3500);
-  }
+                      svg(
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="eye-open"
+                      )
+                        path(d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z")
+                        circle(cx="12" cy="12" r="3")
 
-  function switchTab(tab) {
+                      svg(
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="eye-closed hidden"
+                      )
+                        path(d="M3 3l18 18")
+                        path(d="M10.6 10.6a2 2 0 0 0 2.8 2.8")
+                        path(d="M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 10 8 10 8a17.5 17.5 0 0 1-3.1 4.5")
+                        path(d="M6.6 6.6C3.8 8.5 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1.1")
 
-    const loginPanel =
-      document.getElementById('loginPanel');
+                button#loginButton.btn-court(
+                  type="submit"
+                  class="w-full"
+                )
+                  | Đăng nhập
 
-    const registerPanel =
-      document.getElementById('registerPanel');
+              p(class="text-center text-sm text-slate-500 mt-7")
+                | Chưa có tài khoản?
 
-    const loginTab =
-      document.getElementById('loginTab');
+                button(
+                  type="button"
+                  class="ml-1 font-bold text-[#1b6b48] hover:underline"
+                  onclick="switchTab('register')"
+                )
+                  | Đăng ký ngay
 
-    const registerTab =
-      document.getElementById('registerTab');
+          div#registerPanel.hidden
 
+            form#registerForm
 
-    if (tab === 'login') {
+              div(class="space-y-5")
 
-      loginPanel.classList.remove('hidden');
+                div
 
-      registerPanel.classList.add('hidden');
+                  label(
+                    for="registerName"
+                    class="block text-sm font-semibold text-[#16241d] mb-2"
+                  )
+                    | Họ và tên
 
-      loginTab.classList.add('active');
+                  input#registerName.auth-input(
+                    type="text"
+                    name="name"
+                    placeholder="Nguyễn Văn A"
+                    autocomplete="name"
+                    required
+                  )
 
-      registerTab.classList.remove('active');
+                div
 
-    } else {
+                  label(
+                    for="registerPhone"
+                    class="block text-sm font-semibold text-[#16241d] mb-2"
+                  )
+                    | Số điện thoại
 
-      loginPanel.classList.add('hidden');
+                  input#registerPhone.auth-input(
+                    type="tel"
+                    name="phone"
+                    placeholder="0912345678"
+                    autocomplete="tel"
+                    required
+                  )
 
-      registerPanel.classList.remove('hidden');
+                div
 
-      loginTab.classList.remove('active');
+                  label(
+                    for="registerEmail"
+                    class="block text-sm font-semibold text-[#16241d] mb-2"
+                  )
+                    | Email (không bắt buộc)
 
-      registerTab.classList.add('active');
-    }
-  }
+                  input#registerEmail.auth-input(
+                    type="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    autocomplete="email"
+                  )
 
-  function togglePassword(inputId, button) {
+                div
 
-    const input =
-      document.getElementById(inputId);
+                  label(
+                    for="registerPassword"
+                    class="block text-sm font-semibold text-[#16241d] mb-2"
+                  )
+                    | Mật khẩu
 
-    const eyeOpen =
-      button.querySelector('.eye-open');
+                  div.password-wrapper
 
-    const eyeClosed =
-      button.querySelector('.eye-closed');
+                    input#registerPassword.auth-input.has-eye(
+                      type="password"
+                      name="password"
+                      placeholder="Tối thiểu 6 ký tự"
+                      autocomplete="new-password"
+                      minlength="6"
+                      required
+                    )
 
+                    button.password-toggle(
+                      type="button"
+                      onclick="togglePassword('registerPassword', this)"
+                      aria-label="Hiển thị mật khẩu"
+                    )
 
-    if (input.type === 'password') {
+                      svg(
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="eye-open"
+                      )
+                        path(d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z")
+                        circle(cx="12" cy="12" r="3")
 
-      input.type = 'text';
+                      svg(
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="eye-closed hidden"
+                      )
+                        path(d="M3 3l18 18")
+                        path(d="M10.6 10.6a2 2 0 0 0 2.8 2.8")
+                        path(d="M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 10 8 10 8a17.5 17.5 0 0 1-3.1 4.5")
+                        path(d="M6.6 6.6C3.8 8.5 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1.1")
 
-      eyeOpen.classList.add('hidden');
+                div(class="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3")
 
-      eyeClosed.classList.remove('hidden');
+                  div(class="flex gap-3")
 
-      button.setAttribute(
-        'aria-label',
-        'Ẩn mật khẩu'
-      );
+                    div(class="mt-0.5 text-[#1b6b48]")
 
-    } else {
+                      svg(
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      )
+                        circle(cx="12" cy="12" r="10")
+                        line(x1="12" y1="16" x2="12" y2="12")
+                        line(x1="12" y1="8" x2="12.01" y2="8")
 
-      input.type = 'password';
+                    p(class="text-xs leading-5 text-slate-600")
+                      | Tài khoản đăng ký mới mặc định là 
+                      strong(class="text-[#123f2e]") khách hàng.
+                      |  Quyền chủ sân và quản trị viên được cấp riêng.
 
-      eyeOpen.classList.remove('hidden');
+                button#registerButton.btn-court(
+                  type="submit"
+                  class="w-full"
+                )
+                  | Tạo tài khoản
 
-      eyeClosed.classList.add('hidden');
+              p(class="text-center text-sm text-slate-500 mt-7")
+                | Đã có tài khoản?
 
-      button.setAttribute(
-        'aria-label',
-        'Hiển thị mật khẩu'
-      );
-    }
-  }
+                button(
+                  type="button"
+                  class="ml-1 font-bold text-[#1b6b48] hover:underline"
+                  onclick="switchTab('login')"
+                )
+                  | Đăng nhập
 
-  function normalizePhoneClient(phone) {
-    return String(phone || '')
-      .trim()
-      .replace(/[\s.-]+/g, '')
-      .replace(/^\+84/, '0');
-  }
+          //- Footer
+          div(class="mt-10 pt-6 border-t border-slate-100 text-center")
 
-  function validateLoginForm(phone, password) {
-    if (!phone || !password) {
-      showToast(
-        'Vui lòng nhập đầy đủ số điện thoại và mật khẩu.',
-        'error'
-      );
-      return false;
-    }
+            p(class="text-xs text-slate-400")
+              | Bằng việc tiếp tục, bạn đồng ý với các điều khoản sử dụng của Sàn Thể Thao.
 
-    return true;
-  }
+    script.
+      let toastTimer = null;
 
-  function validateRegisterForm(name, phone, password) {
-    if (!name || !phone || !password) {
-      showToast(
-        'Vui lòng nhập họ tên, số điện thoại và mật khẩu.',
-        'error'
-      );
-      return false;
-    }
+      function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
 
-    if (password.length < 6) {
-      showToast(
-        'Mật khẩu phải có ít nhất 6 ký tự.',
-        'error'
-      );
-      return false;
-    }
+        toast.textContent = message;
+        toast.className = 'toast ' + type;
 
-    return true;
-  }
+        setTimeout(() => {
+          toast.classList.add('show');
+        }, 10);
 
-  document
-    .getElementById('loginForm')
-    .addEventListener('submit', async function(event) {
+        clearTimeout(toastTimer);
 
-      event.preventDefault();
-
-
-      const button =
-        document.getElementById('loginButton');
-
-      const phone =
-        normalizePhoneClient(
-          document.getElementById('loginPhone').value
-        );
-
-      const password =
-        document.getElementById('loginPassword')
-          .value;
-
-
-      if (!validateLoginForm(phone, password)) {
-        return;
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 3500);
       }
 
+      function switchTab(tab) {
+        const loginPanel = document.getElementById('loginPanel');
+        const registerPanel = document.getElementById('registerPanel');
+        const loginTab = document.getElementById('loginTab');
+        const registerTab = document.getElementById('registerTab');
 
-      button.disabled = true;
+        if (tab === 'login') {
+          loginPanel.classList.remove('hidden');
+          registerPanel.classList.add('hidden');
+          loginTab.classList.add('active');
+          registerTab.classList.remove('active');
+        } else {
+          loginPanel.classList.add('hidden');
+          registerPanel.classList.remove('hidden');
+          loginTab.classList.remove('active');
+          registerTab.classList.add('active');
+        }
+      }
 
-      button.textContent = 'Đang đăng nhập...';
+      function togglePassword(inputId, button) {
+        const input = document.getElementById(inputId);
+        const eyeOpen = button.querySelector('.eye-open');
+        const eyeClosed = button.querySelector('.eye-closed');
 
+        if (input.type === 'password') {
+          input.type = 'text';
+          eyeOpen.classList.add('hidden');
+          eyeClosed.classList.remove('hidden');
+          button.setAttribute('aria-label', 'Ẩn mật khẩu');
+        } else {
+          input.type = 'password';
+          eyeOpen.classList.remove('hidden');
+          eyeClosed.classList.add('hidden');
+          button.setAttribute('aria-label', 'Hiển thị mật khẩu');
+        }
+      }
 
-      try {
+      function normalizePhoneClient(phone) {
+        return String(phone || '')
+          .trim()
+          .replace(/[\s.-]+/g, '')
+          .replace(/^\+84/, '0');
+      }
 
-        const response = await fetch(
-          '/api/auth/login',
-          {
-            method: 'POST',
+      function validateLoginForm(phone, password) {
+        if (!phone || !password) {
+          showToast(
+            'Vui lòng nhập đầy đủ số điện thoại và mật khẩu.',
+            'error'
+          );
+          return false;
+        }
 
-            headers: {
-              'Content-Type': 'application/json'
-            },
+        return true;
+      }
 
-            body: JSON.stringify({
+      function validateRegisterForm(name, phone, password) {
+        if (!name || !phone || !password) {
+          showToast(
+            'Vui lòng nhập họ tên, số điện thoại và mật khẩu.',
+            'error'
+          );
+          return false;
+        }
+
+        if (password.length < 6) {
+          showToast(
+            'Mật khẩu phải có ít nhất 6 ký tự.',
+            'error'
+          );
+          return false;
+        }
+
+        return true;
+      }
+
+      document
+        .getElementById('loginForm')
+        .addEventListener('submit', async function(event) {
+          event.preventDefault();
+
+          const button = document.getElementById('loginButton');
+          const phone = normalizePhoneClient(
+            document.getElementById('loginPhone').value
+          );
+          const password = document.getElementById('loginPassword').value;
+
+          if (!validateLoginForm(phone, password)) {
+            return;
+          }
+
+          button.disabled = true;
+          button.textContent = 'Đang đăng nhập...';
+
+          try {
+            const response = await fetch(
+              '/api/auth/login',
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                  phone,
+                  password
+                })
+              }
+            );
+
+            let data;
+            try {
+              data = await response.json();
+            } catch (jsonError) {
+              throw new Error(
+                'Máy chủ trả về dữ liệu không hợp lệ.'
+              );
+            }
+
+            if (!response.ok) {
+              throw new Error(
+                data.error ||
+                data.message ||
+                'Số điện thoại hoặc mật khẩu không chính xác.'
+              );
+            }
+
+            //- Kiểm tra token
+            if (!data.token) {
+              throw new Error(
+                'Đăng nhập thành công nhưng máy chủ không trả về token.'
+              );
+            }
+
+            //- Kiểm tra user
+            if (!data.user) {
+              throw new Error(
+                'Đăng nhập thành công nhưng máy chủ không trả về thông tin người dùng.'
+              );
+            }
+
+            //- Lưu JWT
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('lastUserActivityAt', String(Date.now()));
+
+            //- Lưu thông tin user
+            localStorage.setItem('user', JSON.stringify(data.user));
+
+            console.log('LOGIN SUCCESS:', data.user);
+
+            showToast('Đăng nhập thành công!', 'success');
+
+            //- ========================================================
+            //- PHÂN QUYỀN SAU ĐĂNG NHẬP
+            //- ========================================================
+
+            setTimeout(() => {
+              const role = String(data.user.role || '')
+                .trim()
+                .toLowerCase();
+
+              console.log('USER ROLE:', role);
+
+              //- ADMIN
+              if (role === 'admin') {
+                window.location.replace('/admin');
+                return;
+              }
+
+              //- OWNER
+              if (role === 'owner') {
+                window.location.replace('/owner');
+                return;
+              }
+
+              //- CUSTOMER / USER
+              window.location.replace('/');
+            }, 700);
+          } catch (error) {
+            console.error('LOGIN ERROR:', error);
+            showToast(
+              error.message ||
+              'Không thể kết nối đến máy chủ.',
+              'error'
+            );
+          } finally {
+            button.disabled = false;
+            button.textContent = 'Đăng nhập';
+          }
+        });
+
+      document
+        .getElementById('registerForm')
+        .addEventListener('submit', async function(event) {
+          event.preventDefault();
+
+          const button = document.getElementById('registerButton');
+          const name = document.getElementById('registerName').value.trim();
+          const phone = normalizePhoneClient(
+            document.getElementById('registerPhone').value
+          );
+          const email = document.getElementById('registerEmail').value.trim().toLowerCase();
+          const password = document.getElementById('registerPassword').value;
+
+          if (!validateRegisterForm(name, phone, password)) {
+            return;
+          }
+
+          button.disabled = true;
+          button.textContent = 'Đang tạo tài khoản...';
+
+          try {
+            const payload = {
+              name,
               phone,
               password
-            })
+            };
+            if (email) {
+              payload.email = email;
+            }
+
+            const response = await fetch(
+              '/api/auth/register',
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+              }
+            );
+
+            let data;
+            try {
+              data = await response.json();
+            } catch (jsonError) {
+              throw new Error(
+                'Máy chủ trả về dữ liệu không hợp lệ.'
+              );
+            }
+
+            if (!response.ok) {
+              throw new Error(
+                data.error ||
+                data.message ||
+                'Đăng ký thất bại.'
+              );
+            }
+
+            showToast(
+              'Đăng ký thành công! Vui lòng đăng nhập.',
+              'success'
+            );
+
+            document.getElementById('registerForm').reset();
+
+            setTimeout(() => {
+              switchTab('login');
+              document.getElementById('loginPhone').value = phone;
+            }, 800);
+          } catch (error) {
+            console.error('REGISTER ERROR:', error);
+            showToast(
+              error.message ||
+              'Không thể kết nối đến máy chủ.',
+              'error'
+            );
+          } finally {
+            button.disabled = false;
+            button.textContent = 'Tạo tài khoản';
           }
-        );
+        });html(lang="vi")
+  head
+    meta(charset="UTF-8")
+    meta(name="viewport" content="width=device-width, initial-scale=1.0")
+    meta(name="description" content="Đăng nhập và đăng ký tài khoản Sàn Thể Thao")
+    title Tài khoản - Sàn Thể Thao
+    script(src="https://cdn.tailwindcss.com")
+    link(rel="preconnect" href="https://fonts.googleapis.com")
+    link(rel="preconnect" href="https://fonts.gstatic.com" crossorigin)
+    link(
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    )
 
+    style.
+      :root {
+        --pitch: #123f2e;
+        --grass: #1b6b48;
+        --chalk: #f5f6f0;
+        --line: #d9ddd2;
+        --court: #f2b632;
+        --ink: #16241d;
+        --muted: #5d6b63;
+      }
 
-        let data;
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
 
-        try {
-          data = await response.json();
-        } catch (jsonError) {
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
 
-          throw new Error(
-            'Máy chủ trả về dữ liệu không hợp lệ.'
-          );
+      body {
+        font-family: "Be Vietnam Pro", sans-serif;
+        background: var(--chalk);
+        color: var(--ink);
+      }
+
+      .auth-input {
+        width: 100%;
+        height: 50px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+        padding: 0 16px;
+        color: var(--ink);
+        outline: none;
+        transition: all 0.2s ease;
+      }
+
+      .auth-input:focus {
+        border-color: var(--grass);
+        box-shadow: 0 0 0 3px rgba(27, 107, 72, 0.12);
+      }
+
+      .auth-input.has-eye {
+        padding-right: 50px;
+      }
+
+      .password-wrapper {
+        position: relative;
+      }
+
+      .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 14px;
+        transform: translateY(-50%);
+        width: 34px;
+        height: 34px;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+      }
+
+      .password-toggle:hover {
+        background: #f1f5f9;
+        color: var(--grass);
+      }
+
+      .auth-tab {
+        position: relative;
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-weight: 600;
+        padding: 12px 4px;
+      }
+
+      .auth-tab.active {
+        color: var(--pitch);
+      }
+
+      .auth-tab.active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 3px;
+        border-radius: 999px;
+        background: var(--grass);
+      }
+
+      .btn-court {
+        height: 50px;
+        border: none;
+        border-radius: 12px;
+        background: var(--pitch);
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .btn-court:hover {
+        background: var(--grass);
+        transform: translateY(-1px);
+      }
+
+      .btn-court:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .hero-background {
+        background:
+          linear-gradient(
+            135deg,
+            rgba(18, 63, 46, 0.96),
+            rgba(27, 107, 72, 0.88)
+          ),
+          url("https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=1600&q=85");
+        background-size: cover;
+        background-position: center;
+      }
+
+      .pitch-line {
+        position: absolute;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 999px;
+        pointer-events: none;
+      }
+
+      .toast {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 100;
+        min-width: 300px;
+        max-width: 420px;
+        padding: 15px 18px;
+        border-radius: 12px;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.18);
+        transform: translateX(120%);
+        opacity: 0;
+        transition: all 0.3s ease;
+      }
+
+      .toast.show {
+        transform: translateX(0);
+        opacity: 1;
+      }
+
+      .toast.success {
+        background: #15803d;
+      }
+
+      .toast.error {
+        background: #dc2626;
+      }
+
+      @media (max-width: 1023px) {
+        .hero-panel {
+          min-height: 420px;
         }
+      }
 
+  body
+    #toast.toast
 
-        if (!response.ok) {
+    main(class="min-h-screen grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]")
 
-          throw new Error(
-            data.error ||
-            data.message ||
-            'Số điện thoại hoặc mật khẩu không chính xác.'
-          );
-        }
+      //- ============================================================
+      //- LEFT - HERO
+      //- ============================================================
 
+      section(class="hero-panel hero-background relative overflow-hidden flex items-center")
 
-        //- Kiểm tra token
-        if (!data.token) {
+        div(class="pitch-line w-[420px] h-[420px] -right-40 -top-20")
+        div(class="pitch-line w-[180px] h-[180px] -left-20 bottom-[-40px]")
 
-          throw new Error(
-            'Đăng nhập thành công nhưng máy chủ không trả về token.'
-          );
-        }
+        div(class="absolute inset-0 bg-black/10")
 
+        div(class="relative z-10 w-full px-8 py-14 sm:px-12 lg:px-16 xl:px-20 text-white")
 
-        //- Kiểm tra user
-        if (!data.user) {
+          a(
+            href="/"
+            class="inline-flex items-center gap-2 text-sm font-semibold text-white/90 hover:text-white transition mb-12"
+          )
+            svg(
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            )
+              path(d="M19 12H5")
+              path(d="M12 19l-7-7 7-7")
 
-          throw new Error(
-            'Đăng nhập thành công nhưng máy chủ không trả về thông tin người dùng.'
-          );
-        }
+            span Về trang chủ
 
+          div(class="max-w-xl")
 
-        //- Lưu JWT
-        localStorage.setItem(
-          'token',
-          data.token
-        );
+            div(
+              class="inline-flex items-center gap-2 px-3 py-2 rounded-full bg-white/10 border border-white/15 backdrop-blur-sm text-sm font-medium mb-6"
+            )
+              span(class="w-2 h-2 rounded-full bg-[#f2b632]")
+              span Sàn đặt sân thể thao
 
-        localStorage.setItem(
-          'lastUserActivityAt',
-          String(Date.now())
-        );
+            h1(
+              class="text-4xl sm:text-5xl xl:text-6xl font-extrabold leading-tight tracking-tight"
+            )
+              | Chọn sân,
+              br
+              | chọn giờ,
+              br
+              span(class="text-[#f2b632]") ra sân thôi.
 
+            p(class="mt-6 text-base sm:text-lg leading-8 text-white/80 max-w-lg")
+              | Xem lịch trống theo thời gian thực và đặt sân chỉ trong vài bước.
+              | Chủ sân quản lý lịch đặt ngay trên cùng một nơi.
 
-        //- Lưu thông tin user
-        localStorage.setItem(
-          'user',
-          JSON.stringify(data.user)
-        );
+            div(class="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-3")
 
+              div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
+                div(class="text-2xl mb-2") ⚽
+                div(class="text-sm font-semibold") Bóng đá
 
-        console.log(
-          'LOGIN SUCCESS:',
-          data.user
-        );
+              div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
+                div(class="text-2xl mb-2") 🏸
+                div(class="text-sm font-semibold") Cầu lông
 
+              div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
+                div(class="text-2xl mb-2") 🎾
+                div(class="text-sm font-semibold") Tennis
 
-        showToast(
-          'Đăng nhập thành công!',
-          'success'
-        );
+              div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
+                div(class="text-2xl mb-2") 🏀
+                div(class="text-sm font-semibold") Bóng rổ
 
+              div(class="rounded-xl bg-white/10 border border-white/10 backdrop-blur-sm p-4")
+                div(class="text-2xl mb-2") 🏓
+                div(class="text-sm font-semibold") Pickleball
 
-        //- ========================================================
-        //- PHÂN QUYỀN SAU ĐĂNG NHẬP
-        //- ========================================================
+      section(class="bg-white flex items-center justify-center px-6 py-10 sm:px-10 lg:px-14 xl:px-20")
+
+        div(class="w-full max-w-xl")
+
+          //- Header
+          div(class="mb-8")
+
+            div(class="flex items-center gap-3 mb-5")
+
+              div(
+                class="w-11 h-11 rounded-xl bg-[#123f2e] text-white flex items-center justify-center font-extrabold text-lg"
+              )
+                | S
+
+              div
+                div(class="font-extrabold text-lg text-[#123f2e]")
+                  | Sàn Thể Thao
+
+                div(class="text-xs text-slate-500")
+                  | Đặt sân nhanh chóng
+
+            h2(class="text-3xl sm:text-4xl font-extrabold text-[#16241d]")
+              | Tài khoản của bạn
+
+            p(class="mt-2 text-sm sm:text-base text-slate-500")
+              | Đăng nhập để xem lịch sân trống và quản lý các lượt đặt.
+
+          div(class="border-b border-slate-200 flex gap-8 mb-8")
+
+            button(
+              type="button"
+              id="loginTab"
+              class="auth-tab active"
+              onclick="switchTab('login')"
+            )
+              | Đăng nhập
+
+            button(
+              type="button"
+              id="registerTab"
+              class="auth-tab"
+              onclick="switchTab('register')"
+            )
+              | Đăng ký
+
+          div#loginPanel
+
+            form#loginForm(autocomplete="off")
+
+              div(class="space-y-5")
+
+                div
+
+                  label(
+                    for="loginPhone"
+                    class="block text-sm font-semibold text-[#16241d] mb-2"
+                  )
+                    | Số điện thoại
+
+                  input#loginPhone.auth-input(
+                    type="text"
+                    inputmode="tel"
+                    name="phone"
+                    placeholder="0912345678"
+                    autocomplete="off"
+                    required
+                  )
+
+                div
+
+                  div(class="flex items-center justify-between mb-2")
+                    label(
+                      for="loginPassword"
+                      class="block text-sm font-semibold text-[#16241d]"
+                    )
+                      | Mật khẩu
+
+                    a(
+                      href="/forgot-password"
+                      class="text-sm font-semibold text-[#1b6b48] hover:underline"
+                    )
+                      | Quên mật khẩu?
+
+                  div.password-wrapper
+
+                    input#loginPassword.auth-input.has-eye(
+                      type="password"
+                      name="password"
+                      placeholder="Nhập mật khẩu"
+                      autocomplete="new-password"
+                      required
+                    )
+
+                    button.password-toggle(
+                      type="button"
+                      onclick="togglePassword('loginPassword', this)"
+                      aria-label="Hiển thị mật khẩu"
+                    )
+
+                      svg(
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="eye-open"
+                      )
+                        path(d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z")
+                        circle(cx="12" cy="12" r="3")
+
+                      svg(
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="eye-closed hidden"
+                      )
+                        path(d="M3 3l18 18")
+                        path(d="M10.6 10.6a2 2 0 0 0 2.8 2.8")
+                        path(d="M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 10 8 10 8a17.5 17.5 0 0 1-3.1 4.5")
+                        path(d="M6.6 6.6C3.8 8.5 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1.1")
+
+                button#loginButton.btn-court(
+                  type="submit"
+                  class="w-full"
+                )
+                  | Đăng nhập
+
+              p(class="text-center text-sm text-slate-500 mt-7")
+                | Chưa có tài khoản?
+
+                button(
+                  type="button"
+                  class="ml-1 font-bold text-[#1b6b48] hover:underline"
+                  onclick="switchTab('register')"
+                )
+                  | Đăng ký ngay
+
+          div#registerPanel.hidden
+
+            form#registerForm(autocomplete="off")
+
+              div(class="space-y-5")
+
+                div
+
+                  label(
+                    for="registerName"
+                    class="block text-sm font-semibold text-[#16241d] mb-2"
+                  )
+                    | Họ và tên
+
+                  input#registerName.auth-input(
+                    type="text"
+                    name="name"
+                    placeholder="Nguyễn Văn A"
+                    autocomplete="off"
+                    required
+                  )
+
+                div
+
+                  label(
+                    for="registerPhone"
+                    class="block text-sm font-semibold text-[#16241d] mb-2"
+                  )
+                    | Số điện thoại
+
+                  input#registerPhone.auth-input(
+                    type="text"
+                    inputmode="tel"
+                    name="phone"
+                    placeholder="0912345678"
+                    autocomplete="off"
+                    required
+                  )
+
+                div
+
+                  label(
+                    for="registerEmail"
+                    class="block text-sm font-semibold text-[#16241d] mb-2"
+                  )
+                    | Email (không bắt buộc)
+
+                  input#registerEmail.auth-input(
+                    type="email"
+                    name="email"
+                    placeholder="you@example.com"
+                    autocomplete="off"
+                  )
+
+                div
+
+                  label(
+                    for="registerPassword"
+                    class="block text-sm font-semibold text-[#16241d] mb-2"
+                  )
+                    | Mật khẩu
+
+                  div.password-wrapper
+
+                    input#registerPassword.auth-input.has-eye(
+                      type="password"
+                      name="password"
+                      placeholder="Tối thiểu 6 ký tự"
+                      autocomplete="new-password"
+                      minlength="6"
+                      required
+                    )
+
+                    button.password-toggle(
+                      type="button"
+                      onclick="togglePassword('registerPassword', this)"
+                      aria-label="Hiển thị mật khẩu"
+                    )
+
+                      svg(
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="eye-open"
+                      )
+                        path(d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z")
+                        circle(cx="12" cy="12" r="3")
+
+                      svg(
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="eye-closed hidden"
+                      )
+                        path(d="M3 3l18 18")
+                        path(d="M10.6 10.6a2 2 0 0 0 2.8 2.8")
+                        path(d="M9.9 4.2A10.9 10.9 0 0 1 12 4c7 0 10 8 10 8a17.5 17.5 0 0 1-3.1 4.5")
+                        path(d="M6.6 6.6C3.8 8.5 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1.1")
+
+                div(class="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3")
+
+                  div(class="flex gap-3")
+
+                    div(class="mt-0.5 text-[#1b6b48]")
+
+                      svg(
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      )
+                        circle(cx="12" cy="12" r="10")
+                        line(x1="12" y1="16" x2="12" y2="12")
+                        line(x1="12" y1="8" x2="12.01" y2="8")
+
+                    p(class="text-xs leading-5 text-slate-600")
+                      | Tài khoản đăng ký mới mặc định là 
+                      strong(class="text-[#123f2e]") khách hàng.
+                      |  Quyền chủ sân và quản trị viên được cấp riêng.
+
+                button#registerButton.btn-court(
+                  type="submit"
+                  class="w-full"
+                )
+                  | Tạo tài khoản
+
+              p(class="text-center text-sm text-slate-500 mt-7")
+                | Đã có tài khoản?
+
+                button(
+                  type="button"
+                  class="ml-1 font-bold text-[#1b6b48] hover:underline"
+                  onclick="switchTab('login')"
+                )
+                  | Đăng nhập
+
+          //- Footer
+          div(class="mt-10 pt-6 border-t border-slate-100 text-center")
+
+            p(class="text-xs text-slate-400")
+              | Bằng việc tiếp tục, bạn đồng ý với các điều khoản sử dụng của Sàn Thể Thao.
+
+    script.
+      let toastTimer = null;
+
+      function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+
+        toast.textContent = message;
+        toast.className = 'toast ' + type;
 
         setTimeout(() => {
+          toast.classList.add('show');
+        }, 10);
 
-          const role =
-            String(data.user.role || '')
-              .trim()
-              .toLowerCase();
+        clearTimeout(toastTimer);
 
-
-          console.log(
-            'USER ROLE:',
-            role
-          );
-
-
-          //- ADMIN
-          if (role === 'admin') {
-
-            window.location.replace('/admin');
-
-            return;
-          }
-
-
-          //- OWNER
-          if (role === 'owner') {
-
-            window.location.replace('/owner');
-
-            return;
-          }
-
-
-          //- CUSTOMER / USER
-          window.location.replace('/');
-
-        }, 700);
-
-
-      } catch (error) {
-
-        console.error(
-          'LOGIN ERROR:',
-          error
-        );
-
-
-        showToast(
-          error.message ||
-          'Không thể kết nối đến máy chủ.',
-          'error'
-        );
-
-
-      } finally {
-
-        button.disabled = false;
-
-        button.textContent = 'Đăng nhập';
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 3500);
       }
-    });
 
-  document
-    .getElementById('registerForm')
-    .addEventListener('submit', async function(event) {
+      function switchTab(tab) {
+        const loginPanel = document.getElementById('loginPanel');
+        const registerPanel = document.getElementById('registerPanel');
+        const loginTab = document.getElementById('loginTab');
+        const registerTab = document.getElementById('registerTab');
 
-      event.preventDefault();
+        if (tab === 'login') {
+          loginPanel.classList.remove('hidden');
+          registerPanel.classList.add('hidden');
+          loginTab.classList.add('active');
+          registerTab.classList.remove('active');
+        } else {
+          loginPanel.classList.add('hidden');
+          registerPanel.classList.remove('hidden');
+          loginTab.classList.remove('active');
+          registerTab.classList.add('active');
+        }
+      }
 
-      const button =
-        document.getElementById('registerButton');
+      function togglePassword(inputId, button) {
+        const input = document.getElementById(inputId);
+        const eyeOpen = button.querySelector('.eye-open');
+        const eyeClosed = button.querySelector('.eye-closed');
 
+        if (input.type === 'password') {
+          input.type = 'text';
+          eyeOpen.classList.add('hidden');
+          eyeClosed.classList.remove('hidden');
+          button.setAttribute('aria-label', 'Ẩn mật khẩu');
+        } else {
+          input.type = 'password';
+          eyeOpen.classList.remove('hidden');
+          eyeClosed.classList.add('hidden');
+          button.setAttribute('aria-label', 'Hiển thị mật khẩu');
+        }
+      }
 
-      const name =
-        document.getElementById('registerName')
-          .value
-          .trim();
-
-      const phone =
-        normalizePhoneClient(
-          document.getElementById('registerPhone').value
-        );
-
-      const email =
-        document.getElementById('registerEmail')
-          .value
+      function normalizePhoneClient(phone) {
+        return String(phone || '')
           .trim()
-          .toLowerCase();
-
-      const password =
-        document.getElementById('registerPassword')
-          .value;
-
-
-      if (!validateRegisterForm(name, phone, password)) {
-        return;
+          .replace(/[\s.-]+/g, '')
+          .replace(/^\+84/, '0');
       }
 
-      button.disabled = true;
-
-      button.textContent =
-        'Đang tạo tài khoản...';
-
-
-      try {
-
-        const payload = {
-          name,
-          phone,
-          password
-        };
-        if (email) {
-          payload.email = email;
+      function validateLoginForm(phone, password) {
+        if (!phone || !password) {
+          showToast(
+            'Vui lòng nhập đầy đủ số điện thoại và mật khẩu.',
+            'error'
+          );
+          return false;
         }
 
-        const response = await fetch(
-          '/api/auth/register',
-          {
-            method: 'POST',
+        return true;
+      }
 
-            headers: {
-              'Content-Type': 'application/json'
-            },
+      function validateRegisterForm(name, phone, password) {
+        if (!name || !phone || !password) {
+          showToast(
+            'Vui lòng nhập họ tên, số điện thoại và mật khẩu.',
+            'error'
+          );
+          return false;
+        }
 
-            body: JSON.stringify(payload)
+        if (password.length < 6) {
+          showToast(
+            'Mật khẩu phải có ít nhất 6 ký tự.',
+            'error'
+          );
+          return false;
+        }
+
+        return true;
+      }
+
+      document
+        .getElementById('loginForm')
+        .addEventListener('submit', async function(event) {
+          event.preventDefault();
+
+          const button = document.getElementById('loginButton');
+          const phone = normalizePhoneClient(
+            document.getElementById('loginPhone').value
+          );
+          const password = document.getElementById('loginPassword').value;
+
+          if (!validateLoginForm(phone, password)) {
+            return;
           }
-        );
 
+          button.disabled = true;
+          button.textContent = 'Đang đăng nhập...';
 
-        let data;
+          try {
+            const response = await fetch(
+              '/api/auth/login',
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                  phone,
+                  password
+                })
+              }
+            );
 
-        try {
-          data = await response.json();
-        } catch (jsonError) {
+            let data;
+            try {
+              data = await response.json();
+            } catch (jsonError) {
+              throw new Error(
+                'Máy chủ trả về dữ liệu không hợp lệ.'
+              );
+            }
 
-          throw new Error(
-            'Máy chủ trả về dữ liệu không hợp lệ.'
+            if (!response.ok) {
+              throw new Error(
+                data.error ||
+                data.message ||
+                'Số điện thoại hoặc mật khẩu không chính xác.'
+              );
+            }
+
+            //- Kiểm tra token
+            if (!data.token) {
+              throw new Error(
+                'Đăng nhập thành công nhưng máy chủ không trả về token.'
+              );
+            }
+
+            //- Kiểm tra user
+            if (!data.user) {
+              throw new Error(
+                'Đăng nhập thành công nhưng máy chủ không trả về thông tin người dùng.'
+              );
+            }
+
+            //- Lưu JWT
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('lastUserActivityAt', String(Date.now()));
+
+            //- Lưu thông tin user
+            localStorage.setItem('user', JSON.stringify(data.user));
+
+            console.log('LOGIN SUCCESS:', data.user);
+
+            showToast('Đăng nhập thành công!', 'success');
+
+            //- ========================================================
+            //- PHÂN QUYỀN SAU ĐĂNG NHẬP
+            //- ========================================================
+
+            setTimeout(() => {
+              const role = String(data.user.role || '')
+                .trim()
+                .toLowerCase();
+
+              console.log('USER ROLE:', role);
+
+              //- ADMIN
+              if (role === 'admin') {
+                window.location.replace('/admin');
+                return;
+              }
+
+              //- OWNER
+              if (role === 'owner') {
+                window.location.replace('/owner');
+                return;
+              }
+
+              //- CUSTOMER / USER
+              window.location.replace('/');
+            }, 700);
+          } catch (error) {
+            console.error('LOGIN ERROR:', error);
+            showToast(
+              error.message ||
+              'Không thể kết nối đến máy chủ.',
+              'error'
+            );
+          } finally {
+            button.disabled = false;
+            button.textContent = 'Đăng nhập';
+          }
+        });
+
+      document
+        .getElementById('registerForm')
+        .addEventListener('submit', async function(event) {
+          event.preventDefault();
+
+          const button = document.getElementById('registerButton');
+          const name = document.getElementById('registerName').value.trim();
+          const phone = normalizePhoneClient(
+            document.getElementById('registerPhone').value
           );
-        }
+          const email = document.getElementById('registerEmail').value.trim().toLowerCase();
+          const password = document.getElementById('registerPassword').value;
 
+          if (!validateRegisterForm(name, phone, password)) {
+            return;
+          }
 
-        if (!response.ok) {
+          button.disabled = true;
+          button.textContent = 'Đang tạo tài khoản...';
 
-          throw new Error(
-            data.error ||
-            data.message ||
-            'Đăng ký thất bại.'
-          );
-        }
+          try {
+            const payload = {
+              name,
+              phone,
+              password
+            };
+            if (email) {
+              payload.email = email;
+            }
 
-        showToast(
-          'Đăng ký thành công! Vui lòng đăng nhập.',
-          'success'
-        );
+            const response = await fetch(
+              '/api/auth/register',
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+              }
+            );
 
+            let data;
+            try {
+              data = await response.json();
+            } catch (jsonError) {
+              throw new Error(
+                'Máy chủ trả về dữ liệu không hợp lệ.'
+              );
+            }
 
-        document
-          .getElementById('registerForm')
-          .reset();
+            if (!response.ok) {
+              throw new Error(
+                data.error ||
+                data.message ||
+                'Đăng ký thất bại.'
+              );
+            }
 
+            showToast(
+              'Đăng ký thành công! Vui lòng đăng nhập.',
+              'success'
+            );
 
-        setTimeout(() => {
+            document.getElementById('registerForm').reset();
 
-          switchTab('login');
-
-          document
-            .getElementById('loginPhone')
-            .value = phone;
-
-        }, 800);
-
-
-      } catch (error) {
-
-        console.error(
-          'REGISTER ERROR:',
-          error
-        );
-
-
-        showToast(
-          error.message ||
-          'Không thể kết nối đến máy chủ.',
-          'error'
-        );
-
-
-      } finally {
-
-        button.disabled = false;
-
-        button.textContent =
-          'Tạo tài khoản';
-      }
-    });
+            setTimeout(() => {
+              switchTab('login');
+              document.getElementById('loginPhone').value = phone;
+            }, 800);
+          } catch (error) {
+            console.error('REGISTER ERROR:', error);
+            showToast(
+              error.message ||
+              'Không thể kết nối đến máy chủ.',
+              'error'
+            );
+          } finally {
+            button.disabled = false;
+            button.textContent = 'Tạo tài khoản';
+          }
+        });

@@ -1,12 +1,12 @@
 const {
   register,
-  login
+  login,
+  resetPasswordByPhoneAndName
 } = require('../controllers/auth.controller');
 const User = require('../models/user.model');
 const { verifyJWT } = require('../middleware/auth.middleware');
 
 async function authRoutes(fastify, options) {
-
   fastify.post(
     '/api/auth/register',
     register
@@ -15,6 +15,11 @@ async function authRoutes(fastify, options) {
   fastify.post(
     '/api/auth/login',
     login
+  );
+
+  fastify.post(
+    '/api/auth/forgot-password',
+    resetPasswordByPhoneAndName
   );
 
   // =========================
@@ -38,7 +43,6 @@ async function authRoutes(fastify, options) {
           success: true,
           message: 'Đăng xuất thành công'
         });
-
       } catch (error) {
         request.log.error(error);
 
@@ -54,6 +58,15 @@ async function authRoutes(fastify, options) {
     '/auth',
     async (request, reply) => {
       return reply.view('auth.pug');
+    }
+  );
+
+  fastify.get(
+    '/forgot-password',
+    async (request, reply) => {
+      return reply.view('forgot-password.pug', {
+        title: 'Quên mật khẩu - SportHub'
+      });
     }
   );
 }
