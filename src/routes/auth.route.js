@@ -4,7 +4,6 @@ const {
   resetPasswordByPhoneAndName
 } = require('../controllers/auth.controller');
 const User = require('../models/user.model');
-const { verifyJWT } = require('../middleware/auth.middleware');
 
 async function authRoutes(fastify, options) {
   fastify.post(
@@ -27,16 +26,19 @@ async function authRoutes(fastify, options) {
   // =========================
   fastify.post(
     '/api/auth/logout',
-    { preHandler: verifyJWT },
     async (request, reply) => {
       try {
-        await User.updateOne(
-          { _id: request.user.id },
-          { $inc: { tokenVersion: 1 } }
-        );
+        if (request.user?.id) {
+          await User.updateOne(
+            { _id: request.user.id },
+            { $inc: { tokenVersion: 1 } }
+          ).catch(() => {});
+        }
 
         reply.clearCookie('token', {
-          path: '/'
+          path: '/',
+          httpOnly: true,
+          sameSite: 'lax'
         });
 
         return reply.send({
@@ -45,6 +47,12 @@ async function authRoutes(fastify, options) {
         });
       } catch (error) {
         request.log.error(error);
+
+        reply.clearCookie('token', {
+          path: '/',
+          httpOnly: true,
+          sameSite: 'lax'
+        });
 
         return reply.code(500).send({
           success: false,

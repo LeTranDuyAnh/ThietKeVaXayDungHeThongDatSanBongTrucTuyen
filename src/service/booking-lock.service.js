@@ -1,7 +1,7 @@
 const Booking = require('../models/booking.model');
 const BookingSlotLock = require('../models/booking-slot-lock.model');
 
-const HOLDING_MINUTES = 1;
+const HOLDING_MINUTES = 10;
 
 const HOLDING_DURATION_MS =
   HOLDING_MINUTES * 60 * 1000;

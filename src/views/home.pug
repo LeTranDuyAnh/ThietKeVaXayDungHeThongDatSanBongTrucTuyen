@@ -562,8 +562,81 @@ section(
     id="venuesContainer"
     class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"
   )
-  
+
 include partials/venue-detail.pug
+
+// ==========================================================
+// CONVERSATION & ORDER SUPPORT (ON HOME)
+// ==========================================================
+section#homeConversationSection(
+  class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12"
+)
+  div(class="rounded-3xl border border-slate-200 bg-white/90 backdrop-blur-sm p-5 sm:p-7 shadow-sm")
+    div(class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2")
+      div
+        h2(class="text-2xl font-extrabold text-slate-900")
+          | Theo dõi đơn & Liên hệ chủ sân
+        p(class="mt-1 text-sm text-slate-500")
+          | Chọn đơn đã đặt để nhắc nhở duyệt đơn chưa duyệt hoặc gửi khiếu nại hoàn tiền kèm loại khiếu nại, ảnh minh chứng và mã QR.
+
+    div(class="grid grid-cols-1 lg:grid-cols-[380px_minmax(0,1fr)] gap-6")
+      div(class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-4 h-fit")
+        div
+          label(for="homeConvYardSelect" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5")
+            | Chọn sân
+          select#homeConvYardSelect(class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-teal2")
+            option(value="") -- Đang tải danh sách sân --
+
+        div
+          span(class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-2")
+            | Chọn hình thức hỗ trợ
+          div(class="grid grid-cols-1 gap-2")
+            label(class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold cursor-pointer has-[:checked]:border-teal2 has-[:checked]:bg-emerald-50")
+              input(type="radio" name="homeConvType" value="reminder" checked)
+              span Nhắc nhở chủ sân duyệt đơn
+            label(class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold cursor-pointer has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50")
+              input(type="radio" name="homeConvType" value="refund_claim")
+              span Khiếu nại hoàn tiền
+
+        div
+          label(for="homeConvBookingSelect" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5")
+            | Chọn đơn đã đặt
+          select#homeConvBookingSelect(class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-teal2")
+            option(value="") -- Chọn đơn --
+
+        div#homeConvRefundBox(class="hidden space-y-3 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5")
+          div
+            label(for="homeConvClaimCategory" class="block text-xs font-bold text-slate-800 mb-1")
+              | Loại khiếu nại (bắt buộc)
+            select#homeConvClaimCategory(class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-amber-600")
+              option(value="") -- Chọn loại khiếu nại --
+              option(value="Đã thanh toán nhưng đơn chưa được duyệt") Đã thanh toán nhưng đơn chưa được duyệt
+              option(value="Không nhận được sân nhưng chưa hoàn tiền") Không nhận được sân nhưng chưa hoàn tiền
+              option(value="Chủ sân hủy đơn / đổi sân sai cam kết") Chủ sân hủy đơn / đổi sân sai cam kết
+              option(value="Thu sai tiền / sai khung giờ đặt") Thu sai tiền / sai khung giờ đặt
+              option(value="Lý do khác") Lý do khác
+          div
+            label(for="homeConvEvidenceInput" class="block text-xs font-bold text-slate-800 mb-1")
+              | Ảnh minh chứng (bắt buộc)
+            input#homeConvEvidenceInput(type="file" accept="image/*" multiple class="block w-full text-xs text-slate-600")
+          div
+            label(for="homeConvQrInput" class="block text-xs font-bold text-slate-800 mb-1")
+              | Ảnh mã QR nhận hoàn tiền (bắt buộc)
+            input#homeConvQrInput(type="file" accept="image/*" class="block w-full text-xs text-slate-600")
+
+        div
+          label(for="homeConvNote" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5")
+            | Nội dung / Ghi chú
+          textarea#homeConvNote(rows="3" maxlength="2000" placeholder="Nhập nội dung gửi chủ sân..." class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-teal2")
+
+        button#homeConvSendBtn(type="button" class="w-full rounded-xl bg-teal2 px-5 py-3 text-sm font-bold text-white hover:bg-teal-800 disabled:opacity-50 transition")
+          | Gửi tới chủ sân
+
+      div(class="rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col min-h-[480px]")
+        div#homeConvHeader(class="p-4 border-b border-slate-100 font-bold text-slate-900")
+          | Lịch sử trao đổi với chủ sân
+        div#homeConvMessages(class="flex-1 p-5 space-y-3 overflow-y-auto bg-slate-50/70")
+          p(class="text-sm text-slate-500 text-center py-10") Chọn sân để xem lịch sử trao đổi.
 
 // ==========================================================
 // WHY SPORTHUB
@@ -1131,7 +1204,7 @@ script.
                     </div>
                   `
                   : ''
-              }H
+              }
 
               <button
                 type="button"
@@ -1563,6 +1636,235 @@ script.
     );
 
     // ======================================================
+    // CONVERSATION & ORDER SUPPORT ON HOME
+    // ======================================================
+    function initHomeConversation() {
+      const section = document.getElementById('homeConversationSection');
+      const yardSelect = document.getElementById('homeConvYardSelect');
+      const bookingSelect = document.getElementById('homeConvBookingSelect');
+      const refundBox = document.getElementById('homeConvRefundBox');
+      const claimCategorySelect = document.getElementById('homeConvClaimCategory');
+      const evidenceInput = document.getElementById('homeConvEvidenceInput');
+      const qrInput = document.getElementById('homeConvQrInput');
+      const noteInput = document.getElementById('homeConvNote');
+      const sendBtn = document.getElementById('homeConvSendBtn');
+      const headerEl = document.getElementById('homeConvHeader');
+      const messagesEl = document.getElementById('homeConvMessages');
+
+      if (!section || !yardSelect || !bookingSelect || !sendBtn) return;
+
+      let bookings = [];
+      let isAuthenticatedCustomer = false;
+      const fmtDate = (v) => v ? new Date(v).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '';
+
+      function hideConversationSection() {
+        isAuthenticatedCustomer = false;
+        section.classList.add('hidden');
+        sendBtn.disabled = true;
+      }
+
+      function getReqType() {
+        return document.querySelector('input[name="homeConvType"]:checked')?.value || 'reminder';
+      }
+
+      function fileToDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve({ url: String(reader.result || ''), name: file.name });
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderMsg(message, isMine) {
+        const badge =
+          message.requestType === 'reminder'
+            ? '<span class="inline-block rounded-md bg-sky-100 text-sky-800 px-2 py-0.5 text-[11px] font-bold mb-1">Nhắc nhở duyệt đơn</span>'
+            : message.requestType === 'refund_claim'
+            ? '<span class="inline-block rounded-md bg-amber-100 text-amber-800 px-2 py-0.5 text-[11px] font-bold mb-1">Khiếu nại hoàn tiền</span>'
+            : '';
+
+        const bookingLine = message.bookingCode
+          ? `<p class="text-xs font-semibold opacity-85 mb-1">Đơn: ${escapeHtml(message.bookingCode)}</p>`
+          : '';
+
+        const attachmentsHtml = Array.isArray(message.attachments) && message.attachments.length
+          ? `<div class="mt-2 grid grid-cols-2 gap-2">${message.attachments.map((att) => `
+              <a href="${escapeHtml(att.url)}" target="_blank" rel="noopener noreferrer" class="block rounded-lg overflow-hidden border border-black/10 bg-white p-1">
+                <p class="text-[10px] font-bold text-slate-600 px-1 pb-1">${att.kind === 'qr' ? 'Ảnh mã QR' : 'Ảnh minh chứng'}</p>
+                <img src="${escapeHtml(att.url)}" alt="${escapeHtml(att.name)}" class="h-28 w-full object-cover rounded">
+              </a>
+            `).join('')}</div>`
+          : '';
+
+        return `
+          <div class="flex ${isMine ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[82%] rounded-2xl px-4 py-3 ${isMine ? 'bg-teal2 text-white' : 'bg-white border border-slate-200 text-slate-800'}">
+              <p class="text-xs font-bold opacity-75 mb-1">${escapeHtml(message.senderName)} · ${fmtDate(message.createdAt)}</p>
+              ${badge}
+              ${bookingLine}
+              <p class="text-sm whitespace-pre-wrap break-words">${escapeHtml(message.content)}</p>
+              ${attachmentsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      function populateBookingOptions() {
+        const yardId = yardSelect.value;
+        const reqType = getReqType();
+        const filtered = bookings.filter((b) => {
+          const sameYard = !yardId || b.yardId === yardId;
+          if (!sameYard) return false;
+          if (reqType === 'reminder') return Boolean(b.canRemind);
+          return true;
+        });
+
+        bookingSelect.innerHTML = filtered.length
+          ? filtered.map((b) => `<option value="${escapeHtml(b._id)}">${escapeHtml(b.bookingCode)} · ${escapeHtml(b.yardName)} (${escapeHtml(b.date)} ${escapeHtml(b.startTime)}) [${escapeHtml(b.status)}]</option>`).join('')
+          : `<option value="">${reqType === 'reminder' ? 'Không có đơn chưa duyệt nào' : 'Chưa có đơn đặt nào'}</option>`;
+      }
+
+      async function loadConvHistory() {
+        if (!isAuthenticatedCustomer) return;
+        const yardId = yardSelect.value;
+        if (!yardId) {
+          messagesEl.innerHTML = '<p class="text-sm text-slate-500 text-center py-10">Chọn sân để xem lịch sử trao đổi.</p>';
+          return;
+        }
+        const res = await fetch(`/api/customer/yards/${encodeURIComponent(yardId)}/conversation`, { credentials: 'include' });
+        if (res.status === 401 || res.status === 403) {
+          hideConversationSection();
+          return;
+        }
+        const json = await res.json();
+        if (!res.ok || !json.success) {
+          messagesEl.innerHTML = `<p class="text-sm text-red-600 text-center py-10">${escapeHtml(json.message || 'Không tải được tin nhắn.')}</p>`;
+          return;
+        }
+        headerEl.textContent = `Trao đổi với chủ sân — ${json.yard?.name || ''}`;
+        const list = json.data?.messages || [];
+        messagesEl.innerHTML = list.length
+          ? list.map((m) => renderMsg(m, m.senderRole === 'customer')).join('')
+          : '<p class="text-sm text-slate-500 text-center py-10">Chưa có tin nhắn nào với chủ sân.</p>';
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      document.querySelectorAll('input[name="homeConvType"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          const isRefund = getReqType() === 'refund_claim';
+          refundBox.classList.toggle('hidden', !isRefund);
+          if (!isRefund && claimCategorySelect) {
+            claimCategorySelect.value = '';
+          }
+          populateBookingOptions();
+        });
+      });
+
+      yardSelect.addEventListener('change', async () => {
+        populateBookingOptions();
+        await loadConvHistory();
+      });
+
+      sendBtn.addEventListener('click', async () => {
+        if (!isAuthenticatedCustomer) {
+          alert('Vui lòng đăng nhập tài khoản khách hàng để gửi yêu cầu.');
+          return;
+        }
+        const yardId = yardSelect.value;
+        const requestType = getReqType();
+        const bookingId = bookingSelect.value;
+        const content = noteInput.value.trim();
+
+        if (!yardId) {
+          alert('Vui lòng chọn sân.');
+          return;
+        }
+
+        let claimCategory = '';
+        let evidenceImages = [];
+        let qrImages = [];
+
+        if (requestType === 'refund_claim') {
+          claimCategory = String(claimCategorySelect?.value || '').trim();
+          if (!claimCategory) {
+            alert('Vui lòng chọn loại khiếu nại.');
+            return;
+          }
+          if (!evidenceInput.files?.length || !qrInput.files?.length) {
+            alert('Khiếu nại hoàn tiền bắt buộc chọn ảnh minh chứng và ảnh mã QR.');
+            return;
+          }
+          evidenceImages = await Promise.all([...evidenceInput.files].map(fileToDataUrl));
+          qrImages = await Promise.all([...qrInput.files].map(fileToDataUrl));
+        }
+
+        const finalContent =
+          requestType === 'refund_claim' && claimCategory
+            ? (content ? `[${claimCategory}] ${content}` : `Khiếu nại hoàn tiền (${claimCategory})`)
+            : content;
+
+        sendBtn.disabled = true;
+        try {
+          const res = await fetch(`/api/customer/yards/${encodeURIComponent(yardId)}/conversation/messages`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              requestType,
+              claimCategory,
+              bookingId,
+              content: finalContent,
+              evidenceImages,
+              qrImages
+            })
+          });
+          if (res.status === 401 || res.status === 403) {
+            hideConversationSection();
+            alert('Phiên đăng nhập khách hàng đã hết hạn. Vui lòng đăng nhập lại.');
+            return;
+          }
+          const json = await res.json();
+          if (!res.ok || !json.success) throw new Error(json.message || 'Gửi yêu cầu thất bại.');
+          noteInput.value = '';
+          if (claimCategorySelect) claimCategorySelect.value = '';
+          evidenceInput.value = '';
+          qrInput.value = '';
+          await loadConvHistory();
+        } catch (err) {
+          alert(err.message);
+        } finally {
+          if (isAuthenticatedCustomer) sendBtn.disabled = false;
+        }
+      });
+
+      fetch('/api/customer/conversation/context', { credentials: 'include' })
+        .then((res) => {
+          if (!res.ok) return null;
+          return res.json();
+        })
+        .then(async (json) => {
+          if (!json || !json.success) {
+            hideConversationSection();
+            return;
+          }
+          isAuthenticatedCustomer = true;
+          sendBtn.disabled = false;
+          section.classList.remove('hidden');
+          const yards = json.data?.yards || [];
+          bookings = json.data?.bookings || [];
+          yardSelect.innerHTML = yards.length
+            ? yards.map((y) => `<option value="${escapeHtml(y._id)}">${escapeHtml(y.name)}</option>`).join('')
+            : '<option value="">Không có sân khả dụng</option>';
+          populateBookingOptions();
+          await loadConvHistory();
+        })
+        .catch(() => {
+          hideConversationSection();
+        });
+    }
+
+    // ======================================================
     // LOAD VENUES
     // ======================================================
     async function loadVenues() {
@@ -1736,5 +2038,6 @@ script.
     // ======================================================
     // START
     // ======================================================
+    initHomeConversation();
     syncFavoritesFromServer().then(loadVenues);
   });

@@ -1747,7 +1747,7 @@ script.
 
               <button type="button" class="venue-detail-tab" data-tab="chat" role="tab" aria-selected="false">
                 <i class="fa-solid fa-comments"></i>
-                <span>Trò chuyện với Câu lạc bộ</span>
+                <span>Khiếu nại với Câu lạc bộ</span>
               </button>
 
             </div>
@@ -2641,23 +2641,80 @@ script.
 
             </section>
 
+            <!-- CHAT / ORDER SUPPORT -->
+
             <section class="venue-detail-tab-content hidden" data-tab-content="chat">
-              <div class="rounded-2xl border border-slate-200 overflow-hidden">
+              <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
                 <div class="p-4 bg-slate-50 border-b border-slate-200">
-                  <h3 class="font-extrabold text-slate-900">Hỏi Câu lạc bộ</h3>
-                  <p class="text-sm text-slate-500 mt-1">Trao đổi trực tiếp về sân này.</p>
+                  <h3 class="font-extrabold text-slate-900">Hỏi Câu lạc bộ & Hỗ trợ đơn đặt</h3>
+                  <p class="text-sm text-slate-500 mt-1">Trao đổi trực tiếp, nhắc duyệt đơn chưa duyệt hoặc gửi khiếu nại hoàn tiền cho sân này.</p>
                 </div>
-                <div data-yard-chat-login class="hidden p-5 text-center">
-                  <p class="text-sm text-slate-600">Đăng nhập tài khoản khách hàng để gửi câu hỏi.</p>
-                  <a href="/auth?mode=login" class="inline-flex mt-3 rounded-xl bg-teal2 px-4 py-2.5 text-sm font-bold text-white">Đăng nhập</a>
+
+                <div data-yard-chat-login class="hidden p-6 text-center">
+                  <p class="text-sm font-semibold text-slate-700">Bạn chưa đăng nhập tài khoản khách hàng.</p>
+                  <p class="text-xs text-slate-500 mt-1">Vui lòng đăng nhập để trao đổi, nhắc duyệt đơn hoặc khiếu nại hoàn tiền.</p>
+                  <a href="/auth?mode=login" class="inline-flex mt-3 rounded-xl bg-teal2 px-4 py-2.5 text-sm font-bold text-white hover:bg-teal-800 transition">Đăng nhập</a>
                 </div>
-                <div data-yard-chat-messages class="h-72 overflow-y-auto p-4 space-y-3 bg-white">
-                  <p data-yard-chat-empty class="text-sm text-slate-500 text-center py-10">Hãy gửi câu hỏi đầu tiên cho Câu lạc bộ.</p>
+
+                <div data-yard-chat-body class="hidden">
+                  <div data-yard-chat-messages class="h-64 overflow-y-auto p-4 space-y-3 bg-slate-50/60 border-b border-slate-200">
+                    <p data-yard-chat-empty class="text-sm text-slate-500 text-center py-10">Hãy gửi tin nhắn đầu tiên cho Câu lạc bộ.</p>
+                  </div>
+
+                  <form data-yard-chat-form class="p-4 space-y-3">
+                    <div>
+                      <span class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">Hình thức gửi</span>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 cursor-pointer has-[:checked]:border-teal2 has-[:checked]:bg-emerald-50">
+                          <input type="radio" name="yardChatType" value="reminder" checked>
+                          <span>Nhắc nhở duyệt đơn</span>
+                        </label>
+                        <label class="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-bold text-slate-700 cursor-pointer has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50">
+                          <input type="radio" name="yardChatType" value="refund_claim">
+                          <span>Khiếu nại hoàn tiền</span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label for="yardChatBookingSelect" class="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1">Chọn đơn đã đặt</label>
+                      <select id="yardChatBookingSelect" data-yard-chat-booking class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-teal2 disabled:bg-slate-100 disabled:text-slate-500">
+                        <option value="">-- Đang tải danh sách đơn --</option>
+                      </select>
+                    </div>
+
+                    <div data-yard-chat-refund-box class="hidden space-y-3 rounded-xl border border-amber-200 bg-amber-50/80 p-3.5">
+                      <div>
+                        <label for="yardChatClaimCategory" class="block text-xs font-bold text-slate-800 mb-1">Loại khiếu nại (bắt buộc)</label>
+                        <select id="yardChatClaimCategory" data-yard-chat-claim-category class="w-full rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:border-amber-600">
+                          <option value="">-- Chọn loại khiếu nại --</option>
+                          <option value="Đã đóng tiền nhưng đơn hủy do hết thời gian (chưa có mã đơn)">Đã đóng tiền nhưng đơn hủy do hết thời gian (chưa có mã đơn)</option>
+                          <option value="Đã thanh toán nhưng đơn chưa được duyệt">Đã thanh toán nhưng đơn chưa được duyệt</option>
+                          <option value="Không nhận được sân nhưng chưa hoàn tiền">Không nhận được sân nhưng chưa hoàn tiền</option>
+                          <option value="Chủ sân hủy đơn / đổi sân sai cam kết">Chủ sân hủy đơn / đổi sân sai cam kết</option>
+                          <option value="Thu sai tiền / sai khung giờ đặt">Thu sai tiền / sai khung giờ đặt</option>
+                          <option value="Lý do khác">Lý do khác</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label for="yardChatEvidenceInput" class="block text-xs font-bold text-slate-800 mb-1">Ảnh minh chứng (bắt buộc)</label>
+                        <input id="yardChatEvidenceInput" data-yard-chat-evidence type="file" accept="image/*" multiple class="block w-full text-xs text-slate-600">
+                      </div>
+
+                      <div>
+                        <label for="yardChatQrInput" class="block text-xs font-bold text-slate-800 mb-1">Ảnh mã QR nhận hoàn tiền (bắt buộc)</label>
+                        <input id="yardChatQrInput" data-yard-chat-qr type="file" accept="image/*" class="block w-full text-xs text-slate-600">
+                      </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                      <input data-yard-chat-input maxlength="2000" autocomplete="off" placeholder="Nhập nội dung / câu hỏi của bạn..." class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-teal2">
+                      <button type="submit" data-yard-chat-submit class="rounded-xl bg-teal2 hover:bg-teal-800 px-4 py-2.5 text-sm font-bold text-white transition disabled:opacity-50">Gửi</button>
+                    </div>
+                  </form>
                 </div>
-                <form data-yard-chat-form class="flex gap-2 border-t border-slate-200 p-3">
-                  <input data-yard-chat-input maxlength="2000" autocomplete="off" placeholder="Nhập câu hỏi của bạn..." class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-teal-500">
-                  <button type="submit" class="rounded-xl bg-teal2 px-4 py-2.5 text-sm font-bold text-white">Gửi</button>
-                </form>
+
                 <p data-yard-chat-error class="hidden px-4 pb-3 text-sm text-red-600"></p>
               </div>
             </section>
@@ -2813,51 +2870,303 @@ script.
         }
       );
 
+      // ======================================================
+      // YARD CHAT & ORDER SUPPORT EVENTS
+      // ======================================================
+
+      const NO_BOOKING_CLAIM_CATEGORY = 'Đã đóng tiền nhưng đơn hủy do hết thời gian (chưa có mã đơn)';
+      let yardBookings = [];
+      let isYardChatAuthenticated = false;
+
+      function getYardChatType() {
+        return venueDrawerContent.querySelector('input[name="yardChatType"]:checked')?.value || 'reminder';
+      }
+
+      function isNoBookingClaimSelected() {
+        const claimSelect = venueDrawerContent.querySelector('[data-yard-chat-claim-category]');
+        return (
+          getYardChatType() === 'refund_claim' &&
+          String(claimSelect?.value || '').trim() === NO_BOOKING_CLAIM_CATEGORY
+        );
+      }
+
+      function populateYardChatBookings() {
+        const bookingSelect = venueDrawerContent.querySelector('[data-yard-chat-booking]');
+        if (!bookingSelect) return;
+
+        if (isNoBookingClaimSelected()) {
+          bookingSelect.innerHTML = '<option value="">Chưa có mã đơn (đơn hủy do hết thời gian)</option>';
+          bookingSelect.disabled = true;
+          return;
+        }
+
+        bookingSelect.disabled = false;
+        const reqType = getYardChatType();
+        const filtered = yardBookings.filter(b => {
+          const sameYard = !currentVenueId || String(b.yardId) === String(currentVenueId);
+          if (!sameYard) return false;
+          if (reqType === 'reminder') return Boolean(b.canRemind);
+          return true;
+        });
+
+        const placeholderOption =
+          reqType === 'refund_claim'
+            ? '<option value="">-- Không chọn / Chưa có mã đơn --</option>'
+            : '';
+
+        bookingSelect.innerHTML = filtered.length
+          ? placeholderOption +
+            filtered
+              .map(
+                b =>
+                  `<option value="${escapeHtml(b._id)}">${escapeHtml(b.bookingCode)} · ${escapeHtml(b.date)} ${escapeHtml(b.startTime)} [${escapeHtml(b.status)}]</option>`
+              )
+              .join('')
+          : `<option value="">${
+              reqType === 'reminder'
+                ? 'Không có đơn chưa duyệt nào'
+                : 'Chưa có mã đơn (đơn hủy do hết thời gian)'
+            }</option>`;
+      }
+
+      async function loadYardChatBookings() {
+        const token = getAuthToken();
+        if (!token) {
+          yardBookings = [];
+          populateYardChatBookings();
+          return false;
+        }
+
+        const res = await fetch('/api/customer/conversation/context', {
+          credentials: 'same-origin',
+          headers: {
+            Accept: 'application/json',
+            Authorization: `Bearer ${token}`
+          }
+        });
+        if (res.status === 401 || res.status === 403) {
+          yardBookings = [];
+          populateYardChatBookings();
+          return false;
+        }
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) return false;
+        yardBookings = Array.isArray(json.data?.bookings) ? json.data.bookings : [];
+        populateYardChatBookings();
+        return true;
+      }
+
+      function fileToAttachmentData(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve({ url: String(reader.result || ''), name: file.name });
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderYardChatMessage(message) {
+        const isCustomer = message.senderRole === 'customer';
+        const badge =
+          message.requestType === 'reminder'
+            ? '<span class="inline-block rounded-md bg-sky-100 text-sky-800 px-2 py-0.5 text-[11px] font-bold mb-1">Nhắc nhở duyệt đơn</span>'
+            : message.requestType === 'refund_claim'
+            ? '<span class="inline-block rounded-md bg-amber-100 text-amber-800 px-2 py-0.5 text-[11px] font-bold mb-1">Khiếu nại hoàn tiền</span>'
+            : '';
+
+        const bookingLine = message.bookingCode
+          ? `<p class="text-xs font-semibold opacity-85 mb-1">Đơn: ${escapeHtml(message.bookingCode)}</p>`
+          : '';
+
+        const attachmentsHtml = Array.isArray(message.attachments) && message.attachments.length
+          ? `<div class="mt-2 grid grid-cols-2 gap-2">${message.attachments.map(att => `
+              <a href="${escapeHtml(att.url)}" target="_blank" rel="noopener noreferrer" class="block rounded-lg overflow-hidden border border-black/10 bg-white p-1">
+                <p class="text-[10px] font-bold text-slate-600 px-1 pb-1">${att.kind === 'qr' ? 'Ảnh mã QR' : 'Ảnh minh chứng'}</p>
+                <img src="${escapeHtml(att.url)}" alt="${escapeHtml(att.name || 'Ảnh đính kèm')}" class="h-24 w-full object-cover rounded">
+              </a>
+            `).join('')}</div>`
+          : '';
+
+        return `
+          <div class="flex ${isCustomer ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[85%] rounded-2xl px-3.5 py-2.5 ${isCustomer ? 'bg-teal2 text-white' : 'bg-white border border-slate-200 text-slate-800'}">
+              <p class="text-[11px] font-bold opacity-75 mb-1">${escapeHtml(message.senderName || '')} · ${new Date(message.createdAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}</p>
+              ${badge}
+              ${bookingLine}
+              <p class="text-sm whitespace-pre-wrap break-words">${escapeHtml(message.content || '')}</p>
+              ${attachmentsHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      venueDrawerContent.addEventListener('change', event => {
+        if (
+          event.target.matches('input[name="yardChatType"]') ||
+          event.target.matches('[data-yard-chat-claim-category]')
+        ) {
+          const refundBox = venueDrawerContent.querySelector('[data-yard-chat-refund-box]');
+          const claimSelect = venueDrawerContent.querySelector('[data-yard-chat-claim-category]');
+          const isRefund = getYardChatType() === 'refund_claim';
+          if (refundBox) refundBox.classList.toggle('hidden', !isRefund);
+          if (!isRefund && claimSelect) claimSelect.value = '';
+          populateYardChatBookings();
+        }
+      });
+
       venueDrawerContent.addEventListener('submit', async event => {
         const form = event.target.closest('[data-yard-chat-form]');
         if (!form) return;
         event.preventDefault();
-        const input = form.querySelector('[data-yard-chat-input]');
         const errorBox = venueDrawerContent.querySelector('[data-yard-chat-error]');
+        const token = getAuthToken();
+        if (!token || !isYardChatAuthenticated || !currentVenueId) {
+          errorBox.textContent = 'Vui lòng đăng nhập tài khoản khách hàng để gửi.';
+          errorBox.classList.remove('hidden');
+          return;
+        }
+
+        const input = form.querySelector('[data-yard-chat-input]');
+        const bookingSelect = form.querySelector('[data-yard-chat-booking]');
+        const claimSelect = form.querySelector('[data-yard-chat-claim-category]');
+        const evidenceInput = form.querySelector('[data-yard-chat-evidence]');
+        const qrInput = form.querySelector('[data-yard-chat-qr]');
+        const submitBtn = form.querySelector('[data-yard-chat-submit]');
+
+        const requestType = getYardChatType();
+        const bookingId = isNoBookingClaimSelected() ? '' : (bookingSelect?.value || '');
         const content = input.value.trim();
-        if (!content || !currentVenueId) return;
-        const button = form.querySelector('button[type="submit"]');
-        button.disabled = true;
+
+        let claimCategory = '';
+        let evidenceImages = [];
+        let qrImages = [];
+
+        if (requestType === 'refund_claim') {
+          claimCategory = String(claimSelect?.value || '').trim();
+          if (!claimCategory) {
+            errorBox.textContent = 'Vui lòng chọn loại khiếu nại.';
+            errorBox.classList.remove('hidden');
+            return;
+          }
+          if (!evidenceInput?.files?.length || !qrInput?.files?.length) {
+            errorBox.textContent = 'Khiếu nại hoàn tiền bắt buộc chọn ảnh minh chứng và ảnh mã QR.';
+            errorBox.classList.remove('hidden');
+            return;
+          }
+          evidenceImages = await Promise.all([...evidenceInput.files].map(fileToAttachmentData));
+          qrImages = await Promise.all([...qrInput.files].map(fileToAttachmentData));
+        }
+
+        const finalContent =
+          requestType === 'refund_claim' && claimCategory
+            ? (content ? `[${claimCategory}] ${content}` : `Khiếu nại hoàn tiền (${claimCategory})`)
+            : content;
+
+        if (!finalContent && requestType !== 'refund_claim') {
+          return;
+        }
+
+        if (submitBtn) submitBtn.disabled = true;
         errorBox.classList.add('hidden');
         try {
           const response = await fetch(`/api/customer/yards/${encodeURIComponent(currentVenueId)}/conversation/messages`, {
-            method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify({ content })
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+              Authorization: `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              requestType,
+              claimCategory,
+              bookingId,
+              content: finalContent,
+              evidenceImages,
+              qrImages
+            })
           });
+          if (response.status === 401 || response.status === 403) {
+            isYardChatAuthenticated = false;
+            await loadYardConversation(currentVenueId);
+            throw new Error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
+          }
           const result = await response.json();
           if (!response.ok || !result.success) throw new Error(result.message || 'Không gửi được tin nhắn.');
           input.value = '';
+          if (claimSelect) claimSelect.value = '';
+          if (evidenceInput) evidenceInput.value = '';
+          if (qrInput) qrInput.value = '';
+          populateYardChatBookings();
           await loadYardConversation(currentVenueId);
         } catch (error) {
           errorBox.textContent = error.message;
           errorBox.classList.remove('hidden');
-        } finally { button.disabled = false; }
+        } finally {
+          if (submitBtn && isYardChatAuthenticated) submitBtn.disabled = false;
+        }
       });
 
       async function loadYardConversation(yardId) {
         const panel = venueDrawerContent.querySelector('[data-tab-content="chat"]');
         if (!panel) return;
         const login = panel.querySelector('[data-yard-chat-login]');
-        const form = panel.querySelector('[data-yard-chat-form]');
+        const chatBody = panel.querySelector('[data-yard-chat-body]');
         const list = panel.querySelector('[data-yard-chat-messages]');
         const errorBox = panel.querySelector('[data-yard-chat-error]');
+        const submitBtn = panel.querySelector('[data-yard-chat-submit]');
+
+        yardBookings = [];
+        if (list) list.innerHTML = '';
+        if (errorBox) {
+          errorBox.textContent = '';
+          errorBox.classList.add('hidden');
+        }
+
+        function lockUnauthenticated() {
+          isYardChatAuthenticated = false;
+          yardBookings = [];
+          if (list) list.innerHTML = '';
+          if (submitBtn) submitBtn.disabled = true;
+          login.classList.remove('hidden');
+          chatBody.classList.add('hidden');
+        }
+
+        const token = getAuthToken();
+        if (!token) {
+          lockUnauthenticated();
+          return;
+        }
+
         try {
-          const response = await fetch(`/api/customer/yards/${encodeURIComponent(yardId)}/conversation`, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } });
-          const result = await response.json();
-          if (response.status === 401) {
-            login.classList.remove('hidden'); form.classList.add('hidden'); list.classList.add('hidden'); return;
+          const response = await fetch(`/api/customer/yards/${encodeURIComponent(yardId)}/conversation`, {
+            credentials: 'same-origin',
+            headers: {
+              Accept: 'application/json',
+              Authorization: `Bearer ${token}`
+            }
+          });
+          if (response.status === 401 || response.status === 403) {
+            lockUnauthenticated();
+            return;
           }
+          const result = await response.json();
           if (!response.ok || !result.success) throw new Error(result.message || 'Không tải được cuộc trò chuyện.');
-          login.classList.add('hidden'); form.classList.remove('hidden'); list.classList.remove('hidden');
+
+          isYardChatAuthenticated = true;
+          if (submitBtn) submitBtn.disabled = false;
+          login.classList.add('hidden');
+          chatBody.classList.remove('hidden');
+          await loadYardChatBookings();
+
           const items = result.data?.messages || [];
-          list.innerHTML = items.length ? items.map(message => `<div class="flex ${message.senderRole === 'customer' ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] rounded-2xl px-3 py-2 ${message.senderRole === 'customer' ? 'bg-teal2 text-white' : 'bg-slate-100 text-slate-800'}"><p class="text-[11px] font-bold opacity-75 mb-1">${escapeHtml(message.senderName || '')}</p><p class="text-sm whitespace-pre-wrap break-words">${escapeHtml(message.content || '')}</p><p class="text-[10px] opacity-70 mt-1">${new Date(message.createdAt).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' })}</p></div></div>`).join('') : '<p data-yard-chat-empty class="text-sm text-slate-500 text-center py-10">Hãy gửi câu hỏi đầu tiên cho Câu lạc bộ.</p>';
+          list.innerHTML = items.length
+            ? items.map(renderYardChatMessage).join('')
+            : '<p data-yard-chat-empty class="text-sm text-slate-500 text-center py-10">Hãy gửi tin nhắn đầu tiên cho Câu lạc bộ.</p>';
           list.scrollTop = list.scrollHeight;
         } catch (error) {
-          errorBox.textContent = error.message; errorBox.classList.remove('hidden');
+          errorBox.textContent = error.message;
+          errorBox.classList.remove('hidden');
         }
       }
 
